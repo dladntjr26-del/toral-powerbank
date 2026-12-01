@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>토랄 보조배터리 — 배터리도 충전, 가능성도 충전</title>
+<meta name="description" content="불합격 문자 받은 날에도, 자소서 열두 번째 고친 밤에도. 취준생 토끼 토랄이 당신의 하루를 충전해 줄게요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --cream:#FBF5EA;
+    --paper:#FFFDF8;
+    --butter:#F6E7C8;
+    --carrot:#DE8550;
+    --carrot-deep:#B7653A;
+    --leaf:#6BAA4E;
+    --ink:#3A2E26;
+    --ink-soft:#7A6A5C;
+    --line:#E8DCC8;
+    --navy:#2F3A4F;
+    --radius:22px;
+    --max:1120px;
+    --display:"NanumSquareRound",Pretendard,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;
+    background:var(--cream);color:var(--ink);
+    line-height:1.65;-webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+  }
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  .hand{font-family:"Nanum Pen Script",cursive;font-weight:400}
+  .serif{font-family:var(--display);font-weight:800}
+  .eyebrow{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--carrot);text-transform:uppercase}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+    padding:16px 26px;border-radius:14px;border:0;cursor:pointer;letter-spacing:-.01em;
+    font:700 16px/1 Pretendard,sans-serif;transition:transform .2s ease,box-shadow .2s ease,background .2s,color .2s,border-color .2s;
+  }
+  .btn-primary{background:var(--ink);color:#FFF8EE;box-shadow:0 1px 2px rgba(58,46,38,.2),0 8px 20px -10px rgba(58,46,38,.5)}
+  .btn-primary:hover{background:#2A211B;transform:translateY(-1px);box-shadow:0 2px 4px rgba(58,46,38,.2),0 14px 28px -12px rgba(58,46,38,.55)}
+  .btn-primary:active{transform:translateY(0);box-shadow:0 1px 2px rgba(58,46,38,.2)}
+  .btn-ghost{background:rgba(255,255,255,.6);color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost:hover{background:#fff;border-color:#D6C7AF}
+
+  /* nav */
+  .nav{position:sticky;top:0;z-index:50;background:rgba(251,245,234,.88);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+  .nav.scrolled{border-color:var(--line)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:Nunito,var(--display);font-weight:900;font-size:24px;letter-spacing:-.01em}
+  .logo img{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}
+  .nav ul{display:flex;gap:28px;list-style:none;font-size:15px;color:var(--ink-soft)}
+  .nav ul a:hover{color:var(--ink)}
+  .nav .btn{padding:10px 18px;font-size:14px;border-radius:12px}
+
+  /* hero */
+  .hero{padding:72px 0 96px;position:relative;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .hero h1{font-family:var(--display);font-weight:800;font-size:clamp(38px,5.4vw,64px);line-height:1.22;letter-spacing:-.02em;margin:18px 0 22px}
+  .hero h1 em{font-style:normal;color:var(--carrot);position:relative;white-space:nowrap}
+  .hero h1 em::after{content:"";position:absolute;left:-2%;right:-2%;bottom:.06em;height:.28em;background:var(--butter);z-index:-1;border-radius:4px}
+  .hero p.lead{font-size:18px;color:var(--ink-soft);max-width:30em}
+  .hero .cta{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap;align-items:center}
+  .price-chip{display:inline-flex;align-items:baseline;gap:10px;margin-top:26px;font-size:15px;color:var(--ink-soft)}
+  .price-chip s{opacity:.6}
+  .price-chip b{font-size:24px;color:var(--ink)}
+  .price-chip .tag{background:var(--ink);color:var(--cream);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;align-self:center}
+  .note-hand{position:absolute;font-size:26px;color:var(--carrot-deep);transform:rotate(-6deg)}
+
+  /* product photo */
+  .photo{position:relative;z-index:1;width:min(100%,480px);border-radius:36px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(80,50,20,.4);animation:bob2 6s ease-in-out infinite}
+  .photo img{width:100%;height:auto}
+  @keyframes bob2{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .pin{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-size:13px;font-weight:700;box-shadow:0 8px 24px -10px rgba(58,46,38,.35);background:rgba(255,255,255,.92);backdrop-filter:blur(6px);white-space:nowrap}
+  .pin b{width:24px;height:24px;border-radius:50%;background:var(--carrot);color:#fff;display:grid;place-items:center;font-size:12px}
+  .feat-photo{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:64px}
+  .feat-photo .photo{animation:none;width:100%}
+  .callouts{display:grid;gap:22px}
+  .callout{display:grid;grid-template-columns:44px 1fr;gap:16px}
+  .callout b.n{width:44px;height:44px;border-radius:50%;background:var(--carrot);color:#fff;display:grid;place-items:center;font-size:18px}
+  .callout h3{font-size:19px}
+  .callout p{color:var(--ink-soft);font-size:15px}
+  .panel .img img.prod{object-position:70% 50%}
+
+  /* power bank mockup (legacy) */
+  .stage{position:relative;display:grid;place-items:center;min-height:520px}
+  .stage::before{content:"";position:absolute;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,#F9DDB8 0%,rgba(249,221,184,0) 70%)}
+  .bank{
+    --body:#FFF7E8;--edge:#EADBC0;--label:var(--ink);
+    position:relative;width:250px;height:420px;border-radius:44px;
+    background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,0) 40%),var(--body);
+    box-shadow:inset 0 -10px 0 var(--edge),inset 0 2px 0 rgba(255,255,255,.8),0 30px 60px -20px rgba(80,50,20,.35);
+    transition:background .4s ease,box-shadow .4s ease;
+    transform:rotate(-4deg);
+    animation:bob 5s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(-4deg) translateY(-10px)}}
+  .bank .port{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:54px;height:12px;border-radius:6px;background:#3a3a3a}
+  .bank .sticker{position:absolute;top:48px;left:50%;transform:translateX(-50%);width:190px;height:190px;border-radius:50%;background:#FFFDF8;overflow:hidden;box-shadow:0 0 0 6px rgba(255,255,255,.35)}
+  .bank .sticker img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;mix-blend-mode:multiply;transform:scale(1.25) translateY(10%)}
+  .bank .brand{position:absolute;top:262px;width:100%;text-align:center;color:var(--label);transition:color .4s}
+  .bank .brand b{display:block;font-family:var(--display);font-size:26px;font-weight:400}
+  .bank .brand span{font-size:11px;letter-spacing:.2em;opacity:.7}
+  .bank .gauge{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+  .bank .gauge i{width:22px;height:8px;border-radius:4px;background:rgba(0,0,0,.12)}
+  .bank .gauge i.on{background:var(--leaf);box-shadow:0 0 10px rgba(107,170,78,.8)}
+  .bank .gauge-label{position:absolute;bottom:22px;width:100%;text-align:center;font-size:11px;color:var(--label);opacity:.7;transition:color .4s}
+  .cable{position:absolute;top:-120px;left:50%;width:3px;height:118px;background:#555;transform:translateX(-50%);border-radius:2px}
+  .bubble{
+    position:absolute;right:2%;top:12%;background:#fff;border:2px solid var(--ink);border-radius:20px;padding:10px 16px;
+    font-size:24px;line-height:1.2;transform:rotate(4deg);box-shadow:0 10px 24px -12px rgba(58,46,38,.4);
+  }
+  .bubble::after{content:"";position:absolute;left:18px;bottom:-12px;width:16px;height:16px;background:#fff;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}
+
+  /* marquee */
+  .marquee{background:var(--ink);color:var(--cream);overflow:hidden;padding:14px 0;white-space:nowrap}
+  .marquee div{display:inline-block;animation:scroll 32s linear infinite;font-size:17px}
+  .marquee span{margin:0 22px}
+  .marquee .dot{color:var(--carrot)}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  section{padding:110px 0}
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 56px}
+  .sec-head h2{font-family:var(--display);font-weight:800;font-size:clamp(30px,3.8vw,44px);line-height:1.3;letter-spacing:-.02em;margin-top:12px}
+  .sec-head p{color:var(--ink-soft);margin-top:14px;font-size:17px}
+
+  /* story */
+  .story{background:var(--paper)}
+  .panels{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 18px 40px -24px rgba(58,46,38,.35);transition:transform .3s,box-shadow .3s}
+  .panel:hover{transform:translateY(-4px);box-shadow:0 26px 50px -24px rgba(58,46,38,.4)}
+  .panel .img{aspect-ratio:4/5;overflow:hidden;border-bottom:1px solid var(--line);background:#f4f4f4}
+  .panel .img img{width:100%;height:100%;object-fit:cover}
+  .panel .cap{padding:18px 20px 22px}
+  .panel .cap small{font-size:13px;color:var(--carrot);font-weight:700}
+  .panel .cap p{font-size:16px;margin-top:4px}
+  .panel.final .img{display:grid;place-items:center;background:var(--butter)}
+  .panel.final .img .mini{animation:none;transform:scale(.72) rotate(-4deg);flex-shrink:0}
+  .story-quote{text-align:center;margin-top:72px;font-size:clamp(30px,4vw,42px);line-height:1.35;color:var(--ink)}
+  .story-quote em{font-style:normal;color:var(--carrot)}
+
+  /* features */
+  .features .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .feat{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:30px 24px}
+  .feat .ic{width:52px;height:52px;border-radius:16px;background:var(--butter);display:grid;place-items:center;font-size:24px;margin-bottom:20px}
+  .feat h3{font-size:19px;margin-bottom:6px}
+  .feat p{font-size:15px;color:var(--ink-soft)}
+  .feat .num{font-family:var(--display);font-weight:800;font-size:34px;color:var(--carrot);line-height:1.1;margin-bottom:8px}
+
+  .gauge-demo{margin-top:64px;background:var(--ink);color:var(--cream);border-radius:28px;padding:48px;display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}
+  .gauge-demo h3{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.35}
+  .gauge-demo p{color:#CDBFAE;margin-top:12px}
+  .levels{display:grid;gap:12px}
+  .level{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center;font-size:15px}
+  .level .bar{display:flex;gap:6px}
+  .level .bar i{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.12)}
+  .level .bar i.on{background:var(--leaf)}
+  .level .bar.low i.on{background:var(--carrot)}
+  .level span{color:#CDBFAE}
+
+  /* shop */
+  .shop{background:var(--paper)}
+  .shop .box{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .shop .preview{background:var(--cream);border-radius:32px;min-height:560px;display:grid;place-items:center;position:relative}
+  .shop h2{font-family:var(--display);font-weight:800;font-size:36px;line-height:1.3}
+  .shop .sub{color:var(--ink-soft);margin:10px 0 28px}
+  .opt-label{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between}
+  .opt-label span{font-weight:400;color:var(--ink-soft)}
+  .swatches{display:flex;gap:12px;margin-bottom:30px;flex-wrap:wrap}
+  .swatch{display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font:600 14px Pretendard;color:var(--ink);transition:border-color .15s}
+  .swatch i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.1)}
+  .swatch[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .qty-row{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:24px}
+  .qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+  .qty button{width:42px;height:42px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--ink)}
+  .qty button:hover{background:var(--cream)}
+  .qty output{min-width:36px;text-align:center;font-weight:700}
+  .total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:22px}
+  .total b{font-size:30px}
+  .shop .btn{width:100%;padding:20px}
+  .notify-hint{display:inline-block;margin-top:10px;font-size:15px;color:var(--carrot-deep);border-bottom:1px dashed var(--carrot)}
+  .notify{padding:90px 0}
+  .ladder{display:grid;grid-template-columns:1fr 1.4fr;gap:20px;max-width:760px;align-items:center;margin:0 auto}
+  .step{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:30px 26px;text-align:center;position:relative}
+  .step small{font-size:13px;font-weight:700;color:var(--ink-soft)}
+  .step .p{font-size:30px;font-weight:800;margin:8px 0 4px;letter-spacing:-.02em}
+  .step .d{font-size:14px;color:var(--ink-soft)}
+  .step.best{background:var(--ink);color:var(--cream);border-color:var(--ink);transform:translateY(-8px);box-shadow:0 20px 40px -20px rgba(0,0,0,.4)}
+  .step.best small,.step.best .d{color:#CDBFAE}
+  .step.best .badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--carrot);color:#fff;font-size:12px;font-weight:700;padding:5px 14px;border-radius:999px;white-space:nowrap}
+  .notify .go{text-align:center;margin-top:44px}
+  .notify .go p{font-size:13px;color:var(--ink-soft);margin-top:14px}
+  .tier{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+  .tier label{display:flex;align-items:center;gap:10px;padding:12px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;font-size:14px;flex:1;min-width:200px}
+  .tier label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .tier input{accent-color:var(--carrot)}
+  .tier b{display:block;font-size:16px}
+  .fund-status{background:var(--cream);border-radius:18px;padding:20px 22px;margin-bottom:28px}
+  .fs-top{display:flex;justify-content:space-between;align-items:baseline}
+  .fs-top b{font-size:30px;color:var(--carrot);letter-spacing:-.02em}
+  .fs-top span{font-size:14px;font-weight:700;background:var(--ink);color:var(--cream);padding:4px 12px;border-radius:999px}
+  .fs-bar{height:10px;border-radius:5px;background:var(--line);margin:10px 0 16px;overflow:hidden}
+  .fs-bar i{display:block;height:100%;width:0;background:var(--carrot);border-radius:5px;transition:width 1s ease}
+  .fs-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .fs-nums small{display:block;font-size:12px;color:var(--ink-soft)}
+  .fs-nums b{font-size:16px}
+  .fund-top{padding-top:24px}
+  .fund-status.top{margin:0;display:grid;grid-template-columns:auto 1fr auto;gap:8px 28px;align-items:center;background:var(--paper);border:1px solid var(--line)}
+  .fund-status.top .fs-top{display:contents}
+  .fund-status.top .fs-top b{grid-column:1;grid-row:1}
+  .fund-status.top .fs-top span{grid-column:3;grid-row:1}
+  .fund-status.top .fs-bar{grid-column:2;grid-row:1;margin:0}
+  .fund-status.top .fs-nums{grid-column:1/-1}
+  .fs-nums small{white-space:nowrap}
+  @media (max-width:560px){.fs-nums{grid-template-columns:auto 1fr auto;gap:14px}.fs-nums b{font-size:15px}.fund-status.top{grid-template-columns:1fr auto}.fund-status.top .fs-bar{grid-column:1/-1;grid-row:2}}
+  .rewards{flex-direction:column}
+  .rewards label{align-items:flex-start;padding:16px 18px}
+  .rewards input{margin-top:5px}
+  .rewards em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--carrot)}
+  .rewards b{font-size:19px}
+  .rewards b s{font-size:13px;font-weight:400;color:var(--ink-soft);margin-left:6px}
+  .rewards .left{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--carrot-deep)}
+  .timeline{display:grid;grid-template-columns:repeat(4,1fr);margin-top:72px;border-top:2px solid var(--ink)}
+  .timeline div{padding:18px 4px 0;position:relative}
+  .timeline div::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--carrot)}
+  .timeline small{display:block;font-size:13px;color:var(--ink-soft)}
+  .timeline b{font-size:17px}
+  .fund-notice{margin-top:40px;background:var(--cream);border:1px dashed var(--line);border-radius:18px;padding:22px 26px;font-size:14px;color:var(--ink-soft)}
+  .fund-notice b{color:var(--ink);font-size:15px;display:block;margin-bottom:6px}
+  @media (max-width:560px){.timeline{grid-template-columns:1fr 1fr;row-gap:24px}}
+  .gift{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--carrot-deep)}
+  .step.best .gift{color:#F6C79E}
+  .bonus{margin-top:16px;padding-top:16px;border-top:1px dashed rgba(255,255,255,.25);font-size:14px;color:#CDBFAE}
+  .bonus b{display:block;color:var(--cream);margin-bottom:2px}
+  .bonus strong{color:#fff;font-size:18px}
+  .reward-card{border:1.5px solid var(--ink);box-shadow:inset 0 0 0 1px var(--ink);border-radius:14px;background:#fff;padding:18px 20px;font-size:14px}
+  .reward-card em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--carrot)}
+  .reward-card > b{display:block;font-size:22px}
+  .reward-card > b s{font-size:13px;font-weight:400;color:var(--ink-soft);margin-left:6px}
+  .notify-check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--cream);cursor:pointer}
+  .notify-check input{margin-top:4px;accent-color:var(--carrot);width:16px;height:16px}
+  .notify-check b{display:block;font-size:14px}
+  .notify-check span{font-size:13px;color:var(--ink-soft)}
+  .notify-check:has(input:checked){background:#FFF1DE;box-shadow:inset 0 0 0 1.5px var(--carrot)}
+  .breakdown{font-size:13px;color:var(--ink-soft);text-align:right;margin:-14px 0 20px}
+  @media (max-width:900px){.ladder{grid-template-columns:1fr}.step.best{transform:none}.ladder{grid-template-columns:1fr}}
+  .perks{display:flex;gap:18px;margin-top:18px;font-size:13px;color:var(--ink-soft);flex-wrap:wrap}
+  .perks span::before{content:"✓ ";color:var(--leaf);font-weight:700}
+
+  /* carrot wall */
+  .wall .form{display:flex;gap:10px;max-width:560px;margin:0 auto 44px}
+  .wall input{flex:1;padding:16px 22px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:16px Pretendard;color:var(--ink)}
+  .wall input:focus{outline:none;border-color:var(--carrot)}
+  .notes{columns:4 220px;column-gap:18px}
+  .card{break-inside:avoid;margin-bottom:18px;background:#fff;border-radius:18px;padding:20px 22px;border:1px solid var(--line);font-size:26px;line-height:1.3;position:relative}
+  .card:nth-child(3n+1){background:#FFF1DE;transform:rotate(-1.2deg)}
+  .card:nth-child(3n+2){background:#F2F6E8;transform:rotate(.8deg)}
+  .card small{display:block;font-family:Pretendard;font-size:12px;color:var(--ink-soft);margin-top:8px}
+  .card.new{animation:pop .4s ease}
+  @keyframes pop{from{transform:scale(.8);opacity:0}}
+
+  /* specs + faq */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+  .two h3{font-family:var(--display);font-weight:800;font-size:28px;margin-bottom:22px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:left;padding:14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  th{width:34%;color:var(--ink-soft);font-weight:500}
+  details{border-bottom:1px solid var(--line)}
+  summary{list-style:none;cursor:pointer;padding:18px 0;font-weight:600;display:flex;justify-content:space-between;gap:16px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:22px;line-height:1;color:var(--carrot);transition:transform .2s}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{padding:0 0 20px;color:var(--ink-soft);font-size:15px}
+
+  /* final */
+  .final-cta{background:var(--ink);color:#FFF8EE;text-align:center;padding:110px 0;position:relative;overflow:hidden}
+  .final-cta h2{font-family:var(--display);font-weight:800;font-size:clamp(32px,4.6vw,54px);line-height:1.3}
+  .final-cta p{opacity:.9;margin:16px 0 36px;font-size:18px}
+  .final-cta .btn{background:#FFF8EE;color:var(--ink)}
+  .final-cta .btn:hover{background:#fff}
+  .final-cta .rabbit{position:absolute;bottom:-30px;right:6%;width:200px;border-radius:24px;opacity:.9;transform:rotate(6deg)}
+  footer{padding:48px 0 120px;font-size:13px;color:var(--ink-soft)}
+  footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+
+  /* sticky buy */
+  .buybar{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);z-index:60;background:var(--ink);color:var(--cream);border-radius:999px;padding:10px 10px 10px 26px;display:flex;align-items:center;gap:22px;box-shadow:0 14px 40px rgba(0,0,0,.25);transition:transform .35s ease;width:max-content;max-width:calc(100% - 24px)}
+  .buybar.show{transform:translate(-50%,0)}
+  .buybar b{font-size:17px}
+  .buybar small{color:#CDBFAE;margin-left:8px}
+  .buybar .btn{padding:12px 22px;box-shadow:none;background:#FFF8EE;color:var(--ink);border-radius:999px}
+  .buybar .btn:hover{background:#fff}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:900px){
+    .nav ul{display:none}
+    .hero{padding:40px 0 72px}
+    .hero .wrap,.shop .box,.two,.gauge-demo,.feat-photo{grid-template-columns:1fr}
+    .pin{font-size:12px}
+    .stage{min-height:460px;order:-1}
+    .panels{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+    .features .grid{grid-template-columns:1fr 1fr}
+    .shop .preview{min-height:480px}
+    .gauge-demo{padding:32px 24px}
+    .final-cta .rabbit{width:120px;opacity:.5}
+    .wall .form{flex-direction:column}
+    section{padding:80px 0}
+  }
+  @media (max-width:560px){
+    .features .grid{grid-template-columns:1fr}
+    .feat .num{white-space:nowrap}
+    .buybar small{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a href="#" class="logo"><img src="assets/toral-face.png" alt="토랄 얼굴">Toral</a>
+    <ul>
+      <li><a href="#story">토랄 이야기</a></li>
+      <li><a href="#features">제품 특징</a></li>
+      <li><a href="#wall">당근 응원벽</a></li>
+      <li><a href="#faq">자주 묻는 질문</a></li>
+    </ul>
+    <a href="#shop" class="btn btn-primary">펀딩하기</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="wrap fund-top reveal">
+    <div class="fund-status top" id="fundStatus">
+      <div class="fs-top"><b id="fsRate">0%</b><span id="fsDday">오픈 예정</span></div>
+      <div class="fs-bar"><i id="fsBar"></i></div>
+      <div class="fs-nums">
+        <div><small>모인 금액</small><b id="fsRaised">0원</b></div>
+        <div><small>목표 금액</small><b id="fsGoal">0원</b></div>
+        <div><small>참여 서포터</small><b id="fsBackers">0명</b></div>
+      </div>
+    </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">토랄 보조배터리 · 크라우드펀딩 오픈 예정</span>
+      <h1>배터리도 충전,<br><em>가능성도 충전</em>.</h1>
+      <p class="lead">불합격 문자 받은 날에도, 자소서 열두 번째 고친 밤에도.<br>
+        취준생 토끼 토랄이 휴대폰도, 당신도 같이 채워 줄게요.</p>
+      <div class="price-chip">
+        <s>29,700원</s><b>25,245원</b><span class="tag">선착순 240명 15%↓</span>
+      </div>
+      <a href="#notify" class="notify-hint">🔔 알림 신청하면 <b>5% 더 + 스티커 증정</b>, 23,983원 →</a>
+      <div class="cta">
+        <a href="#shop" class="btn btn-primary">펀딩으로 토랄 데려가기 →</a>
+        <a href="https://www.instagram.com/toral.official/" target="_blank" rel="noopener" class="btn btn-ghost">토랄이 누구예요?</a>
+      </div>
+    </div>
+
+    <div class="stage reveal">
+      <div class="photo"><img src="assets/product.webp" alt="정장 차림 토끼 토랄 피규어 보조배터리. 왼쪽 귀에서 USB-C 케이블이 나오고 오른쪽 귀에 버튼 두 개가 있으며, 뒤에 창문형 패키지 박스가 놓여 있다"></div>
+      <div class="bubble hand" style="z-index:3">오늘도<br>수고했어…</div>
+      <div class="pin" style="left:-2%;bottom:24%"><b>C</b>귀에서 쏙, USB-C</div>
+      <div class="pin" style="right:-2%;bottom:12%"><b>●</b>코에 불 들어오면 충전 중</div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div>
+    <span>서류 탈락 7번째</span><span class="dot">●</span><span>그래도 오늘 밥은 먹었다</span><span class="dot">●</span><span>귀하의 뛰어난 역량에도 불구하고…</span><span class="dot">●</span><span>배터리는 100%로 시작하자</span><span class="dot">●</span><span>면접장 가는 길에도 100%</span><span class="dot">●</span><span>토랄이 같이 갈게</span><span class="dot">●</span>
+    <span>서류 탈락 7번째</span><span class="dot">●</span><span>그래도 오늘 밥은 먹었다</span><span class="dot">●</span><span>귀하의 뛰어난 역량에도 불구하고…</span><span class="dot">●</span><span>배터리는 100%로 시작하자</span><span class="dot">●</span><span>면접장 가는 길에도 100%</span><span class="dot">●</span><span>토랄이 같이 갈게</span><span class="dot">●</span>
+  </div>
+</div>
+
+<!-- STORY -->
+<section class="story" id="story">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Toral's Story</span>
+      <h2>토랄은 오늘도<br>면접을 보고 왔어요</h2>
+      <p>귀가 축 처진 토끼, 토랄. 졸린 눈은 원래 그런 거고요.<br>그냥… 요즘 좀 많이 지쳤을 뿐이에요.</p>
+    </div>
+    <div class="panels">
+      <article class="panel reveal">
+        <div class="img"><img src="1식사/1.png" alt="고깃집에서 친구가 토랄에게 내일 면접 보러 간다며 묻는 장면" loading="lazy"></div>
+        <div class="cap"><small>#1 전날 밤</small><p>“토랄아, 내일 면접 보러 간다며?”<br>고기는 맛있는데 마음은 무거워요.</p></div>
+      </article>
+      <article class="panel reveal">
+        <div class="img"><img src="면접/1.png" alt="면접관 세 명 앞에 앉은 토랄의 뒷모습, 말풍선에 '귀하의 뛰어난 역량에도 불구하고, 안타깝게…'" loading="lazy"></div>
+        <div class="cap"><small>#2 면접장</small><p>“귀하의 뛰어난 역량에도 불구하고…”<br>이 문장, 이제 외울 수 있어요.</p></div>
+      </article>
+      <article class="panel final reveal">
+        <div class="img"><img class="prod" src="assets/product.webp" alt="토랄 보조배터리 피규어" loading="lazy"></div>
+        <div class="cap"><small>#3 그래도 내일</small><p>폰도 나도 0%였던 하루 끝에,<br>일단 둘 다 충전부터 하기로 했어요.</p></div>
+      </article>
+    </div>
+    <p class="story-quote hand reveal">합격은 아직이지만,<br><em>배터리만큼은 늘 100%로.</em></p>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">What's inside</span>
+      <h2>귀엽기만 한 게 아니라<br>면접 하루를 버티는 스펙</h2>
+      <p>필기시험, 면접 대기, 카페 자소서까지. 하루 종일 밖에 있는 날을 기준으로 만들었어요.</p>
+    </div>
+    <div class="feat-photo">
+      <div class="photo reveal"><img src="assets/product.webp" alt="토랄 보조배터리 정면과 패키지" loading="lazy"></div>
+      <div class="callouts reveal">
+        <div class="callout"><b class="n">1</b><div><h3>귀에서 나오는 USB-C 케이블</h3><p>케이블을 따로 챙길 필요 없어요. 축 처진 왼쪽 귀에서 쏙 꺼내 바로 연결.</p></div></div>
+        <div class="callout"><b class="n">2</b><div><h3>오렌지빛 코 LED</h3><p>충전 중엔 코에 따뜻한 불이 들어와요. 깜빡이면 토랄도 쉬어야 할 시간.</p></div></div>
+        <div class="callout"><b class="n">3</b><div><h3>🎙 녹음기 · ⏱ 타이머 버튼</h3><p>오른쪽 귀 버튼으로 면접 답변을 녹음해 다시 듣고, 타이머로 1분 자기소개 시간을 재요. 대기실에서 마지막 연습까지.</p></div></div>
+        <div class="callout"><b class="n">4</b><div><h3>보송한 정장 차림</h3><p>부드러운 플록 마감에 검정 정장과 넥타이. 책상 위에 두면 그냥 피규어예요.</p></div></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="feat reveal"><div class="num">5,000<small style="font-size:16px">mAh</small></div><h3>급할 때 한 번 완충</h3><p>스마트폰 약 1회 충전. 면접장 가는 길 3%를 100%로.</p></div>
+      <div class="feat reveal"><div class="num">20W</div><h3>PD 고속충전</h3><p>USB-C 고속충전으로 30분이면 50% 언저리. 지하철 두 정거장 사이에도.</p></div>
+      <div class="feat reveal"><div class="num">185g</div><h3>정장 주머니에 쏙</h3><p>가방이 무거운 날에도 부담 없는 무게. 자켓 안주머니에 들어가요.</p></div>
+      <div class="feat reveal"><div class="num">Gift</div><h3>창문형 선물 박스</h3><p>토랄 얼굴이 보이는 패키지 그대로. 합격 선물, 위로 선물로 딱.</p></div>
+    </div>
+
+    <div class="gauge-demo reveal">
+      <div>
+        <span class="eyebrow">Toral Gauge</span>
+        <h3>코 불빛으로<br>토랄의 마음 상태를 알려줘요</h3>
+        <p>남은 용량이 그냥 숫자가 아니라 오늘의 기분이에요. 코가 깜빡이기 시작하면, 폰도 당신도 잠깐 쉬었다 가요.</p>
+      </div>
+      <div class="levels">
+        <div class="level"><span>100% · 오늘 뭐든 해낼 기분</span><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+        <div class="level"><span>75% · 자소서 술술 써지는 중</span><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+        <div class="level"><span>50% · 숨 고르며 면접 대기</span><div class="bar"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+        <div class="level"><span>25% · 잠깐 쉬어갈 타이밍</span><div class="bar low"><i class="on"></i><i></i><i></i><i></i></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NOTIFY / PRICE LADDER -->
+<section class="notify" id="notify">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Launch Price</span>
+      <h2>먼저 와준 240명에게<br>토랄이 더 고마워해요</h2>
+      <p>오픈 알림을 신청하고 선착순 안에 들면, 15% 할인에 5%를 더 얹어 드려요.</p>
+    </div>
+    <div class="ladder reveal">
+      <div class="step"><small>정가</small><div class="p">29,700원</div><div class="d">펀딩 종료 후 판매가</div></div>
+      <div class="step best"><span class="badge">선착순 240명 얼리버드</span><small>얼리버드 15% 할인</small><div class="p">25,245원</div>
+        <div class="bonus"><b>🔔 알림 신청자라면 여기서 한 번 더</b>5% 추가 할인 → <strong>23,983원</strong><span class="gift">🎁 보조배터리 꾸미기 스티커 무료 증정</span></div>
+      </div>
+    </div>
+    <div class="go reveal">
+      <button class="btn btn-primary" id="notifyBtn">🔔 알림 신청하고 5% 할인 + 스티커 받기</button>
+      <p>알림 신청자 중에서도 선착순 240명 안에 펀딩하신 분께만 추가 할인과 스티커가 제공돼요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SHOP -->
+<section class="shop" id="shop">
+  <div class="wrap box">
+    <div class="preview reveal" style="min-height:0;background:none">
+      <div class="photo" style="animation:none;width:100%"><img src="assets/product.webp" alt="토랄 보조배터리와 패키지 박스"></div>
+    </div>
+    <div class="reveal">
+      <span class="eyebrow">크라우드펀딩 · 선착순 240명 얼리버드</span>
+      <h2>토랄 보조배터리 펀딩</h2>
+      <p class="sub">면접룩 정장 토랄 · 5,000mAh · 녹음기 · 타이머 · 케이블 내장</p>
+
+
+      <div class="opt-label">리워드 선택 <span>정가 29,700원</span></div>
+      <div class="tier rewards">
+        <div class="reward-card">
+          <em>얼리버드 · 선착순 240명</em>
+          <b><span id="unitPrice">25,245원</span> <s>29,700원</s></b>
+          <span><span id="rateLabel">15% 할인</span> <small class="left" id="leftCount">남은 수량 240 / 240</small></span>
+          <label class="notify-check"><input type="checkbox" id="notifyCheck"><span><b>🔔 오픈 알림을 신청했어요</b>얼리버드가에서 5% 추가 할인(23,983원) + 🎁 꾸미기 스티커 무료 증정</span></label>
+        </div>
+      </div>
+
+
+      <div class="qty-row">
+        <div class="opt-label" style="margin:0">수량 <span>&nbsp;· 2개부터 친구 몫까지 무료배송</span></div>
+        <div class="qty">
+          <button type="button" id="minus" aria-label="수량 줄이기">−</button>
+          <output id="qty">1</output>
+          <button type="button" id="plus" aria-label="수량 늘리기">+</button>
+        </div>
+      </div>
+
+      <div class="total"><span>총 펀딩 금액</span><b id="total">25,245원</b></div>
+      <div class="breakdown" id="breakdown"></div>
+      <button class="btn btn-primary" id="buyBtn">🥕 펀딩 참여하기</button>
+      <div class="perks"><span>목표 금액 미달 시 결제되지 않아요</span><span>펀딩 종료 다음 날 결제</span><span>KC 인증 완료</span></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="timeline reveal" aria-label="펀딩 일정">
+      <div><small>펀딩 오픈</small><b id="tlStart">-</b></div>
+      <div><small>펀딩 종료</small><b id="tlEnd">-</b></div>
+      <div><small>결제 진행</small><b id="tlPay">-</b></div>
+      <div><small>리워드 발송</small><b id="tlShip">-</b></div>
+    </div>
+    <div class="fund-notice reveal">
+      <b>펀딩 참여 전에 꼭 읽어주세요</b>
+      <p>펀딩은 이미 만들어진 물건을 사는 쇼핑이 아니라, 토랄이 세상에 나올 수 있도록 제작을 함께 응원하는 거예요. 목표 금액을 넘으면 펀딩 종료 다음 날 결제가 진행되고, 목표에 닿지 못하면 결제 없이 자동 취소돼요. 제작 과정에서 발송 일정이 바뀌면 새소식으로 가장 먼저 알려드릴게요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CARROT WALL -->
+<section class="wall" id="wall">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Carrot Wall</span>
+      <h2>여러분의 묻혀있던<br><span style="color:var(--carrot)">당근</span>을 들려주세요</h2>
+      <p>오늘 버틴 이야기, 서로에게 건네는 한마디. 토랄이 대신 전해줄게요.</p>
+    </div>
+    <form class="form" id="noteForm">
+      <input id="noteInput" maxlength="60" placeholder="예) 오늘 서류 떨어졌지만 떡볶이는 맛있었다" aria-label="응원 메시지">
+      <button class="btn btn-primary" type="submit">🥕 당근 심기</button>
+    </form>
+    <div class="notes hand" id="notes"></div>
+  </div>
+</section>
+
+<!-- SPECS + FAQ -->
+<section id="faq" style="background:var(--paper)">
+  <div class="wrap two">
+    <div class="reveal">
+      <h3>제품 정보</h3>
+      <table>
+        <tr><th>용량</th><td>5,000mAh (3.7V)</td></tr>
+        <tr><th>출력</th><td>USB-C PD 최대 20W</td></tr>
+        <tr><th>입력</th><td>USB-C 5V⎓3A / 9V⎓2A</td></tr>
+        <tr><th>크기 · 무게</th><td>높이 약 13cm · 약 185g</td></tr>
+        <tr><th>케이블</th><td>USB-C 내장형 (왼쪽 귀)</td></tr>
+        <tr><th>버튼</th><td>오른쪽 귀: 🎙 녹음기 · ⏱ 타이머</td></tr>
+        <tr><th>구성</th><td>본체, 창문형 패키지 박스, 응원 엽서<br><small style="color:var(--carrot-deep)">🎁 알림 신청 얼리버드: 보조배터리 꾸미기 스티커 추가</small></td></tr>
+        <tr><th>인증</th><td>KC 전자파 · 전기용품 안전인증</td></tr>
+        <tr><th>배송</th><td>2개 이상 무료배송 · 1개 3,000원</td></tr>
+      </table>
+    </div>
+    <div class="reveal">
+      <h3>자주 묻는 질문</h3>
+      <details><summary>비행기에 들고 탈 수 있나요?</summary><p>네. 5,000mAh(18.5Wh)는 기내 반입 기준(100Wh 이하) 안이에요. 위탁 수하물로는 보낼 수 없으니 꼭 들고 타세요.</p></details>
+      <details><summary>털(플록) 부분이 더러워지면요?</summary><p>마른 천이나 부드러운 솔로 살살 털어주세요. 물세척은 안 돼요. 토랄은 물을 싫어해요.</p></details>
+      <details><summary>귀 케이블이 끊어지면 어떡하죠?</summary><p>본체 옆에 USB-C 입력 포트가 따로 있어서 일반 케이블로도 쓸 수 있어요. 케이블 단선은 1년 무상 A/S 대상이에요.</p></details>
+      <details><summary>아이폰도 고속충전 되나요?</summary><p>USB-C PD를 지원하는 아이폰(8 이후 모델)은 C to Lightning 또는 C to C 케이블로 고속충전돼요.</p></details>
+      <details><summary>스티커는 어떻게 받나요?</summary><p>오픈 알림을 신청하고 선착순 240명 안에 펀딩하시면, 토랄 보조배터리에 붙일 수 있는 꾸미기 스티커를 리워드와 함께 무료로 보내드려요.</p></details>
+      <details><summary>펀딩 취소·환불은 어떻게 하나요?</summary><p>펀딩 기간 중에는 언제든 직접 취소할 수 있어요. 종료 후에는 결제가 진행되어 단순 변심 취소는 어렵고, 리워드에 불량이 있으면 수령 후 7일 안에 교환·환불해 드려요. 왕복 배송비는 저희가 부담합니다.</p></details>
+      <details><summary>목표 금액을 못 채우면요?</summary><p>결제가 진행되지 않고 펀딩이 자동 취소돼요. 카드에서 돈이 빠져나가는 일은 없어요.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="wrap reveal">
+    <p class="hand" style="font-size:30px;margin:0 0 8px">합격 소식보다 먼저 도착할게요</p>
+    <h2>지친 하루 끝,<br>토랄 하나 충전해 두세요.</h2>
+    <p>선착순 240명 25,245원 · 알림 신청자는 23,983원</p>
+    <a href="#shop" class="btn">펀딩 참여하기 →</a>
+  </div>
+  <img class="rabbit" src="assets/product.webp" alt="" aria-hidden="true">
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b style="color:var(--ink);font-family:Nunito,sans-serif;font-weight:900;font-size:16px">Toral</b><br>취준생 토끼 토랄의 공식 굿즈</div>
+    <div>© 2026 Toral. All rights reserved.</div>
+  </div>
+</footer>
+
+<div class="buybar" id="buybar">
+  <div><b>토랄 보조배터리</b><small>얼리버드 25,245원</small></div>
+  <a href="#shop" class="btn btn-primary">펀딩하기</a>
+</div>
+
+<script>
+  // nav border + sticky buy bar
+  const nav = document.getElementById('nav'), buybar = document.getElementById('buybar');
+  const hero = document.querySelector('.hero'), shop = document.getElementById('shop');
+  addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', scrollY > 8);
+    const pastHero = scrollY > hero.offsetHeight - 100;
+    const sr = shop.getBoundingClientRect();
+    const atShop = sr.top < innerHeight && sr.bottom > 0;
+    buybar.classList.toggle('show', pastHero && !atShop);
+  }, {passive:true});
+
+  // reveal on scroll
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), {threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ===== 펀딩 설정: 실제 값으로 바꿔주세요 =====
+  const FUND = {
+    goalPeople: 1200,          // 목표 인원 → 아래에서 목표 금액으로 자동 계산
+    earlyCount: 240,           // 얼리버드(15%) 인원
+    earlyPrice: 25245,         // 얼리버드가
+    listPrice: 29700,          // 정가 (얼리버드 마감 후)
+    raised: 0,                 // 모인 금액(원) — 이 숫자로 달성률 계산
+    backers: 0,                // 참여 서포터 수
+    earlyLeft: 240,            // 얼리버드 남은 수량
+    start: '2026-12-15',       // 펀딩 오픈일
+    end: '2027-01-14',         // 펀딩 종료일
+    ship: '2027년 2월 초',      // 리워드 발송 예정
+  };
+  (() => {
+    const won = n => n.toLocaleString('ko-KR') + '원';
+    const d = s => new Date(s + 'T00:00:00');
+    const md = dt => `${dt.getMonth() + 1}월 ${dt.getDate()}일`;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const goal = FUND.earlyCount * FUND.earlyPrice + (FUND.goalPeople - FUND.earlyCount) * FUND.listPrice;
+    const rate = Math.floor(FUND.raised / goal * 100);
+    const start = d(FUND.start), end = d(FUND.end), pay = new Date(end); pay.setDate(pay.getDate() + 1);
+    const days = t => Math.ceil((t - today) / 864e5);
+    document.getElementById('fsRate').textContent = rate + '% 달성';
+    document.getElementById('fsRaised').textContent = won(FUND.raised);
+    document.getElementById('fsBackers').textContent = FUND.backers.toLocaleString('ko-KR') + '명';
+    document.getElementById('fsGoal').textContent = won(goal);
+    document.getElementById('fsDday').textContent =
+      today < start ? `오픈 D-${days(start)}` : today <= end ? `마감 D-${days(end)}` : '펀딩 종료';
+    setTimeout(() => document.getElementById('fsBar').style.width = Math.min(rate, 100) + '%', 300);
+    document.getElementById('leftCount').textContent = `남은 수량 ${FUND.earlyLeft} / 240`;
+    document.getElementById('tlStart').textContent = md(start);
+    document.getElementById('tlEnd').textContent = md(end);
+    document.getElementById('tlPay').textContent = md(pay);
+    document.getElementById('tlShip').textContent = FUND.ship;
+  })();
+
+  // reward + packaging + quantity + total
+  const LIST = 29700;
+  let qty = 1, tier = 1;
+  document.getElementById('notifyCheck').addEventListener('change', e => { tier = e.target.checked ? 2 : 1; render(); });
+  document.getElementById('notifyBtn').onclick = () =>
+    alert('알림 신청 연결 전이에요. 카카오톡 채널·네이버 톡톡 등 실제 알림 신청 링크로 바꿔주세요.');
+  const qOut = document.getElementById('qty'), tOut = document.getElementById('total');
+  function render() {
+    qOut.textContent = qty;
+    const ship = qty >= 2 ? 0 : 3000;
+    const early = Math.round(LIST * 0.85);
+    const unit = tier === 2 ? Math.round(early * 0.95) : early;
+    const won = n => n.toLocaleString('ko-KR') + '원';
+    tOut.textContent = won(unit * qty + ship);
+    document.getElementById('unitPrice').textContent = won(unit);
+    document.getElementById('rateLabel').textContent = tier === 2 ? '15% 할인 + 알림 신청 5% 추가' : '15% 할인';
+    document.getElementById('breakdown').textContent =
+      (tier === 2 ? `얼리버드 ${won(early)}에서 알림 신청 5% 추가 할인 → ${won(unit)}` : `얼리버드 ${won(unit)} (15% 할인)`) + ` × ${qty}개` + (tier === 2 ? ' + 🎁 스티커 증정' : '') + (ship ? ` + 배송비 ${won(ship)}` : ' · 무료배송');
+  }
+  document.getElementById('minus').onclick = () => { qty = Math.max(1, qty - 1); render(); };
+  document.getElementById('plus').onclick = () => { qty = Math.min(20, qty + 1); render(); };
+  render();
+  document.getElementById('buyBtn').onclick = () =>
+    alert('펀딩 페이지 연결 전이에요. 와디즈·텀블벅 등 실제 펀딩 링크로 바꿔주세요.');
+
+  // carrot wall (saved in this browser only)
+  const seed = [
+    ['서류 7번 떨어졌지만 8번째 쓰는 중', '취준 8개월 차'],
+    ['면접 끝나고 혼자 먹은 국밥이 제일 따뜻했다', '익명의 토끼'],
+    ['다들 진짜 잘하고 있어요. 진짜로.', '먼저 취업한 선배'],
+    ['오늘은 자소서 대신 잠을 선택했다. 잘했다 나.', '새벽 2시'],
+    ['떨어진 건 회사 운이 없어서임', '친구 1'],
+    ['배터리 100%로 면접장 도착. 오늘은 시작이 좋다', '면접 가는 길'],
+  ];
+  const notesEl = document.getElementById('notes');
+  const KEY = 'toral-carrots';
+  const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+  const addCard = (text, who, isNew) => {
+    const c = document.createElement('div');
+    c.className = 'card' + (isNew ? ' new' : '');
+    c.textContent = text;
+    const s = document.createElement('small'); s.textContent = '— ' + who; c.appendChild(s);
+    isNew ? notesEl.prepend(c) : notesEl.appendChild(c);
+  };
+  [...saved].reverse().forEach(([t, w]) => addCard(t, w));
+  seed.forEach(([t, w]) => addCard(t, w));
+  document.getElementById('noteForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const inp = document.getElementById('noteInput'), t = inp.value.trim();
+    if (!t) return;
+    addCard(t, '방금 심은 당근', true);
+    saved.push([t, '방금 심은 당근']);
+    localStorage.setItem(KEY, JSON.stringify(saved.slice(-30)));
+    inp.value = '';
+  });
+</script>
+</body>
+</html>

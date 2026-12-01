@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toral — 배터리도 충전, 가능성도 충전</title>
+<meta name="description" content="취준생 토끼 토랄 보조배터리, 크라우드펀딩 오픈 예정.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --brown:#3A2E26;--carrot:#DE8550;--peach:#FFC79C;--cream:#FBF5EA;
+    --display:"NanumSquareRound",Pretendard,sans-serif;
+    /* 화면 높이 기준 단위: 어떤 PC 화면에서도 한 장면 안에 들어가게 */
+    --u:min(1vh, .56vw);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#fff;background:#E9DFD2;word-break:keep-all;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+
+  .stage{position:fixed;inset:0;overflow:hidden}
+
+  /* 배경: 같은 사진을 크게 흐리게 깔아 장면을 화면 전체로 확장 */
+  .bg{position:absolute;inset:-8%;background:url(assets/product.webp) center/cover;filter:blur(40px) saturate(1.1);transform:scale(1.1)}
+  .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 45%,rgba(251,245,234,.15),rgba(251,245,234,.55) 70%)}
+  .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(30,22,16,.75),rgba(30,22,16,0) 62%),linear-gradient(to right,rgba(30,22,16,.35),rgba(30,22,16,0) 55%);pointer-events:none}
+
+  /* 상단: 인스타 프로필 줄 */
+  .top{position:absolute;top:calc(var(--u)*3.2);left:calc(var(--u)*5);right:calc(var(--u)*5);display:flex;align-items:center;gap:12px;color:var(--brown);z-index:3}
+  .avatar{width:calc(var(--u)*5.2);height:calc(var(--u)*5.2);min-width:38px;min-height:38px;border-radius:50%;padding:2px;background:conic-gradient(from 200deg,#F6C79E,var(--carrot),#C9A27E,#F6C79E)}
+  .avatar img{width:100%;height:100%;border-radius:50%;border:2px solid #fff;object-fit:cover}
+  .who{line-height:1.25}
+  .who b{font-size:max(15px,calc(var(--u)*1.9))}
+  .who small{display:block;font-size:max(12px,calc(var(--u)*1.4));opacity:.7}
+  .follow{margin-left:6px;font-size:max(13px,calc(var(--u)*1.6));font-weight:700;color:#fff;background:var(--brown);padding:7px 14px;border-radius:10px}
+  .follow:hover{background:#2A211B}
+  .logo{margin-left:auto;font:900 max(20px,calc(var(--u)*2.8)) Nunito,sans-serif;letter-spacing:-.01em}
+
+  /* 사진 카드 */
+  .photo{position:absolute;right:calc(var(--u)*6);top:50%;height:calc(var(--u)*76);aspect-ratio:1;transform:translateY(-50%);border-radius:calc(var(--u)*3.4);overflow:hidden;box-shadow:0 40px 90px -30px rgba(40,25,15,.55);cursor:pointer;z-index:1;animation:float 7s ease-in-out infinite}
+  .photo img{width:100%;height:100%;object-fit:cover}
+  @keyframes float{50%{transform:translateY(calc(-50% - 8px))}}
+  .bubble{position:absolute;z-index:2;right:calc(var(--u)*9);top:calc(50% - var(--u)*38 - var(--u)*1);background:#fff;color:var(--brown);border-radius:20px;padding:calc(var(--u)*1.2) calc(var(--u)*2.2);font:400 calc(var(--u)*3.4)/1.2 "Nanum Pen Script",cursive;transform:rotate(4deg);box-shadow:0 10px 24px -12px rgba(0,0,0,.35)}
+  .bubble::after{content:"";position:absolute;left:22px;bottom:-8px;width:16px;height:16px;background:#fff;transform:rotate(45deg)}
+
+  /* 왼쪽 아래: 게시물 위 글씨처럼 */
+  .copy{position:absolute;left:calc(var(--u)*7);bottom:calc(var(--u)*9);z-index:2;max-width:calc(100% - var(--u)*76 - var(--u)*20)}
+  .chip{display:inline-block;font-size:max(13px,calc(var(--u)*1.7));font-weight:700;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.4);padding:calc(var(--u)*.8) calc(var(--u)*1.6);border-radius:999px;margin-bottom:calc(var(--u)*2.4)}
+  h1{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*7.6);line-height:1.18;letter-spacing:-.03em;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+  h1 em{font-style:normal;color:var(--peach)}
+  .lead{margin-top:calc(var(--u)*2.2);font-size:max(15px,calc(var(--u)*2.1));line-height:1.6;opacity:.92}
+
+  .cta{margin-top:calc(var(--u)*4);display:inline-flex;align-items:center;gap:calc(var(--u)*6);background:var(--cream);color:var(--brown);padding:calc(var(--u)*2) calc(var(--u)*2.8);border-radius:14px;font-size:max(15px,calc(var(--u)*2.1));font-weight:800;box-shadow:0 14px 30px -14px rgba(0,0,0,.45);transition:transform .2s,background .2s}
+  .cta:hover{background:#fff;transform:translateY(-1px)}
+  .cta svg{transition:transform .2s}
+  .cta:hover svg{transform:translateX(4px)}
+  .cta-note{margin-top:calc(var(--u)*1.6);font-size:max(12px,calc(var(--u)*1.5));opacity:.8}
+  .cta-note b{color:var(--peach)}
+
+  /* 하트 & 이동 효과 */
+  .pop{position:absolute;left:50%;top:50%;width:22%;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 16px rgba(0,0,0,.3))}
+  .pop.show{animation:pop .9s ease}
+  @keyframes pop{15%{transform:translate(-50%,-50%) scale(1.15);opacity:1}30%{transform:translate(-50%,-50%) scale(.95)}70%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+  .in{animation:rise .8s ease both}
+  .copy.in{animation-delay:.15s}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}}
+  body.leaving .stage{opacity:0;transform:scale(1.02);transition:opacity .45s ease,transform .45s ease}
+
+  /* 좁은 화면(태블릿 세로 등): 사진 위 · 글 아래로 */
+  @media (max-aspect-ratio:1/1){
+    :root{--u:min(1vh,1vw)}
+    .photo{right:50%;top:12vh;transform:translateX(50%);height:auto;width:min(88vw,46vh);border-radius:24px}
+    @keyframes float{50%{transform:translateX(50%) translateY(-8px)}}
+    .bubble{top:calc(12vh + 14px);right:calc(50% - min(44vw,23vh) + 12px);font-size:min(5vw,22px)}
+    .copy{left:6vw;right:6vw;max-width:none;bottom:5vh}
+    .top{top:2.4vh;left:5vw;right:5vw}
+    h1{font-size:calc(var(--u)*6.4)}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+
+  <header class="top in">
+    <a class="avatar" href="https://www.instagram.com/toral.official/" target="_blank" rel="noopener"><img src="assets/toral-face.png" alt="토랄 프로필 사진"></a>
+    <div class="who"><b>toral.official</b><small>크라우드펀딩 오픈 예정</small></div>
+    <a class="follow" href="https://www.instagram.com/toral.official/" target="_blank" rel="noopener">팔로우</a>
+    <span class="logo">Toral</span>
+  </header>
+
+  <div class="photo in" id="photo" title="눌러서 펀딩 자세히 보기">
+    <img src="assets/product.webp" alt="정장 차림 토끼 토랄 피규어 보조배터리와 패키지 박스" draggable="false">
+    <svg class="pop" id="pop" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+  </div>
+  <div class="bubble in">오늘도 수고했어…</div>
+
+  <section class="copy in">
+    <span class="chip">🔋 5,000mAh · 녹음기 · 타이머</span>
+    <h1>배터리도 충전,<br><em>가능성도 충전.</em></h1>
+    <p class="lead">취준생 토끼 토랄이 휴대폰도, 당신의 하루도 채워 줄게요.</p>
+    <a class="cta" href="메인페이지.html" id="go">
+      <span>펀딩 자세히 보기</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+    <p class="cta-note">선착순 240명 얼리버드 <b>15% 할인</b> · 알림 신청하면 5% 더 + 꾸미기 스티커</p>
+  </section>
+</main>
+
+<script>
+  const leave = () => { document.body.classList.add('leaving'); setTimeout(() => location.href = '메인페이지.html', 420); };
+  document.getElementById('go').addEventListener('click', e => { e.preventDefault(); leave(); });
+  addEventListener('keydown', e => { if (e.key === 'Enter') leave(); });
+
+  // 사진: 한 번 누르면 이동, 두 번 누르면 하트
+  const photo = document.getElementById('photo'), pop = document.getElementById('pop');
+  let t;
+  photo.addEventListener('click', () => { clearTimeout(t); t = setTimeout(leave, 260); });
+  photo.addEventListener('dblclick', () => { clearTimeout(t); pop.classList.remove('show'); void pop.offsetWidth; pop.classList.add('show'); });
+</script>
+</body>
+</html>
