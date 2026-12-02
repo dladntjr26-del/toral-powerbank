@@ -94,8 +94,7 @@
   .seg label:hover i{border-color:#D9B99C}
   .seg input:checked+i{border-color:var(--carrot);background:#FFF1DE;box-shadow:inset 0 0 0 1px var(--carrot);color:#B7653A}
   .seg input:focus-visible+i{outline:3px solid rgba(222,133,80,.4)}
-  .fol-hint{display:inline-block;margin-top:9px;font-size:13px;font-weight:800;color:#B7653A;border-bottom:1px dashed var(--carrot)}
-  .fol-hint[hidden]{display:none}
+  .fol-hint{font-weight:800;color:#B7653A;border-bottom:1px dashed var(--carrot)}
   .agree{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:13px;font-weight:700;cursor:pointer;line-height:1.45}
   .agree input{margin-top:3px;width:18px;height:18px;accent-color:var(--carrot);flex:none}
   .agree small{display:block;margin-top:3px;font-size:11.5px;font-weight:500;color:#8A7A6C}
@@ -190,13 +189,7 @@
             <label><input type="radio" name="os" value="android"><i>🤖 Android</i></label>
           </div>
         </div>
-        <div class="f"><span>토랄 인스타그램 팔로워이신가요?</span>
-          <div class="seg" role="radiogroup" aria-label="인스타그램 팔로워 여부">
-            <label><input type="radio" name="fol" value="yes"><i>💛 팔로워예요</i></label>
-            <label><input type="radio" name="fol" value="no"><i>아직이에요</i></label>
-          </div>
-          <a class="fol-hint" id="folHint" href="https://www.instagram.com/toral.official/" target="_blank" rel="noopener" hidden>팔로우하고 소식 먼저 받기 →</a>
-        </div>
+        <label class="agree"><input type="checkbox" id="folCheck"><span>[선택] 토랄 인스타그램 팔로워예요.<small>팔로워가 아니라면 <a class="fol-hint" href="https://www.instagram.com/toral.official/" target="_blank" rel="noopener">팔로우하고 소식 먼저 받기 →</a></small></span></label>
         <label class="agree"><input type="checkbox" id="agree"><span>[필수] 개인정보 수집·이용에 동의합니다.<small>수집 항목: 휴대폰 번호, 기기 종류 · 이용 목적: 펀딩 오픈 알림 문자 발송 · 보유 기간: 알림 발송 완료 후 파기</small></span></label>
         <p class="err" id="err" role="alert"></p>
         <button class="submit" type="submit" id="mSubmit">알림 신청하기</button>
@@ -229,7 +222,7 @@
   const modal = document.getElementById('modal'), phone = document.getElementById('phone'), err = document.getElementById('err');
   const nForm = document.getElementById('nForm'), mSubmit = document.getElementById('mSubmit');
   let lastFocus = null;
-  const openModal = () => { lastFocus = document.activeElement; modal.hidden = false; document.getElementById('mForm').hidden = false; document.getElementById('mDone').hidden = true; err.textContent = ''; document.getElementById('folHint').hidden = !nForm.querySelector('input[name=fol][value=no]:checked'); setTimeout(() => phone.focus(), 60); };
+  const openModal = () => { lastFocus = document.activeElement; modal.hidden = false; document.getElementById('mForm').hidden = false; document.getElementById('mDone').hidden = true; err.textContent = ''; setTimeout(() => phone.focus(), 60); };
   const closeModal = () => { modal.hidden = true; if (lastFocus) lastFocus.focus(); };
   document.querySelector('.notify-big').addEventListener('click', e => { e.preventDefault(); openModal(); });
   document.getElementById('mClose').addEventListener('click', closeModal);
@@ -239,17 +232,14 @@
     const d = phone.value.replace(/\D/g, '').slice(0, 11);
     phone.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
   });
-  nForm.querySelectorAll('input[name=fol]').forEach(r => r.addEventListener('change', () => { document.getElementById('folHint').hidden = r.value !== 'no' || !r.checked; }));
   nForm.addEventListener('submit', async e => {
     e.preventDefault();
     const os = (nForm.querySelector('input[name=os]:checked') || {}).value;
     if (!/^01[016789]-\d{3,4}-\d{4}$/.test(phone.value)) { err.textContent = '휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)'; phone.focus(); return; }
     if (!os) { err.textContent = 'iOS 또는 Android 중 사용 중인 기기를 골라 주세요.'; return; }
-    const fol = (nForm.querySelector('input[name=fol]:checked') || {}).value;
-    if (!fol) { err.textContent = '인스타그램 팔로워 여부를 골라 주세요.'; return; }
     if (!document.getElementById('agree').checked) { err.textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
     err.textContent = ''; mSubmit.disabled = true;
-    const entry = { phone: phone.value, os, follower: fol === 'yes', at: new Date().toISOString() };
+    const entry = { phone: phone.value, os, follower: document.getElementById('folCheck').checked, at: new Date().toISOString() };
     try {
       if (NOTIFY_ENDPOINT) {
         await fetch(NOTIFY_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(entry) });
