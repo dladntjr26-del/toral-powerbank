@@ -357,12 +357,12 @@
 
     // 케이블: 베를레 로프 시뮬레이션(양끝 고정, 여유 길이로 구불구불) + 뱀처럼 흐르는 물결
     const NP = 46;
-    let rx = [], ry = [], ox = [], oy = [], segLen = 10, tail = { x: 0, y: 0 }, ropeKey = '';
+    let rx = [], ry = [], ox = [], oy = [], baseLen = 100, segLen = 10, tail = { x: 0, y: 0 }, ropeKey = '';
     function initRope() {
       const { o, b } = L(), t = tgtNeck();
       tail = { x: cx + W * 0.07, y: H + 70 };
       const L0 = Math.hypot(tail.x - t.x, tail.y - t.y);
-      segLen = L0 * 1.24 / (NP - 1);
+      baseLen = L0; segLen = L0 * 1.06 / (NP - 1);
       rx = []; ry = [];
       if (mode === 'rising') {
         const sx = cx + W * 0.02, sy = H + o + b + 30;
@@ -375,28 +375,39 @@
         if (mode === 'inserted') { plug.x = t.x; plug.y = t.y + pullDy; }
         for (let i = 0; i < NP; i++) {
           const s = i / (NP - 1);
-          rx.push(plug.x + (tail.x - plug.x) * s + Math.sin(s * Math.PI * 5) * U * 3.2 * Math.sin(s * Math.PI));
+          rx.push(plug.x + (tail.x - plug.x) * s + Math.sin(s * Math.PI * 2) * U * 1.5 * Math.sin(s * Math.PI));
           ry.push(plug.y + (tail.y - plug.y) * s);
         }
       }
       ox = rx.slice(); oy = ry.slice();
     }
     function stepRope() {
-      const G = 0.05, DAMP = 0.985;
+      const G = 0.04, DAMP = 0.94;
+      const want = Math.max(baseLen, Math.hypot(plug.x - tail.x, plug.y - tail.y)) * 1.06 / (NP - 1);
+      segLen += (want - segLen) * 0.25;
       for (let s = 0; s < 2; s++) {
-        for (let i = 1; i < NP - 1; i++) {
+        for (let i = 2; i < NP - 1; i++) {
           const vx = (rx[i] - ox[i]) * DAMP, vy = (ry[i] - oy[i]) * DAMP;
           ox[i] = rx[i]; oy[i] = ry[i]; rx[i] += vx; ry[i] += vy + G;
         }
-        for (let it = 0; it < 14; it++) {
-          rx[0] = plug.x; ry[0] = plug.y; rx[NP - 1] = tail.x; ry[NP - 1] = tail.y;
-          for (let i = 0; i < NP - 1; i++) {
+        for (let it = 0; it < 18; it++) {
+          rx[0] = plug.x; ry[0] = plug.y; rx[1] = plug.x; ry[1] = plug.y + segLen; rx[NP - 1] = tail.x; ry[NP - 1] = tail.y;
+          for (let i = 1; i < NP - 1; i++) {
             const dx = rx[i + 1] - rx[i], dyy = ry[i + 1] - ry[i], dist = Math.hypot(dx, dyy) || 0.0001, diff = (dist - segLen) / dist;
-            const k0 = i === 0 ? 0 : (i + 1 === NP - 1 ? 1 : 0.5), k1 = i + 1 === NP - 1 ? 0 : (i === 0 ? 1 : 0.5);
+            const k0 = i === 1 ? 0 : (i + 1 === NP - 1 ? 1 : 0.5), k1 = i + 1 === NP - 1 ? 0 : (i === 1 ? 1 : 0.5);
             rx[i] += dx * diff * k0; ry[i] += dyy * diff * k0; rx[i + 1] -= dx * diff * k1; ry[i + 1] -= dyy * diff * k1;
           }
+          // 굽힘 저항: 이웃 두 칸 사이 거리가 너무 줄어들지 않게(빳빳한 케이블)
+          for (let i = 0; i < NP - 2; i++) {
+            const dx = rx[i + 2] - rx[i], dyy = ry[i + 2] - ry[i], dist = Math.hypot(dx, dyy) || 0.0001, min = segLen * 1.95;
+            if (dist < min) {
+              const diff = (dist - min) / dist * 0.5, k0 = i <= 1 ? 0 : 0.5, k1 = i + 2 === NP - 1 ? 0 : 0.5;
+              rx[i] += dx * diff * k0; ry[i] += dyy * diff * k0; rx[i + 2] -= dx * diff * k1; ry[i + 2] -= dyy * diff * k1;
+            }
+          }
         }
-        rx[0] = ox[0] = plug.x; ry[0] = oy[0] = plug.y; rx[NP - 1] = ox[NP - 1] = tail.x; ry[NP - 1] = oy[NP - 1] = tail.y;
+        rx[0] = ox[0] = plug.x; ry[0] = oy[0] = plug.y; rx[1] = ox[1] = plug.x; ry[1] = oy[1] = plug.y + segLen;
+        rx[NP - 1] = ox[NP - 1] = tail.x; ry[NP - 1] = oy[NP - 1] = tail.y;
       }
     }
     function smoothPath(p) {
@@ -414,7 +425,7 @@
         const a = Math.max(0, i - 1), b = Math.min(NP - 1, i + 1);
         let tx = rx[b] - rx[a], ty = ry[b] - ry[a]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
         const env = Math.pow(Math.sin(Math.PI * i / (NP - 1)), 0.8);
-        const off = reduce ? 0 : U * 1.05 * env * Math.sin(i * 0.52 - t * 2.4) * (mode === 'rising' ? 0.5 : 1);
+        const off = reduce ? 0 : U * 0.28 * env * Math.sin(i * 0.5 - t * 1.4) * (mode === 'rising' ? 0.5 : 1);
         pts.push([rx[i] - ty * off, ry[i] + tx * off]);
       }
       const path = smoothPath(pts);
@@ -423,13 +434,8 @@
       tube[2].setAttribute('d', path); tube[2].setAttribute('stroke-width', d * 0.2); tube[2].setAttribute('transform', `translate(${(-d * 0.15).toFixed(1)} 0)`);
       hitPath.setAttribute('d', path); hitPath.setAttribute('stroke-width', 44);
       // 플러그 방향: 케이블이 당겨지는 반대쪽(커넥터가 향하는 쪽). 꽂힌 상태에서는 위쪽으로 고정
-      // 플러그 방향 = 케이블이 꼬리 쪽으로 당겨지는 반대 방향(전체 방향 60% + 가까운 케이블 방향 40%). 구불구불한 곡선 때문에 뒤집히지 않도록 함
-      const k = 6; let lx = rx[0] - rx[k], ly = ry[0] - ry[k]; const ll = Math.hypot(lx, ly) || 1; lx /= ll; ly /= ll;
-      let gx = plug.x - tail.x, gy = plug.y - tail.y; const gl2 = Math.hypot(gx, gy) || 1; gx /= gl2; gy /= gl2;
-      let ux = lx * 0.4 + gx * 0.6, uy = ly * 0.4 + gy * 0.6; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
-      const ins = mode === 'inserted' ? 1 - clamp(pullDy / plOut(), 0, 1) : mode === 'snapping' ? snapK : 0;
-      let vx = ux * (1 - ins), vy = uy * (1 - ins) - ins; const vl = Math.hypot(vx, vy) || 1; vx /= vl; vy /= vl;
-      plugG.setAttribute('transform', `translate(${plug.x.toFixed(1)} ${plug.y.toFixed(1)}) rotate(${(Math.atan2(vx, -vy) * 180 / Math.PI).toFixed(2)})`);
+      // 플러그(젠더)는 항상 위쪽을 향하도록 고정
+      plugG.setAttribute('transform', `translate(${plug.x.toFixed(1)} ${plug.y.toFixed(1)})`);
     }
 
     // ───────── 회로 생성 (참고 이미지 느낌: 45° 계단 배선 · 평행 묶음 · 빛나는 노드 · 흩어진 점) ─────────
@@ -457,7 +463,8 @@
       for (let i = 0; i < maxSeg; i++) {
         const r = rand(), ab = Math.min(1, Math.abs(bias)), len = U * (6 + rand() * 18);
         let dx = 0, dyy = 0;
-        if (i === 0) dyy = -len * (0.5 + rand() * 0.7);
+        if (i === 0) dyy = -U * (2 + rand() * 3);
+        else if (i === 1 && ab > 0.1) { dx = sg * len * 0.85; dyy = -len * 0.85; }
         else if (r < 0.06 + 0.3 * (1 - ab)) dyy = -len;
         else if (r < 0.86 - 0.22 * ab) { const same = rand() < 0.6 + 0.36 * ab; const s2 = same ? sg : -sg; dx = s2 * len * 0.85; dyy = -len * 0.85; }
         else dx = sg * len * 0.9;
@@ -497,7 +504,7 @@
       const rootY = pb - 2, M = clamp(Math.round(W / 105), 8, 15);
       for (let m = 0; m < M; m++) {
         const bias = (-1 + 2 * (m + 0.5) / M) * 1.18 + (rand() - 0.5) * 0.16;
-        const x0 = cx + (m - (M - 1) / 2) * U * 1.5;
+        const x0 = cx + (m - (M - 1) / 2) * U * 0.22;
         const pts = clean(stair(x0, rootY, bias, rand, 16));
         const start = Math.abs(m - (M - 1) / 2) * U * 0.8;
         const core = mk(pts, start, 2.3, 'core');
@@ -506,13 +513,15 @@
         const comp = 2 + Math.floor(rand() * 3);
         for (let j = 0; j < comp; j++) {
           const off = (j % 2 ? 1 : -1) * Math.ceil((j + 1) / 2) * U * 0.7;
-          const op = truncate(offsetPoly(pts, off), 0.55 + rand() * 0.45);
-          lines.push(mk(op, start + j * U * 0.4, 1, 'comp'));
+          const sub = core.pts.slice(1);
+          if (sub.length < 2) continue;
+          const op = truncate(offsetPoly(sub, off), 0.55 + rand() * 0.45);
+          lines.push(mk(op, start + core.cum[1] + j * U * 0.4, 1, 'comp'));
         }
         // 지류(분기): 코어의 꼭짓점에서 갈라져 나감
         const nTrib = 3 + Math.floor(rand() * 2);
-        for (let j = 0; j < nTrib && core.pts.length > 3; j++) {
-          const vi = 1 + Math.floor(rand() * (core.pts.length - 2)), v = core.pts[vi];
+        for (let j = 0; j < nTrib && core.pts.length > 4; j++) {
+          const vi = 2 + Math.floor(rand() * (core.pts.length - 3)), v = core.pts[vi];
           const tb = (rand() < 0.5 ? -1 : 1) * (0.5 + rand() * 0.5);
           const tp = clean(stair(v[0], v[1], tb, rand, 4 + Math.floor(rand() * 5)));
           if (tp.length < 2) continue;
@@ -768,8 +777,8 @@
       if (!raf) raf = requestAnimationFrame(frame);
     }
     const nearEntry = () => {
-      const t = tgtNeck(), ux = plug.x - tail.x, uy = plug.y - tail.y, ul = Math.hypot(ux, uy) || 1;
-      return Math.hypot(plug.x - t.x, plug.y - t.y) < L().m * 3.4 && uy / ul < -0.55;
+      const t = tgtNeck();
+      return Math.hypot(plug.x - t.x, plug.y - t.y) < L().m * 3.4;
     };
     function startSnap() {
       mode = 'snapping'; snap = { x: plug.x, y: plug.y, s: performance.now(), dur: 240 }; snapK = 0;
