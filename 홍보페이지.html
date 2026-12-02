@@ -62,6 +62,15 @@
   .cta-note{margin-top:calc(var(--u)*1.6);font-size:max(12px,calc(var(--u)*1.5));opacity:.8}
   .cta-note b{color:var(--peach)}
 
+  /* 가운데 빈 공간: 알림 신청 큰 버튼 */
+  .notify-big{position:absolute;z-index:2;left:calc(var(--u)*7);top:calc(var(--u)*22);display:flex;align-items:center;gap:calc(var(--u)*2.4);background:var(--carrot);color:#fff;padding:calc(var(--u)*2.6) calc(var(--u)*4);border-radius:calc(var(--u)*3);box-shadow:0 22px 44px -18px rgba(222,133,80,.75),0 0 0 calc(var(--u)*.7) rgba(255,255,255,.25);transition:transform .2s,background .2s;animation:ring 2.6s ease-in-out infinite}
+  .notify-big:hover{background:#E8925F;transform:translateY(-2px) scale(1.02)}
+  .notify-big .bell{font-size:calc(var(--u)*5.4);line-height:1;display:inline-block;transform-origin:50% 10%;animation:swing 2.6s ease-in-out infinite}
+  .notify-big b{display:block;font-family:var(--display);font-weight:800;font-size:calc(var(--u)*3.6);letter-spacing:-.02em;line-height:1.15}
+  .notify-big small{display:block;margin-top:calc(var(--u)*.6);font-size:max(13px,calc(var(--u)*1.7));font-weight:700;opacity:.92}
+  @keyframes ring{50%{box-shadow:0 22px 44px -18px rgba(222,133,80,.75),0 0 0 calc(var(--u)*1.6) rgba(255,255,255,.12)}}
+  @keyframes swing{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(14deg)}76%{transform:rotate(-12deg)}84%{transform:rotate(8deg)}92%{transform:rotate(-4deg)}}
+
   /* 하트 & 이동 효과 */
   .pop{position:absolute;left:50%;top:50%;width:22%;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 16px rgba(0,0,0,.3))}
   .pop.show{animation:pop .9s ease}
@@ -83,7 +92,12 @@
     .copy{left:6vw;right:6vw;max-width:none;bottom:5vh}
     .top{top:2.4vh;left:5vw;right:5vw}
     h1{font-size:calc(var(--u)*6.4)}
+    .notify-big{left:6vw;right:6vw;top:calc(12vh + min(88vw,46vh) + 3vh);justify-content:center;padding:14px 18px;border-radius:18px;gap:12px}
+    .notify-big .bell{font-size:30px}
+    .notify-big b{font-size:max(18px,5.2vw)}
+    .notify-big small{font-size:12px}
   }
+  @media (max-aspect-ratio:1/1) and (max-height:720px){.lead,.cta-note{display:none}.notify-big{padding:10px 16px}.notify-big .bell{font-size:26px}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -105,6 +119,11 @@
   </div>
   <div class="bubble in">오늘도 수고했어…</div>
 
+  <a class="notify-big in" href="메인페이지.html#notify" data-go="메인페이지.html#notify">
+    <span class="bell" aria-hidden="true">🔔</span>
+    <span><b>오픈 알림 신청하기</b><small>선착순 240명 · 5% 추가 할인 + 꾸미기 스티커</small></span>
+  </a>
+
   <section class="copy in">
     <span class="chip">🔋 5,000mAh · 녹음기 · 타이머</span>
     <h1>배터리도 충전,<br><em>가능성도 충전.</em></h1>
@@ -118,8 +137,9 @@
 </main>
 
 <script>
-  const leave = () => { document.body.classList.add('leaving'); setTimeout(() => location.href = '메인페이지.html', 420); };
+  const leave = (to = '메인페이지.html') => { document.body.classList.add('leaving'); setTimeout(() => location.href = to, 420); };
   document.getElementById('go').addEventListener('click', e => { e.preventDefault(); leave(); });
+  document.querySelector('.notify-big').addEventListener('click', e => { e.preventDefault(); leave(e.currentTarget.dataset.go); });
   addEventListener('keydown', e => { if (e.key === 'Enter') leave(); });
 
   // 사진: 한 번 누르면 이동, 두 번 누르면 하트
