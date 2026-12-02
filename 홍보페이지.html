@@ -566,10 +566,7 @@
         const bx = rand() * W, by = rand() * (pb - U * 8), n = 3 + Math.floor(rand() * 3);
         for (let i = 0; i < n; i++) { const x = bx + (i % 3) * U * 1.1, y = by + Math.floor(i / 3) * U * 1.1; dots.push({ x, y, d: Math.hypot(x - cx, y - pb), r: 1.1, a: 0.8, ph: rand() * 6 }); }
       }
-      for (let i = 0; i < 14; i++) {
-        const x = rand() * W, y = rand() * (pb - U * 8);
-        chips.push({ x, y, w: U * (1 + rand() * 1.6), h: U * (0.9 + rand() * 1.0), d: Math.hypot(x - cx, y - pb), a: 0.5 + rand() * 0.4 });
-      }
+      // (작은 네모 부품은 사용하지 않음)
       Rmax = Math.max(...lines.map(l => l.startAt + l.total)) + 20;
     }
 
