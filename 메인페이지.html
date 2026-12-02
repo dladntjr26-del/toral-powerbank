@@ -155,6 +155,27 @@
   .feat p{font-size:15px;color:var(--ink-soft)}
   .feat .num{font-family:var(--display);font-weight:800;font-size:34px;color:var(--carrot);line-height:1.1;margin-bottom:8px}
 
+
+  /* 스펙 카드: 육각 프리즘처럼 도는 3D 캐러셀 */
+  .prism{position:relative;margin-top:8px;--w:min(300px,74vw);--r:calc(var(--w) * .866 + 14px)}
+  .pr-stage{position:relative;height:340px;perspective:1500px;display:grid;place-items:center;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y;outline:0}
+  .pr-stage.drag{cursor:grabbing}
+  .pr-stage::after{content:"";position:absolute;left:50%;bottom:6px;width:calc(var(--w) * 1.15);height:26px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(58,46,38,.22),rgba(58,46,38,0) 70%);filter:blur(4px);pointer-events:none}
+  .pr-ring{position:relative;width:var(--w);height:276px;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.2,.8,.2,1)}
+  .pr-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 26px 40px -26px rgba(58,46,38,.4);opacity:.5;filter:saturate(.85);transition:opacity .6s,filter .6s}
+  .pr-face.near{opacity:.72}
+  .pr-face.on{opacity:1;filter:none;background:#fff}
+  .pr-face .tag{display:inline-block;margin-bottom:14px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--carrot-deep);background:#FFF1DE;padding:4px 10px;border-radius:999px}
+  .pr-btn{position:absolute;top:50%;width:48px;height:48px;margin-top:-30px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:24px;line-height:1;cursor:pointer;box-shadow:0 10px 24px -12px rgba(58,46,38,.4);transition:transform .2s,background .2s;z-index:3;display:grid;place-items:center;padding:0 0 3px}
+  .pr-btn:hover{background:var(--ink);color:var(--cream);transform:scale(1.06)}
+  .pr-btn.prev{left:max(0px,calc(50% - 330px))}
+  .pr-btn.next{right:max(0px,calc(50% - 330px))}
+  .pr-dots{display:flex;justify-content:center;gap:8px;margin-top:6px}
+  .pr-dots button{width:9px;height:9px;border-radius:99px;border:0;padding:0;background:#E2D6C4;cursor:pointer;transition:width .3s,background .3s}
+  .pr-dots button.on{width:26px;background:var(--carrot)}
+  .pr-hint{text-align:center;margin-top:12px;font-size:13px;color:var(--ink-soft)}
+  @media (max-width:560px){.pr-stage{height:330px}.pr-btn{width:42px;height:42px}.pr-btn.prev{left:2px}.pr-btn.next{right:2px}}
+
   .gauge-demo{margin-top:64px;background:var(--ink);color:var(--cream);border-radius:28px;padding:48px;display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}
   .gauge-demo h3{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.35}
   .gauge-demo p{color:#CDBFAE;margin-top:12px}
@@ -437,11 +458,21 @@
         <div class="callout"><b class="n">4</b><div><h3>보송한 정장 차림</h3><p>부드러운 플록 마감에 검정 정장과 넥타이. 책상 위에 두면 그냥 피규어예요.</p></div></div>
       </div>
     </div>
-    <div class="grid">
-      <div class="feat reveal"><div class="num">5,000<small style="font-size:16px">mAh</small></div><h3>급할 때 한 번 완충</h3><p>스마트폰 약 1회 충전. 면접장 가는 길 3%를 100%로.</p></div>
-      <div class="feat reveal"><div class="num">20W</div><h3>PD 고속충전</h3><p>USB-C 고속충전으로 30분이면 50% 언저리. 지하철 두 정거장 사이에도.</p></div>
-      <div class="feat reveal"><div class="num">185g</div><h3>정장 주머니에 쏙</h3><p>가방이 무거운 날에도 부담 없는 무게. 자켓 안주머니에 들어가요.</p></div>
-      <div class="feat reveal"><div class="num">Gift</div><h3>창문형 선물 박스</h3><p>토랄 얼굴이 보이는 패키지 그대로. 합격 선물, 위로 선물로 딱.</p></div>
+    <div class="prism reveal" id="prism" role="group" aria-roledescription="carousel" aria-label="제품 스펙">
+      <div class="pr-stage" id="prStage" tabindex="0">
+        <div class="pr-ring" id="prRing">
+        <div class="feat pr-face"><div class="tag">1 / 6</div><div class="num">5,000<small style="font-size:16px">mAh</small></div><h3>급할 때 한 번 완충</h3><p>스마트폰 약 1회 충전. 면접장 가는 길 3%를 100%로.</p></div>
+        <div class="feat pr-face"><div class="tag">2 / 6</div><div class="num">20W</div><h3>PD 고속충전</h3><p>USB-C 고속충전으로 30분이면 50% 언저리. 지하철 두 정거장 사이에도.</p></div>
+        <div class="feat pr-face"><div class="tag">3 / 6</div><div class="num">185g</div><h3>정장 주머니에 쏙</h3><p>가방이 무거운 날에도 부담 없는 무게. 자켓 안주머니에 들어가요.</p></div>
+        <div class="feat pr-face"><div class="tag">4 / 6</div><div class="num">Gift</div><h3>창문형 선물 박스</h3><p>토랄 얼굴이 보이는 패키지 그대로. 합격 선물, 위로 선물로 딱.</p></div>
+        <div class="feat pr-face"><div class="tag">5 / 6</div><div class="num">REC</div><h3>내 목소리 다시 듣기</h3><p>오른쪽 귀 버튼으로 면접 답변을 녹음하고 바로 들어봐요. 말버릇 점검에 딱.</p></div>
+        <div class="feat pr-face"><div class="tag">6 / 6</div><div class="num">Timer</div><h3>1분 자기소개 타이머</h3><p>대기실에서 마지막 연습. 귀 버튼 하나로 시간을 재요.</p></div>
+        </div>
+      </div>
+      <button class="pr-btn prev" id="prPrev" type="button" aria-label="이전 스펙">‹</button>
+      <button class="pr-btn next" id="prNext" type="button" aria-label="다음 스펙">›</button>
+      <div class="pr-dots" id="prDots"></div>
+      <p class="pr-hint">좌우로 끌어서 돌려보세요</p>
     </div>
 
     <div class="gauge-demo reveal">
@@ -721,6 +752,39 @@
     localStorage.setItem(KEY, JSON.stringify(saved.slice(-30)));
     inp.value = '';
   });
+
+  // ── 스펙 카드: 육각 프리즘 캐러셀 ──
+  (() => {
+    const ring = document.getElementById('prRing'), stage = document.getElementById('prStage'), dotsEl = document.getElementById('prDots'), box = document.getElementById('prism');
+    if (!ring) return;
+    const faces = [...ring.children], N = faces.length, STEP = 360 / N;
+    let ang = 0, dragging = false, sx = 0, a0 = 0, moved = 0, timer = 0, auto = true, inView = false;
+    faces.forEach((f, i) => { f.style.transform = `rotateY(${i * STEP}deg) translateZ(var(--r))`; });
+    const dots = faces.map((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', (i + 1) + '번째 스펙'); b.onclick = () => { stop(); goTo(i); }; dotsEl.appendChild(b); return b; });
+    const cur = () => ((Math.round(ang / STEP) % N) + N) % N;
+    function render(animate = true) {
+      ring.style.transition = animate ? '' : 'none';
+      ring.style.transform = `translateZ(calc(var(--r) * -1)) rotateY(${-ang}deg)`;
+      const c = cur();
+      faces.forEach((f, i) => { const d = Math.min((i - c + N) % N, (c - i + N) % N); f.classList.toggle('on', d === 0); f.classList.toggle('near', d === 1); f.setAttribute('aria-hidden', d !== 0); });
+      dots.forEach((b, i) => b.classList.toggle('on', i === c));
+    }
+    function goTo(i) { let d = i - cur(); if (d > N / 2) d -= N; if (d < -N / 2) d += N; ang = (Math.round(ang / STEP) + d) * STEP; render(); }
+    const step = n => { ang = (Math.round(ang / STEP) + n) * STEP; render(); };
+    function stop() { auto = false; clearInterval(timer); }
+    function start() { clearInterval(timer); if (!auto || matchMedia('(prefers-reduced-motion: reduce)').matches) return; timer = setInterval(() => { if (!dragging && inView) step(1); }, 4200); }
+
+    document.getElementById('prPrev').onclick = () => { stop(); step(-1); };
+    document.getElementById('prNext').onclick = () => { stop(); step(1); };
+    stage.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { stop(); step(-1); e.preventDefault(); } if (e.key === 'ArrowRight') { stop(); step(1); e.preventDefault(); } });
+    stage.addEventListener('pointerdown', e => { dragging = true; moved = 0; sx = e.clientX; a0 = ang; stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); stop(); });
+    stage.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx)); ang = a0 - dx * 0.32; render(false); });
+    const end = () => { if (!dragging) return; dragging = false; stage.classList.remove('drag'); ang = Math.round(ang / STEP) * STEP; render(); };
+    stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
+    stage.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 20) { e.preventDefault(); stop(); step(e.deltaX > 0 ? 1 : -1); } }, { passive: false });
+    new IntersectionObserver(es => { inView = es[0].isIntersecting; }, { threshold: 0.4 }).observe(box);
+    render(false); start();
+  })();
 </script>
 </body>
 </html>
