@@ -71,6 +71,43 @@
   @keyframes ring{50%{box-shadow:0 22px 44px -18px rgba(222,133,80,.75),0 0 0 calc(var(--u)*1.6) rgba(255,255,255,.12)}}
   @keyframes swing{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(14deg)}76%{transform:rotate(-12deg)}84%{transform:rotate(8deg)}92%{transform:rotate(-4deg)}}
 
+  /* 알림 신청 창 */
+  .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(30,22,16,.55);backdrop-filter:blur(6px);animation:fadeIn .25s ease both}
+  .modal[hidden]{display:none}
+  @keyframes fadeIn{from{opacity:0}}
+  .sheet{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#FFFBF4;color:var(--brown);border-radius:24px;padding:30px 26px 26px;box-shadow:0 40px 90px -30px rgba(0,0,0,.6);animation:sheetIn .35s cubic-bezier(.2,.9,.3,1.2) both}
+  @keyframes sheetIn{from{opacity:0;transform:translateY(18px) scale(.96)}}
+  .sheet .x{position:absolute;top:14px;right:14px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(58,46,38,.08);color:var(--brown);font-size:16px;cursor:pointer}
+  .sheet .x:hover{background:rgba(58,46,38,.16)}
+  .m-bell{font-size:38px;line-height:1}
+  .sheet h2{font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:-.03em;margin:8px 0 6px}
+  .m-lead{font-size:14px;line-height:1.55;color:#6B5B4E}
+  .m-lead b{color:var(--carrot);font-weight:800}
+  .f{display:block;margin-top:18px}
+  .f>span{display:block;font-size:13px;font-weight:800;margin-bottom:7px}
+  .f input[type=tel]{width:100%;font:inherit;font-size:18px;font-weight:700;letter-spacing:.02em;padding:14px 16px;border:1.5px solid #E6DCCD;border-radius:14px;background:#fff;color:var(--brown);outline:0;transition:border-color .2s,box-shadow .2s}
+  .f input[type=tel]:focus{border-color:var(--carrot);box-shadow:0 0 0 4px rgba(222,133,80,.18)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg label{cursor:pointer}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg i{display:flex;align-items:center;justify-content:center;gap:8px;font-style:normal;font-weight:800;font-size:16px;padding:14px 8px;border:1.5px solid #E6DCCD;border-radius:14px;background:#fff;transition:all .2s}
+  .seg label:hover i{border-color:#D9B99C}
+  .seg input:checked+i{border-color:var(--carrot);background:#FFF1DE;box-shadow:inset 0 0 0 1px var(--carrot);color:#B7653A}
+  .seg input:focus-visible+i{outline:3px solid rgba(222,133,80,.4)}
+  .agree{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:13px;font-weight:700;cursor:pointer;line-height:1.45}
+  .agree input{margin-top:3px;width:18px;height:18px;accent-color:var(--carrot);flex:none}
+  .agree small{display:block;margin-top:3px;font-size:11.5px;font-weight:500;color:#8A7A6C}
+  .err{min-height:20px;margin-top:10px;font-size:13px;font-weight:700;color:#C4452B}
+  .submit{width:100%;margin-top:6px;border:0;border-radius:16px;padding:17px;font:inherit;font-family:var(--display);font-weight:800;font-size:18px;color:#fff;background:var(--carrot);cursor:pointer;box-shadow:0 16px 30px -14px rgba(222,133,80,.8);transition:transform .2s,background .2s}
+  .submit:hover{background:#E8925F;transform:translateY(-1px)}
+  .submit:disabled{opacity:.6;cursor:wait}
+  .done{text-align:center;padding:10px 0 4px}
+  .done[hidden]{display:none}
+  .done .big{font-size:54px;line-height:1}
+  .done h2{margin-top:12px}
+  .done .gift{display:inline-block;margin:14px 0 18px;background:#FFF1DE;color:#B7653A;font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px}
+  .done a{display:block;border-radius:16px;padding:15px;font-weight:800;color:#fff;background:var(--brown)}
+
   /* 하트 & 이동 효과 */
   .pop{position:absolute;left:50%;top:50%;width:22%;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 16px rgba(0,0,0,.3))}
   .pop.show{animation:pop .9s ease}
@@ -136,17 +173,85 @@
   </section>
 </main>
 
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="x" type="button" id="mClose" aria-label="닫기">✕</button>
+    <div id="mForm">
+      <div class="m-bell" aria-hidden="true">🔔</div>
+      <h2 id="mTitle">오픈 알림 신청</h2>
+      <p class="m-lead">펀딩이 열리면 문자로 가장 먼저 알려드려요.<br>선착순 240명 안에 들면 <b>5% 추가 할인 + 꾸미기 스티커</b>!</p>
+      <form id="nForm" novalidate>
+        <label class="f"><span>휴대폰 번호</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"></label>
+        <div class="f"><span>사용 중인 기기</span>
+          <div class="seg" role="radiogroup" aria-label="사용 중인 기기">
+            <label><input type="radio" name="os" value="ios"><i>🍎 iOS</i></label>
+            <label><input type="radio" name="os" value="android"><i>🤖 Android</i></label>
+          </div>
+        </div>
+        <label class="agree"><input type="checkbox" id="agree"><span>[필수] 개인정보 수집·이용에 동의합니다.<small>수집 항목: 휴대폰 번호, 기기 종류 · 이용 목적: 펀딩 오픈 알림 문자 발송 · 보유 기간: 알림 발송 완료 후 파기</small></span></label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="submit" type="submit" id="mSubmit">알림 신청하기</button>
+      </form>
+    </div>
+    <div class="done" id="mDone" hidden>
+      <div class="big" aria-hidden="true">🎉</div>
+      <h2>신청 완료!</h2>
+      <p class="m-lead">펀딩이 열리면 <b id="doneNum"></b> 번호로<br>가장 먼저 알려드릴게요.</p>
+      <span class="gift">🎁 선착순 안에 들면 5% 추가 할인 + 스티커</span>
+      <a href="메인페이지.html#notify" id="doneGo">메인페이지 구경하기</a>
+    </div>
+  </div>
+</div>
+
 <script>
   const leave = (to = '메인페이지.html') => { document.body.classList.add('leaving'); setTimeout(() => location.href = to, 420); };
   document.getElementById('go').addEventListener('click', e => { e.preventDefault(); leave(); });
-  document.querySelector('.notify-big').addEventListener('click', e => { e.preventDefault(); leave(e.currentTarget.dataset.go); });
-  addEventListener('keydown', e => { if (e.key === 'Enter') leave(); });
+  addEventListener('keydown', e => { if (e.key === 'Enter' && modal.hidden && !/INPUT|BUTTON|A/.test(e.target.tagName)) leave(); });
 
   // 사진: 한 번 누르면 이동, 두 번 누르면 하트
   const photo = document.getElementById('photo'), pop = document.getElementById('pop');
   let t;
   photo.addEventListener('click', () => { clearTimeout(t); t = setTimeout(leave, 260); });
   photo.addEventListener('dblclick', () => { clearTimeout(t); pop.classList.remove('show'); void pop.offsetWidth; pop.classList.add('show'); });
+
+  // ── 알림 신청 창 ──
+  // 서버 주소(구글 앱스스크립트·Formspree 등)가 생기면 여기에 넣으세요. 비어 있으면 이 브라우저에만 임시 저장됩니다.
+  const NOTIFY_ENDPOINT = '';
+  const modal = document.getElementById('modal'), phone = document.getElementById('phone'), err = document.getElementById('err');
+  const nForm = document.getElementById('nForm'), mSubmit = document.getElementById('mSubmit');
+  let lastFocus = null;
+  const openModal = () => { lastFocus = document.activeElement; modal.hidden = false; document.getElementById('mForm').hidden = false; document.getElementById('mDone').hidden = true; err.textContent = ''; setTimeout(() => phone.focus(), 60); };
+  const closeModal = () => { modal.hidden = true; if (lastFocus) lastFocus.focus(); };
+  document.querySelector('.notify-big').addEventListener('click', e => { e.preventDefault(); openModal(); });
+  document.getElementById('mClose').addEventListener('click', closeModal);
+  modal.addEventListener('mousedown', e => { if (e.target === modal) closeModal(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+  phone.addEventListener('input', () => {
+    const d = phone.value.replace(/\D/g, '').slice(0, 11);
+    phone.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + '-' + d.slice(3) : d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4);
+  });
+  nForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const os = (nForm.querySelector('input[name=os]:checked') || {}).value;
+    if (!/^01[016789]-\d{3,4}-\d{4}$/.test(phone.value)) { err.textContent = '휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)'; phone.focus(); return; }
+    if (!os) { err.textContent = 'iOS 또는 Android 중 사용 중인 기기를 골라 주세요.'; return; }
+    if (!document.getElementById('agree').checked) { err.textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
+    err.textContent = ''; mSubmit.disabled = true;
+    const entry = { phone: phone.value, os, at: new Date().toISOString() };
+    try {
+      if (NOTIFY_ENDPOINT) {
+        await fetch(NOTIFY_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(entry) });
+      } else {
+        const list = JSON.parse(localStorage.getItem('toralNotify') || '[]');
+        if (!list.some(x => x.phone === entry.phone)) list.push(entry);
+        localStorage.setItem('toralNotify', JSON.stringify(list));
+      }
+    } catch (x) { err.textContent = '신청 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.'; mSubmit.disabled = false; return; }
+    mSubmit.disabled = false;
+    document.getElementById('doneNum').textContent = entry.phone;
+    document.getElementById('mForm').hidden = true; document.getElementById('mDone').hidden = false;
+  });
+  document.getElementById('doneGo').addEventListener('click', e => { e.preventDefault(); leave('메인페이지.html#notify'); });
 </script>
 </body>
 </html>
