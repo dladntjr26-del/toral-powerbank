@@ -863,11 +863,11 @@
     const sc = document.getElementById('storyScroll');
     if (!sc) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { document.body.classList.add('nopin'); return; }
-    const panels = [...sc.querySelectorAll('.panel')], navH = 64, at = [0, 0.33, 0.66];
+    const panels = [...sc.querySelectorAll('.panel')], navH = 64, at = [0.1, 0.4, 0.7];
     const upd = () => {
       const r = sc.getBoundingClientRect(), dist = Math.max(1, sc.offsetHeight - (innerHeight - navH));
       const p = (navH - r.top) / dist, near = r.top < innerHeight * 0.6;
-      panels.forEach((el, k) => el.classList.toggle('show', near && (k === 0 || p >= at[k])));
+      panels.forEach((el, k) => el.classList.toggle('show', near && p >= at[k]));
     };
     addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
   })();
