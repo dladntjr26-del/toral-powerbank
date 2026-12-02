@@ -312,7 +312,7 @@
 
     let W = 0, H = 0, U = 10, sc = 4.5, cx = 0, pb = 0;
     let lines = [], nodes = [], dots = [], chips = [], Rmax = 1, pulses = [], rings = [], parts = [];
-    let t0 = 0, lastPulse = 0, lastTs = 0, flashT = -1e9, connected = false, netOn = false, raf = 0, lvl = 1, target = 1;
+    let t0 = 0, lastPulse = 0, lastTs = 0, flashT = -1e9, cutT = 0, connected = false, netOn = false, raf = 0, lvl = 1, target = 1;
     let dy = 0, lean = 0, swayX = 0, swayA = 0, dragging = false, sy = 0, sx = 0, so = 0, pulledOut = false, touched = false;
     let dyTok = 0, leanTok = 0;
     const L = () => ({ m: 6.6 * sc, o: 11 * sc, b: 7 * sc, d: 3.4 * sc });
@@ -489,13 +489,18 @@
     }
 
     // ───────── 그리기 ─────────
-    function strokeLine(ln, len) {
-      ctx.beginPath(); ctx.moveTo(ln.pts[0][0], ln.pts[0][1]);
-      let rem = len;
-      for (let i = 0; i < ln.seg.length && rem > 0; i++) {
-        const a = ln.pts[i], b = ln.pts[i + 1], k = Math.min(1, rem / ln.seg[i]);
+    function strokeLine(ln, len, from = 0) {
+      if (len <= from) return;
+      const p0 = pointAt(ln, from);
+      ctx.beginPath(); ctx.moveTo(p0[0], p0[1]);
+      let acc = 0;
+      for (let i = 0; i < ln.seg.length; i++) {
+        const a = ln.pts[i], b = ln.pts[i + 1], s0 = acc, s1 = acc + ln.seg[i];
+        acc = s1;
+        if (s1 <= from) continue;
+        if (s0 >= len) break;
+        const k = Math.min(1, (len - s0) / ln.seg[i]);
         ctx.lineTo(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k);
-        rem -= ln.seg[i];
       }
       ctx.stroke();
     }
@@ -527,20 +532,23 @@
     function frame(ts) {
       raf = 0;
       const dt = Math.min(0.05, Math.max(0, (ts - (lastTs || ts)) / 1000)); lastTs = ts;
-      lvl += (target - lvl) * 0.16;
-      if (Math.abs(target - lvl) < 0.003) lvl = target;
       ctx.clearRect(0, 0, W, H);
-      const netVisible = !(lvl <= 0.003 && target === 0);
+      // 뽑힌 곳(꽂히는 지점)에서부터 바깥으로 번져 나가는 '꺼짐' 파동
+      const c = cutT ? (ts - cutT) / 1000 * W * 1.25 : 0;
+      const netVisible = netOn || (cutT > 0 && c < Rmax * 1.1);
       const t = (ts - t0) / 1000, sinceFlash = ts - flashT;
-      const r = Math.min(reduce ? 1e6 : t * W * 0.55, lvl * Rmax * 1.02);
-      const flick = (!reduce && t < 0.9 && Math.floor(t * 20) % 3 === 1) ? 0.35 : 1;
+      const r = Math.min(reduce ? 1e6 : t * W * 0.55, Rmax * 1.02);
+      const pd = netOn ? clamp(dy / plOut(), 0, 1) : 0;
+      let flick = (!reduce && t < 0.9 && Math.floor(t * 20) % 3 === 1) ? 0.35 : 1;
+      if (pd > 0 && !reduce) flick *= 1 - 0.6 * pd * (0.55 + 0.45 * Math.sin(ts / 38));
+      const cutK = cutT ? clamp(c / (Rmax * 0.9), 0, 1) : 0;
       const boost = !reduce && sinceFlash < 800 ? 1 + 0.9 * (1 - sinceFlash / 800) : 1;
 
       if (netVisible) {
         ctx.shadowBlur = 0;
-        const gl = Math.min(1, t * 1.8) * lvl;
+        const gl = Math.min(1, t * 1.8) * (1 - cutK), gRoot = gl * (1 - clamp(c / (Math.min(W, H) * 0.4), 0, 1));
         const g = ctx.createRadialGradient(cx, pb, 0, cx, pb, Math.min(W, H) * 0.45);
-        g.addColorStop(0, 'rgba(70,160,255,' + (0.36 * gl) + ')'); g.addColorStop(1, 'rgba(70,160,255,0)');
+        g.addColorStop(0, 'rgba(70,160,255,' + (0.36 * gRoot) + ')'); g.addColorStop(1, 'rgba(70,160,255,0)');
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
         const dk = ctx.createLinearGradient(0, 0, 0, H);
         dk.addColorStop(0, 'rgba(4,12,34,' + (0.62 * gl) + ')'); dk.addColorStop(0.62, 'rgba(4,12,34,' + (0.3 * gl) + ')'); dk.addColorStop(1, 'rgba(4,12,34,0)');
@@ -548,17 +556,17 @@
 
         // 점·부품
         for (const d of dots) {
-          if (r * 1.25 < d.d) continue;
+          if (r * 1.25 < d.d || (cutT && c > d.d * 1.15)) continue;
           const tw = reduce ? 1 : 0.65 + 0.35 * Math.sin(t * 3 + d.ph);
           ctx.fillStyle = 'rgba(160,214,255,' + (d.a * tw * Math.min(1, (r * 1.25 - d.d) / 60) * flick) + ')';
           ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.lineWidth = 1;
-        for (const c of chips) {
-          if (r * 1.25 < c.d) continue;
-          const k = Math.min(1, (r * 1.25 - c.d) / 80);
-          ctx.strokeStyle = 'rgba(140,200,255,' + (c.a * k * flick) + ')'; ctx.fillStyle = 'rgba(60,130,230,' + (0.25 * k * flick) + ')';
-          ctx.beginPath(); ctx.rect(c.x, c.y, c.w, c.h); ctx.fill(); ctx.stroke();
+        for (const ch of chips) {
+          if (r * 1.25 < ch.d || (cutT && c > ch.d * 1.15)) continue;
+          const k = Math.min(1, (r * 1.25 - ch.d) / 80);
+          ctx.strokeStyle = 'rgba(140,200,255,' + (ch.a * k * flick) + ')'; ctx.fillStyle = 'rgba(60,130,230,' + (0.25 * k * flick) + ')';
+          ctx.beginPath(); ctx.rect(ch.x, ch.y, ch.w, ch.h); ctx.fill(); ctx.stroke();
         }
 
         // 선
@@ -567,15 +575,17 @@
         for (const ln of lines) {
           const len = clamp(r - ln.startAt, 0, ln.total);
           if (len <= 0) continue;
-          if (len >= ln.total) { if (ln.kind !== 'comp') done.push(ln); } else if (ln.kind !== 'comp') heads.push(pointAt(ln, len));
+          const from = cutT ? clamp(c - ln.startAt, 0, ln.total) : 0;
+          if (len <= from) continue;
+          if (!cutT) { if (len >= ln.total) { if (ln.kind !== 'comp') done.push(ln); } else if (ln.kind !== 'comp') heads.push(pointAt(ln, len)); }
           if (ln.kind === 'core') {
-            ctx.shadowColor = '#3C96FF'; ctx.shadowBlur = 16; ctx.strokeStyle = 'rgba(70,150,255,' + (0.5 * flick) + ')'; ctx.lineWidth = ln.w + 3; strokeLine(ln, len);
-            ctx.shadowBlur = 8; ctx.strokeStyle = 'rgba(125,205,255,' + (Math.min(1, 0.95 * boost) * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len);
-            ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(235,247,255,' + (0.85 * flick) + ')'; ctx.lineWidth = ln.w * 0.38; strokeLine(ln, len);
+            ctx.shadowColor = '#3C96FF'; ctx.shadowBlur = 16; ctx.strokeStyle = 'rgba(70,150,255,' + (0.5 * flick) + ')'; ctx.lineWidth = ln.w + 3; strokeLine(ln, len, from);
+            ctx.shadowBlur = 8; ctx.strokeStyle = 'rgba(125,205,255,' + (Math.min(1, 0.95 * boost) * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len, from);
+            ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(235,247,255,' + (0.85 * flick) + ')'; ctx.lineWidth = ln.w * 0.38; strokeLine(ln, len, from);
           } else if (ln.kind === 'trib') {
-            ctx.shadowColor = '#3C96FF'; ctx.shadowBlur = 8; ctx.strokeStyle = 'rgba(120,198,255,' + (0.72 * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len);
+            ctx.shadowColor = '#3C96FF'; ctx.shadowBlur = 8; ctx.strokeStyle = 'rgba(120,198,255,' + (0.72 * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len, from);
           } else {
-            ctx.shadowColor = '#3C96FF'; ctx.shadowBlur = 4; ctx.strokeStyle = 'rgba(105,185,255,' + (0.42 * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len);
+            ctx.shadowColor = '#3C96FF'; ctx.shadowBlur = 4; ctx.strokeStyle = 'rgba(105,185,255,' + (0.42 * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len, from);
           }
         }
         ctx.shadowBlur = 0;
@@ -583,7 +593,7 @@
         // 노드(빛 번짐·점·고리)
         ctx.globalCompositeOperation = 'lighter';
         for (const n of nodes) {
-          if (r < n.at) continue;
+          if (r < n.at || (cutT && c > n.at)) continue;
           const k = Math.min(1, (r - n.at) / 70), tw = reduce ? 1 : 0.7 + 0.3 * Math.sin(t * 2.6 + n.ph);
           if (n.k === 'bloom') {
             bloom(n.p[0], n.p[1], U * 2.4 * k, 0.6 * tw * flick);
@@ -601,7 +611,8 @@
 
         // 선을 따라 흐르는 빛
         if (!reduce) {
-          if (lvl > 0.9 && ts - lastPulse > 110 && done.length && pulses.length < 24) {
+          if (cutT) pulses.length = 0;
+          if (!cutT && ts - lastPulse > 110 && done.length && pulses.length < 24) {
             lastPulse = ts; pulses.push({ ln: done[Math.floor(Math.random() * done.length)], s: ts });
           }
           pulses = pulses.filter(p => (ts - p.s) / 1000 * 520 < p.ln.total + 40);
@@ -620,6 +631,11 @@
       let fx = false;
       if (!reduce) {
         ctx.globalCompositeOperation = 'lighter';
+        if (cutT && c < Rmax) {
+          fx = true;
+          ctx.strokeStyle = 'rgba(150,210,255,' + (0.6 * (1 - cutK)) + ')'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(cx, pb, c, Math.PI, Math.PI * 2); ctx.stroke();
+        }
         if (sinceFlash < 700) {
           fx = true;
           const k = sinceFlash / 700, e = 1 - Math.pow(1 - k, 3);
@@ -658,7 +674,7 @@
       hint.classList.toggle('show', connected && (!touched || pulledOut) && !dragging);
     }
     function onInsert() {
-      netOn = true; lvl = 1; target = 1; t0 = performance.now(); pulses = []; parts = []; rings = [];
+      netOn = true; cutT = 0; lvl = 1; target = 1; t0 = performance.now(); pulses = []; parts = []; rings = [];
       burst('plug');
       wire.classList.add('zap'); setTimeout(() => wire.classList.remove('zap'), 420);
     }
@@ -667,11 +683,9 @@
       renderWire();
       if (!connected) return;
       if (netOn) {
-        if (dy >= plOut()) { netOn = false; target = 0; burst('unplug'); }
-        else target = 1 - clamp(dy / plOut(), 0, 1);
+        if (dy >= plOut()) { netOn = false; cutT = performance.now() - (reduce ? 1e7 : 0); burst('unplug'); }
       } else if (dy <= 1.5) onInsert();
-      else target = 0;
-      if (reduce) { lvl = target; frame(performance.now()); } else ensureLoop();
+      if (reduce) frame(performance.now()); else ensureLoop();
     }
     function springBack() {
       const id = ++dyTok;
