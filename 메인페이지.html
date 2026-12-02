@@ -204,23 +204,22 @@
   .tier input{accent-color:var(--carrot)}
   .tier b{display:block;font-size:16px}
   .fund-status{background:var(--cream);border-radius:18px;padding:20px 22px;margin-bottom:28px}
-  .fs-top{display:flex;justify-content:space-between;align-items:baseline}
-  .fs-top b{font-size:30px;color:var(--carrot);letter-spacing:-.02em}
-  .fs-top span{font-size:14px;font-weight:700;background:var(--ink);color:var(--cream);padding:4px 12px;border-radius:999px}
-  .fs-bar{height:10px;border-radius:5px;background:var(--line);margin:10px 0 16px;overflow:hidden}
+  .fs-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px}
+  .fs-top>b{font-size:30px;color:var(--carrot);letter-spacing:-.02em}
+  .fs-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .fs-back{font-size:14px;color:var(--ink-soft);white-space:nowrap}
+  .fs-back b{font-size:16px;color:var(--ink);margin-left:4px}
+  #fsDday{font-size:14px;font-weight:700;background:var(--ink);color:var(--cream);padding:4px 12px;border-radius:999px;white-space:nowrap}
+  .fs-bar{height:10px;border-radius:5px;background:var(--line);margin:12px 0 0;overflow:hidden}
   .fs-bar i{display:block;height:100%;width:0;background:var(--carrot);border-radius:5px;transition:width 1s ease}
-  .fs-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .fs-nums small{display:block;font-size:12px;color:var(--ink-soft)}
-  .fs-nums b{font-size:16px}
+  .fs-marks{position:relative;height:42px;margin-top:10px}
+  .fs-mark{position:absolute;top:0;line-height:1.35;white-space:nowrap}
+  .fs-mark small{display:block;font-size:12px;color:var(--ink-soft)}
+  .fs-mark b{font-size:16px}
+  .fs-mark.raised{left:0;transition:left 1s ease}
+  .fs-mark.goal{right:0;text-align:right}
   .fund-top{padding-top:24px}
-  .fund-status.top{margin:0;display:grid;grid-template-columns:auto 1fr auto;gap:8px 28px;align-items:center;background:var(--paper);border:1px solid var(--line)}
-  .fund-status.top .fs-top{display:contents}
-  .fund-status.top .fs-top b{grid-column:1;grid-row:1}
-  .fund-status.top .fs-top span{grid-column:3;grid-row:1}
-  .fund-status.top .fs-bar{grid-column:2;grid-row:1;margin:0}
-  .fund-status.top .fs-nums{grid-column:1/-1}
-  .fs-nums small{white-space:nowrap}
-  @media (max-width:560px){.fs-nums{grid-template-columns:auto 1fr auto;gap:14px}.fs-nums b{font-size:15px}.fund-status.top{grid-template-columns:1fr auto}.fund-status.top .fs-bar{grid-column:1/-1;grid-row:2}}
+  .fund-status.top{margin:0;background:var(--paper);border:1px solid var(--line)}
   .rewards{flex-direction:column}
   .rewards label{align-items:flex-start;padding:16px 18px}
   .rewards input{margin-top:5px}
@@ -344,12 +343,14 @@
 <!-- HERO -->
 <div class="wrap fund-top reveal">
     <div class="fund-status top" id="fundStatus">
-      <div class="fs-top"><b id="fsRate">0%</b><span id="fsDday">오픈 예정</span></div>
+      <div class="fs-top">
+        <b id="fsRate">0%</b>
+        <div class="fs-meta"><span class="fs-back">참여 서포터<b id="fsBackers">0명</b></span><span id="fsDday">오픈 예정</span></div>
+      </div>
       <div class="fs-bar"><i id="fsBar"></i></div>
-      <div class="fs-nums">
-        <div><small>모인 금액</small><b id="fsRaised">0원</b></div>
-        <div><small>참여 서포터</small><b id="fsBackers">0명</b></div>
-        <div><small>목표 금액</small><b id="fsGoal">0원</b></div>
+      <div class="fs-marks" id="fsMarks">
+        <div class="fs-mark raised" id="fsRaisedBox"><small>모인 금액</small><b id="fsRaised">0원</b></div>
+        <div class="fs-mark goal" id="fsGoalBox"><small>목표 금액</small><b id="fsGoal">0원</b></div>
       </div>
     </div>
 </div>
@@ -642,7 +643,14 @@
     document.getElementById('fsGoal').textContent = won(goal);
     document.getElementById('fsDday').textContent =
       today < start ? `오픈 D-${days(start)}` : today <= end ? `마감 D-${days(end)}` : '펀딩 종료';
-    setTimeout(() => document.getElementById('fsBar').style.width = Math.min(Math.max(rate, 8), 100) + '%', 300);
+    const fillPct = Math.min(Math.max(rate, 8), 100);
+    const placeRaised = () => {
+      const bar = document.getElementById('fsBar').parentElement, box = document.getElementById('fsRaisedBox'), gb = document.getElementById('fsGoalBox');
+      const maxLeft = Math.max(0, bar.clientWidth - gb.offsetWidth - box.offsetWidth - 12);
+      box.style.left = Math.min(Math.max(bar.clientWidth * fillPct / 100 - box.offsetWidth / 2, 0), maxLeft) + 'px';
+    };
+    setTimeout(() => { document.getElementById('fsBar').style.width = fillPct + '%'; placeRaised(); }, 300);
+    addEventListener('resize', placeRaised);
     document.getElementById('leftCount').textContent = `남은 수량 ${FUND.earlyLeft} / 240`;
     document.getElementById('tlStart').textContent = md(start);
     document.getElementById('tlEnd').textContent = md(end);
