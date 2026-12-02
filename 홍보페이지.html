@@ -360,9 +360,9 @@
     let rx = [], ry = [], ox = [], oy = [], baseLen = 100, segLen = 10, tail = { x: 0, y: 0 }, ropeKey = '';
     function initRope() {
       const { o, b } = L(), t = tgtNeck();
-      tail = { x: cx + W * 0.07, y: H + 70 };
+      tail = { x: cx + W * 0.03, y: H + 70 };
       const L0 = Math.hypot(tail.x - t.x, tail.y - t.y);
-      baseLen = L0; segLen = L0 * 1.06 / (NP - 1);
+      baseLen = L0; segLen = L0 * 1.035 / (NP - 1);
       rx = []; ry = [];
       if (mode === 'rising') {
         const sx = cx + W * 0.02, sy = H + o + b + 30;
@@ -375,22 +375,22 @@
         if (mode === 'inserted') { plug.x = t.x; plug.y = t.y + pullDy; }
         for (let i = 0; i < NP; i++) {
           const s = i / (NP - 1);
-          rx.push(plug.x + (tail.x - plug.x) * s + Math.sin(s * Math.PI * 2) * U * 1.5 * Math.sin(s * Math.PI));
+          rx.push(plug.x + (tail.x - plug.x) * s + Math.sin(s * Math.PI * 2) * U * 0.4 * Math.sin(s * Math.PI));
           ry.push(plug.y + (tail.y - plug.y) * s);
         }
       }
       ox = rx.slice(); oy = ry.slice();
     }
     function stepRope() {
-      const G = 0.04, DAMP = 0.94;
-      const want = Math.max(baseLen, Math.hypot(plug.x - tail.x, plug.y - tail.y)) * 1.06 / (NP - 1);
+      const G = 0, DAMP = 0.86;
+      const want = Math.max(80, Math.hypot(plug.x - tail.x, plug.y - tail.y)) * 1.035 / (NP - 1);
       segLen += (want - segLen) * 0.25;
       for (let s = 0; s < 2; s++) {
         for (let i = 2; i < NP - 1; i++) {
           const vx = (rx[i] - ox[i]) * DAMP, vy = (ry[i] - oy[i]) * DAMP;
           ox[i] = rx[i]; oy[i] = ry[i]; rx[i] += vx; ry[i] += vy + G;
         }
-        for (let it = 0; it < 18; it++) {
+        for (let it = 0; it < 28; it++) {
           rx[0] = plug.x; ry[0] = plug.y; rx[1] = plug.x; ry[1] = plug.y + segLen; rx[NP - 1] = tail.x; ry[NP - 1] = tail.y;
           for (let i = 1; i < NP - 1; i++) {
             const dx = rx[i + 1] - rx[i], dyy = ry[i + 1] - ry[i], dist = Math.hypot(dx, dyy) || 0.0001, diff = (dist - segLen) / dist;
@@ -398,11 +398,13 @@
             rx[i] += dx * diff * k0; ry[i] += dyy * diff * k0; rx[i + 1] -= dx * diff * k1; ry[i + 1] -= dyy * diff * k1;
           }
           // 굽힘 저항: 이웃 두 칸 사이 거리가 너무 줄어들지 않게(빳빳한 케이블)
-          for (let i = 0; i < NP - 2; i++) {
-            const dx = rx[i + 2] - rx[i], dyy = ry[i + 2] - ry[i], dist = Math.hypot(dx, dyy) || 0.0001, min = segLen * 1.95;
-            if (dist < min) {
-              const diff = (dist - min) / dist * 0.5, k0 = i <= 1 ? 0 : 0.5, k1 = i + 2 === NP - 1 ? 0 : 0.5;
-              rx[i] += dx * diff * k0; ry[i] += dyy * diff * k0; rx[i + 2] -= dx * diff * k1; ry[i + 2] -= dyy * diff * k1;
+          for (const [o, f] of [[2, 1.985], [3, 2.97], [5, 4.9]]) {
+            for (let i = 0; i < NP - o; i++) {
+              const j = i + o, dx = rx[j] - rx[i], dyy = ry[j] - ry[i], dist = Math.hypot(dx, dyy) || 0.0001, min = segLen * f;
+              if (dist < min) {
+                const diff = (dist - min) / dist * 0.5, k0 = i <= 1 ? 0 : 0.5, k1 = j === NP - 1 ? 0 : 0.5;
+                rx[i] += dx * diff * k0; ry[i] += dyy * diff * k0; rx[j] -= dx * diff * k1; ry[j] -= dyy * diff * k1;
+              }
             }
           }
         }
@@ -425,7 +427,7 @@
         const a = Math.max(0, i - 1), b = Math.min(NP - 1, i + 1);
         let tx = rx[b] - rx[a], ty = ry[b] - ry[a]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
         const env = Math.pow(Math.sin(Math.PI * i / (NP - 1)), 0.8);
-        const off = reduce ? 0 : U * 0.28 * env * Math.sin(i * 0.5 - t * 1.4) * (mode === 'rising' ? 0.5 : 1);
+        const off = reduce ? 0 : 0 * (mode === 'rising' ? 0.5 : 1);
         pts.push([rx[i] - ty * off, ry[i] + tx * off]);
       }
       const path = smoothPath(pts);
@@ -457,13 +459,13 @@
       }
       return ln.pts[ln.pts.length - 1];
     }
-    function stair(x, y, bias, rand, maxSeg) {
+    function stair(x, y, bias, rand, maxSeg, stem = U * 3) {
       const pts = [[x, y]]; let px = x, py = y;
       const sg = Math.sign(bias) || 1;
       for (let i = 0; i < maxSeg; i++) {
         const r = rand(), ab = Math.min(1, Math.abs(bias)), len = U * (6 + rand() * 18);
         let dx = 0, dyy = 0;
-        if (i === 0) dyy = -U * (2 + rand() * 3);
+        if (i === 0) dyy = -stem;
         else if (i === 1 && ab > 0.1) { dx = sg * len * 0.85; dyy = -len * 0.85; }
         else if (r < 0.06 + 0.3 * (1 - ab)) dyy = -len;
         else if (r < 0.86 - 0.22 * ab) { const same = rand() < 0.6 + 0.36 * ab; const s2 = same ? sg : -sg; dx = s2 * len * 0.85; dyy = -len * 0.85; }
@@ -501,11 +503,12 @@
     function build() {
       const rand = rng(20261202);
       lines = []; nodes = []; dots = []; chips = []; pulses = [];
-      const rootY = pb - 2, M = clamp(Math.round(W / 105), 8, 15);
+      const rootY = pb - 2, M = clamp(Math.round(W / 150), 6, 9);
       for (let m = 0; m < M; m++) {
         const bias = (-1 + 2 * (m + 0.5) / M) * 1.18 + (rand() - 0.5) * 0.16;
-        const x0 = cx + (m - (M - 1) / 2) * U * 0.22;
-        const pts = clean(stair(x0, rootY, bias, rand, 16));
+        const x0 = cx + (m - (M - 1) / 2) * Math.max(5, U * 0.8);
+        const inner = 1 - Math.abs(m - (M - 1) / 2) / ((M - 1) / 2 || 1);
+        const pts = clean(stair(x0, rootY, bias, rand, 16, U * (7 + inner * 20 + rand() * 3)));
         const start = Math.abs(m - (M - 1) / 2) * U * 0.8;
         const core = mk(pts, start, 2.3, 'core');
         lines.push(core);
@@ -625,7 +628,7 @@
       const dt = Math.min(0.05, Math.max(0, (ts - (lastTs || ts)) / 1000)); lastTs = ts;
       ctx.clearRect(0, 0, W, H);
       // 뽑힌 곳(꽂히는 지점)에서부터 바깥으로 번져 나가는 '꺼짐' 파동
-      const c = cutT ? (ts - cutT) / 1000 * W * 1.25 : 0;
+      const c = cutT ? (ts - cutT) / 1000 * W * 0.6 : 0;
       const netVisible = netOn || (cutT > 0 && c < Rmax * 1.1);
       const t = (ts - t0) / 1000, sinceFlash = ts - flashT;
       const r = Math.min(reduce ? 1e6 : t * W * 0.55, Rmax * 1.02);
@@ -662,12 +665,13 @@
 
         // 선
         ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        const heads = [], done = [];
+        const heads = [], fronts = [], done = [];
         for (const ln of lines) {
           const len = clamp(r - ln.startAt, 0, ln.total);
           if (len <= 0) continue;
           const from = cutT ? clamp(c - ln.startAt, 0, ln.total) : 0;
           if (len <= from) continue;
+          if (cutT && from > 0 && ln.kind !== 'comp') fronts.push(pointAt(ln, from));
           if (!cutT) { if (len >= ln.total) { if (ln.kind !== 'comp') done.push(ln); } else if (ln.kind !== 'comp') heads.push(pointAt(ln, len)); }
           if (ln.kind === 'core') {
             ctx.shadowColor = '#3C96FF'; ctx.shadowBlur = 16; ctx.strokeStyle = 'rgba(70,150,255,' + (0.5 * flick) + ')'; ctx.lineWidth = ln.w + 3; strokeLine(ln, len, from);
@@ -698,6 +702,7 @@
         }
         // 뻗어 나가는 끝의 밝은 머리
         for (const h of heads) { bloom(h[0], h[1], U * 2.2, 0.85); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(h[0], h[1], 2.6, 0, Math.PI * 2); ctx.fill(); }
+        for (const h of fronts) { bloom(h[0], h[1], U * 2.4, 0.75); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(h[0], h[1], 2.4, 0, Math.PI * 2); ctx.fill(); }
         ctx.globalCompositeOperation = 'source-over';
 
         // 선을 따라 흐르는 빛
@@ -797,7 +802,7 @@
           const D = 2900, k = clamp(el / D, 0, 1), tt = el / 1000, S = H + g.o + g.b + 30 - tn.y, mid = g.m * 1.2;
           const dR = k < 0.78 ? S + (mid - S) * ease.out(k / 0.78) : mid * (1 - ease.inout((k - 0.78) / 0.22));
           const dec = Math.exp(-1.3 * tt);
-          plug.x = cx + (W * 0.02) * (1 - ease.out(Math.min(1, k / 0.78))) + 22 * dec * Math.sin(tt * 4.6);
+          plug.x = cx + (W * 0.02) * (1 - ease.out(Math.min(1, k / 0.78))) + 6 * dec * Math.sin(tt * 4.6);
           plug.y = tn.y + dR;
           if (k >= 1) { plug.x = tn.x; plug.y = tn.y; connect(); }
         }
@@ -808,7 +813,13 @@
       } else if (mode === 'inserted' && !dragging) {
         plug.x = tn.x; plug.y = tn.y + pullDy;
       }
-      stepRope(); renderRope(ts);
+      if (mode === 'rising') {
+        for (let i = 0; i < NP; i++) {
+          const q = i / (NP - 1);
+          rx[i] = ox[i] = plug.x + (tail.x - plug.x) * q; ry[i] = oy[i] = plug.y + (tail.y - plug.y) * q;
+        }
+      } else stepRope();
+      renderRope(ts);
     }
 
     wire.addEventListener('pointerdown', e => {
