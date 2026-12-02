@@ -112,11 +112,12 @@
   /* 충전선 → 꽂힘(보이는 소켓 없음) → 전자회로 같은 파란 네트워크 */
   #net{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
   .charge{position:absolute;inset:0;z-index:1;pointer-events:none}
-  .wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 10px 12px rgba(0,0,0,.38))}
+  .wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 5px 6px rgba(0,0,0,.32));transition:filter .5s}
+  .wire.zap{filter:drop-shadow(0 0 14px rgba(110,190,255,.95)) drop-shadow(0 5px 6px rgba(0,0,0,.32));transition:filter .08s}
   .wire .hit{pointer-events:none;fill:transparent;stroke:transparent}
   .charge.ready .wire .hit{pointer-events:all;cursor:grab}
   .wire.grab .hit{cursor:grabbing}
-  .pull-hint{position:absolute;left:calc(var(--cx,50%) + var(--u)*7.5);top:calc(var(--pb,60%) + var(--u)*9);font:400 calc(var(--u)*3.6)/1.1 "Nanum Pen Script",cursive;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);transform:rotate(-4deg);opacity:0;transition:opacity .5s;white-space:nowrap}
+  .pull-hint{position:absolute;left:calc(var(--cx,50%) + var(--u)*5);top:calc(var(--pb,60%) + var(--u)*8);font:400 calc(var(--u)*3.6)/1.1 "Nanum Pen Script",cursive;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);transform:rotate(-4deg);opacity:0;transition:opacity .5s;white-space:nowrap}
   .pull-hint.show{opacity:.95;animation:nudge 1.6s ease-in-out infinite}
   @keyframes nudge{50%{transform:rotate(-4deg) translateY(calc(var(--u)*.8))}}
   @media (max-aspect-ratio:1/1){.charge,#net{display:none}}
@@ -172,13 +173,14 @@
     <svg class="wire" id="wire" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#5b6169"/><stop offset=".1" stop-color="#aeb5bc"/><stop offset=".26" stop-color="#f6f9fb"/>
-          <stop offset=".44" stop-color="#9ea5ad"/><stop offset=".62" stop-color="#e8ecf0"/><stop offset=".84" stop-color="#a7aeb5"/><stop offset="1" stop-color="#555b62"/>
+          <stop offset="0" stop-color="#5d6268"/><stop offset=".18" stop-color="#8d939a"/><stop offset=".4" stop-color="#b1b6bb"/>
+          <stop offset=".62" stop-color="#91979d"/><stop offset=".82" stop-color="#a3a9ae"/><stop offset="1" stop-color="#585d63"/>
         </linearGradient>
         <linearGradient id="gMold" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#a9a195"/><stop offset=".22" stop-color="#ece7dd"/><stop offset=".5" stop-color="#fffdf8"/>
-          <stop offset=".78" stop-color="#dcd5c9"/><stop offset="1" stop-color="#9b9387"/>
+          <stop offset="0" stop-color="#b3ada2"/><stop offset=".25" stop-color="#d8d3c9"/><stop offset=".5" stop-color="#e6e2d9"/>
+          <stop offset=".78" stop-color="#cbc5ba"/><stop offset="1" stop-color="#a39d92"/>
         </linearGradient>
+        <pattern id="pBrush" width="3" height="4" patternUnits="userSpaceOnUse"><rect width="1" height="4" fill="rgba(0,0,0,.08)"/></pattern>
         <linearGradient id="gFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="8">
           <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/>
         </linearGradient>
@@ -187,9 +189,9 @@
         </mask>
       </defs>
       <g mask="url(#wMask)">
-        <path id="tube1" fill="none" stroke="#a9a297" stroke-linecap="round"/>
-        <path id="tube2" fill="none" stroke="#e9e3d9" stroke-linecap="round"/>
-        <path id="tube3" fill="none" stroke="#ffffff" stroke-linecap="round" opacity=".9"/>
+        <path id="tube1" fill="none" stroke="#aaa498" stroke-linecap="round"/>
+        <path id="tube2" fill="none" stroke="#d6d1c7" stroke-linecap="round"/>
+        <path id="tube3" fill="none" stroke="#ffffff" stroke-linecap="round" opacity=".28"/>
         <g id="plugG"></g>
       </g>
       <path id="hitPath" class="hit" fill="none" stroke-linecap="round"/>
@@ -296,7 +298,7 @@
   });
   document.getElementById('doneGo').addEventListener('click', e => { e.preventDefault(); leave('메인페이지.html#notify'); });
 
-  // ── 충전선이 올라와 꽂히고(소켓 없이), 전자회로 같은 파란 선이 위로 퍼지는 연출. 마우스로 뽑으면 꺼짐 ──
+  // ── 충전선이 올라와 꽂히고(소켓 없이), 꽂히는 순간 번쩍이며 회로 같은 파란 선이 위로 퍼지는 연출. 마우스로 뽑으면 꺼짐 ──
   (() => {
     const stage = document.querySelector('.stage'), net = document.getElementById('net'), charge = document.getElementById('charge');
     const wire = document.getElementById('wire'), plugG = document.getElementById('plugG'), hint = document.getElementById('pullHint'), photo = document.getElementById('photo');
@@ -307,33 +309,29 @@
     const mobile = () => matchMedia('(max-aspect-ratio:1/1)').matches;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const rng = seed => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
-    const NS = 'http://www.w3.org/2000/svg';
 
-    let W = 0, H = 0, U = 10, sc = 9, cx = 0, pb = 0;
-    let traces = [], Rmax = 1, pulses = [];
-    let t0 = 0, lastPulse = 0, connected = false, raf = 0, lvl = 1, target = 1;
+    let W = 0, H = 0, U = 10, sc = 4.5, cx = 0, pb = 0;
+    let lines = [], nodes = [], dots = [], chips = [], Rmax = 1, pulses = [], rings = [], parts = [];
+    let t0 = 0, lastPulse = 0, lastTs = 0, flashT = -1e9, connected = false, netOn = false, raf = 0, lvl = 1, target = 1;
     let dy = 0, lean = 0, swayX = 0, swayA = 0, dragging = false, sy = 0, sx = 0, so = 0, pulledOut = false, touched = false;
     let dyTok = 0, leanTok = 0;
     const L = () => ({ m: 6.6 * sc, o: 11 * sc, b: 7 * sc, d: 3.4 * sc });
-    const plOut = () => L().m * 1.15;
+    const plOut = () => L().m * 1.2;
 
-    // ───────── 충전선(현실적인 USB-C) ─────────
+    // ───────── 충전선(절반 크기·무광 USB-C) ─────────
     function drawPlug() {
       const { m, o, b } = L();
       const w = 8.25 * sc / 2, r = 1.3 * sc, wo = 10.4 * sc / 2, wo2 = 9.6 * sc / 2, wb = 3.9 * sc / 2;
-      const y1 = m + o, y2 = y1 + b;
+      const y1 = m + o, y2 = y1 + b, hw = Math.max(wo, 22);
       plugG.innerHTML =
-        // 금속 커넥터
         `<path d="M${-w} ${m} L${-w} ${r} Q${-w} 0 ${-w + r} 0 L${w - r} 0 Q${w} 0 ${w} ${r} L${w} ${m} Z" fill="url(#gMetal)"/>` +
-        `<path d="M${-w + r * .7} ${r * .45} L${w - r * .7} ${r * .45}" stroke="rgba(0,0,0,.28)" stroke-width="1" fill="none"/>` +
-        `<rect x="${-w}" y="${m - sc * 1.1}" width="${2 * w}" height="${sc * 1.1}" fill="rgba(0,0,0,.2)"/>` +
-        `<path d="M${-w * .55} ${r} L${-w * .55} ${m - sc * 1.2}" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/>` +
-        // 오버몰드 + 보호 부츠
+        `<path d="M${-w} ${m} L${-w} ${r} Q${-w} 0 ${-w + r} 0 L${w - r} 0 Q${w} 0 ${w} ${r} L${w} ${m} Z" fill="url(#pBrush)"/>` +
+        `<path d="M${-w + r * .7} ${r * .45} L${w - r * .7} ${r * .45}" stroke="rgba(0,0,0,.25)" stroke-width="1" fill="none"/>` +
+        `<rect x="${-w}" y="${m - sc * 1.2}" width="${2 * w}" height="${sc * 1.2}" fill="rgba(0,0,0,.16)"/>` +
         `<path d="M${-wo + sc * .6} ${m} Q${-wo} ${m} ${-wo} ${m + sc * .6} L${-wo2} ${y1} C${-wo2 * .92} ${y1 + b * .3} ${-wb * 1.5} ${y2 - b * .28} ${-wb} ${y2} L${wb} ${y2} C${wb * 1.5} ${y2 - b * .28} ${wo2 * .92} ${y1 + b * .3} ${wo2} ${y1} L${wo} ${m + sc * .6} Q${wo} ${m} ${wo - sc * .6} ${m} Z" fill="url(#gMold)"/>` +
-        `<rect x="${-wo}" y="${m}" width="${2 * wo}" height="${sc * 1.6}" fill="rgba(0,0,0,.2)"/>` +
-        `<path d="M${-wo * .5} ${m + sc * 1.4} L${-wo2 * .5} ${y1 - sc * .6}" stroke="rgba(255,255,255,.6)" stroke-width="1.4" fill="none" stroke-linecap="round"/>` +
-        `<path d="M${-wo2 * .9} ${y1 + sc * .1} Q0 ${y1 + sc * .9} ${wo2 * .9} ${y1 + sc * .1}" stroke="rgba(0,0,0,.16)" stroke-width="1.2" fill="none"/>` +
-        `<rect class="hit" x="${-wo}" y="${m}" width="${2 * wo}" height="${o + b}"/>`;
+        `<rect x="${-wo}" y="${m}" width="${2 * wo}" height="${sc * 1.5}" fill="rgba(0,0,0,.18)"/>` +
+        `<path d="M${-wo2 * .9} ${y1 + sc * .1} Q0 ${y1 + sc * .8} ${wo2 * .9} ${y1 + sc * .1}" stroke="rgba(0,0,0,.14)" stroke-width="1" fill="none"/>` +
+        `<rect class="hit" x="${-hw}" y="${m - sc * 1.5}" width="${2 * hw}" height="${o + b + sc * 1.5}"/>`;
     }
 
     function renderWire() {
@@ -349,78 +347,124 @@
       const c2x = cx + (tx - cx) * 0.55 + swayX, c2y = by + h * 0.68;
       const path = `M${bx.toFixed(1)} ${(by - 2).toFixed(1)} C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
       tube[0].setAttribute('d', path); tube[0].setAttribute('stroke-width', d);
-      tube[1].setAttribute('d', path); tube[1].setAttribute('stroke-width', d * 0.68);
-      tube[2].setAttribute('d', path); tube[2].setAttribute('stroke-width', d * 0.2); tube[2].setAttribute('transform', `translate(${(-d * 0.14).toFixed(1)} 0)`);
-      hitPath.setAttribute('d', path); hitPath.setAttribute('stroke-width', Math.max(44, d * 2.2));
+      tube[1].setAttribute('d', path); tube[1].setAttribute('stroke-width', d * 0.7);
+      tube[2].setAttribute('d', path); tube[2].setAttribute('stroke-width', d * 0.18); tube[2].setAttribute('transform', `translate(${(-d * 0.16).toFixed(1)} 0)`);
+      hitPath.setAttribute('d', path); hitPath.setAttribute('stroke-width', 44);
       plugG.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(a * 180 / Math.PI).toFixed(2)} 0 ${m})`);
     }
 
-    // ───────── 전자회로 같은 파란 선 ─────────
-    function pathLen(pts) { let s = 0; const seg = []; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); s += l; } return { s, seg }; }
-    function pointAt(tr, len) {
-      let rem = clamp(len, 0, tr.total);
-      for (let i = 0; i < tr.seg.length; i++) {
-        if (rem <= tr.seg[i] || i === tr.seg.length - 1) {
-          const k = tr.seg[i] ? rem / tr.seg[i] : 0, a = tr.pts[i], b = tr.pts[i + 1];
-          return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, i];
-        }
-        rem -= tr.seg[i];
-      }
-      return tr.pts[tr.pts.length - 1];
+    // ───────── 회로 생성 (참고 이미지 느낌: 45° 계단 배선 · 평행 묶음 · 빛나는 노드 · 흩어진 점) ─────────
+    function clean(pts) { return pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.5); }
+    function mk(pts, startAt, w, kind) {
+      pts = clean(pts);
+      const seg = [], cum = [0]; let s = 0;
+      for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); s += l; cum.push(s); }
+      return { pts, seg, cum, total: s, startAt, w, kind };
     }
-    function mk(pts, startAt, w, end) {
-      const clean = pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.5);
-      const { s, seg } = pathLen(clean);
-      return { pts: clean, seg, total: s, startAt, w, end };
+    function pointAt(ln, len) {
+      let rem = clamp(len, 0, ln.total);
+      for (let i = 0; i < ln.seg.length; i++) {
+        if (rem <= ln.seg[i] || i === ln.seg.length - 1) {
+          const k = ln.seg[i] ? rem / ln.seg[i] : 0, a = ln.pts[i], b = ln.pts[i + 1];
+          return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+        }
+        rem -= ln.seg[i];
+      }
+      return ln.pts[ln.pts.length - 1];
+    }
+    function stair(x, y, bias, rand, maxSeg) {
+      const pts = [[x, y]]; let px = x, py = y;
+      const sg = Math.sign(bias) || 1;
+      for (let i = 0; i < maxSeg; i++) {
+        const r = rand(), ab = Math.min(1, Math.abs(bias)), len = U * (6 + rand() * 18);
+        let dx = 0, dyy = 0;
+        if (i === 0) dyy = -len * (0.5 + rand() * 0.7);
+        else if (r < 0.06 + 0.3 * (1 - ab)) dyy = -len;
+        else if (r < 0.86 - 0.22 * ab) { const same = rand() < 0.6 + 0.36 * ab; const s2 = same ? sg : -sg; dx = s2 * len * 0.85; dyy = -len * 0.85; }
+        else dx = sg * len * 0.9;
+        px += dx; py += dyy; pts.push([px, py]);
+        if (px < -30 || px > W + 30 || py < -30) break;
+      }
+      return pts;
+    }
+    function offsetPoly(pts, d) {
+      const n = pts.length, out = [], nr = [];
+      for (let i = 0; i < n - 1; i++) { const dx = pts[i + 1][0] - pts[i][0], dyy = pts[i + 1][1] - pts[i][1], l = Math.hypot(dx, dyy) || 1; nr.push([-dyy / l, dx / l]); }
+      for (let i = 0; i < n; i++) {
+        if (i === 0) out.push([pts[0][0] + nr[0][0] * d, pts[0][1] + nr[0][1] * d]);
+        else if (i === n - 1) out.push([pts[i][0] + nr[n - 2][0] * d, pts[i][1] + nr[n - 2][1] * d]);
+        else {
+          const a = nr[i - 1], b = nr[i]; let mx = a[0] + b[0], my = a[1] + b[1]; const ml = Math.hypot(mx, my) || 1; mx /= ml; my /= ml;
+          const k = d / Math.max(mx * a[0] + my * a[1], 0.45);
+          out.push([pts[i][0] + mx * k, pts[i][1] + my * k]);
+        }
+      }
+      return out;
+    }
+    function truncate(pts, frac) {
+      let tot = 0; for (let i = 1; i < pts.length; i++) tot += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      let rem = tot * frac; const out = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        if (rem <= l) { const k = rem / l; out.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]); break; }
+        out.push(pts[i]); rem -= l;
+      }
+      return out;
     }
 
     function build() {
       const rand = rng(20261202);
-      traces = [];
-      const rootY = pb - 2, topY = H * 0.05;
-      const N = clamp(Math.round(W / 68), 12, 24);
-      const busGap = Math.max(5, U * 0.85);
-      for (let i = 0; i < N; i++) {
-        const k = i - (N - 1) / 2, x0 = cx + k * busGap;
-        const frac = (i + 0.5) / N;
-        const tx = W * (0.025 + 0.95 * frac) + (rand() - 0.5) * W * 0.018;
-        const inner = 1 - Math.abs(k) / (N / 2);                       // 가운데일수록 더 높이 올라간 뒤 꺾임(교차 방지)
-        const yTurn = rootY - (U * 6 + inner * (rootY - topY) * 0.55);
-        const dx = tx - x0, s = Math.sign(dx) || 1, c = Math.min(Math.abs(dx), U * (6 + rand() * 4));
-        const pts = [[x0, rootY], [x0, yTurn]];
-        if (c > 0.5) pts.push([x0 + s * c, yTurn - c]);
-        if (Math.abs(dx) > c + 1) pts.push([tx, yTurn - c]);
-        const yTop = yTurn - c;
-        const ty = yTop - (yTop - topY) * (rand() * 0.9) ;
-        if (ty < yTop - U * 3) pts.push([tx, ty]);
-        const endKind = rand() < 0.3 ? 'chip' : 'pad';
-        const tr = mk(pts, Math.abs(k) * U * 0.5, 2.1, endKind);
-        traces.push(tr);
-        // 곁가지
-        const nb = 1 + (rand() < 0.65 ? 1 : 0);
-        for (let j = 0; j < nb; j++) {
-          const sb = tr.total * (0.45 + rand() * 0.5);
-          const [bx, by, si] = pointAt(tr, sb);
-          const vertical = Math.abs(tr.pts[si + 1][0] - tr.pts[si][0]) < 1;
-          const dir = rand() < 0.5 ? -1 : 1, lenB = U * (7 + rand() * 15);
-          let bp;
-          if (vertical) {
-            const ex = bx + dir * lenB;
-            bp = [[bx, by], [ex, by]];
-            if (rand() < 0.6) { bp.push([ex + dir * U * 3.5, by - U * 3.5]); bp.push([ex + dir * U * 3.5, by - U * (6 + rand() * 9)]); }
-          } else {
-            const ey = by - lenB * 0.8;
-            bp = [[bx, by], [bx, ey]];
-            if (rand() < 0.5) { bp.push([bx + dir * U * 3.5, ey - U * 3.5]); bp.push([bx + dir * U * 3.5 + dir * U * 6, ey - U * 3.5]); }
-          }
-          const last = bp[bp.length - 1];
-          if (last[0] < 6 || last[0] > W - 6 || last[1] < 6) continue;
-          traces.push(mk(bp, tr.startAt + sb, 1.4, rand() < 0.2 ? 'chip' : 'pad'));
-          traces[traces.length - 1].junction = [bx, by];
+      lines = []; nodes = []; dots = []; chips = []; pulses = [];
+      const rootY = pb - 2, M = clamp(Math.round(W / 105), 8, 15);
+      for (let m = 0; m < M; m++) {
+        const bias = (-1 + 2 * (m + 0.5) / M) * 1.18 + (rand() - 0.5) * 0.16;
+        const x0 = cx + (m - (M - 1) / 2) * U * 1.5;
+        const pts = clean(stair(x0, rootY, bias, rand, 16));
+        const start = Math.abs(m - (M - 1) / 2) * U * 0.8;
+        const core = mk(pts, start, 2.3, 'core');
+        lines.push(core);
+        // 평행 묶음(빛이 약한 동반선)
+        const comp = 2 + Math.floor(rand() * 3);
+        for (let j = 0; j < comp; j++) {
+          const off = (j % 2 ? 1 : -1) * Math.ceil((j + 1) / 2) * U * 0.7;
+          const op = truncate(offsetPoly(pts, off), 0.55 + rand() * 0.45);
+          lines.push(mk(op, start + j * U * 0.4, 1, 'comp'));
+        }
+        // 지류(분기): 코어의 꼭짓점에서 갈라져 나감
+        const nTrib = 3 + Math.floor(rand() * 2);
+        for (let j = 0; j < nTrib && core.pts.length > 3; j++) {
+          const vi = 1 + Math.floor(rand() * (core.pts.length - 2)), v = core.pts[vi];
+          const tb = (rand() < 0.5 ? -1 : 1) * (0.5 + rand() * 0.5);
+          const tp = clean(stair(v[0], v[1], tb, rand, 4 + Math.floor(rand() * 5)));
+          if (tp.length < 2) continue;
+          const tr = mk(tp, start + core.cum[vi], 1.4, 'trib');
+          lines.push(tr);
+          if (rand() < 0.6) lines.push(mk(truncate(offsetPoly(tp, U * 0.6), 0.5 + rand() * 0.5), start + core.cum[vi] + U * 0.3, 1, 'comp'));
         }
       }
-      Rmax = Math.max(...traces.map(t => t.startAt + t.total)) + 20;
-      pulses = [];
+      // 빛나는 노드(꼭짓점/끝점)
+      for (const ln of lines) {
+        if (ln.kind === 'comp') { if (rand() < 0.5) nodes.push({ p: ln.pts[ln.pts.length - 1], at: ln.startAt + ln.total, k: 'dot', ph: rand() * 6 }); continue; }
+        for (let i = 1; i < ln.pts.length - 1; i++) if (rand() < (ln.kind === 'core' ? 0.5 : 0.3)) nodes.push({ p: ln.pts[i], at: ln.startAt + ln.cum[i], k: rand() < 0.55 ? 'bloom' : 'dot', ph: rand() * 6 });
+        const e = ln.pts[ln.pts.length - 1], r = rand();
+        nodes.push({ p: e, at: ln.startAt + ln.total, k: r < 0.5 ? 'bloom' : r < 0.8 ? 'ring' : 'dot', ph: rand() * 6 });
+      }
+      // 흩어진 점·작은 사각 부품
+      const nd = clamp(Math.round(W * H / 8000), 70, 220);
+      for (let i = 0; i < nd; i++) {
+        const x = rand() * W, y = rand() * (pb - U * 4);
+        const d = Math.hypot(x - cx, y - pb);
+        dots.push({ x, y, d, r: 1 + rand() * 1.5, a: 0.45 + rand() * 0.55, ph: rand() * 6 });
+      }
+      for (let c = 0; c < 10; c++) {
+        const bx = rand() * W, by = rand() * (pb - U * 8), n = 3 + Math.floor(rand() * 3);
+        for (let i = 0; i < n; i++) { const x = bx + (i % 3) * U * 1.1, y = by + Math.floor(i / 3) * U * 1.1; dots.push({ x, y, d: Math.hypot(x - cx, y - pb), r: 1.1, a: 0.8, ph: rand() * 6 }); }
+      }
+      for (let i = 0; i < 14; i++) {
+        const x = rand() * W, y = rand() * (pb - U * 8);
+        chips.push({ x, y, w: U * (1 + rand() * 1.6), h: U * (0.9 + rand() * 1.0), d: Math.hypot(x - cx, y - pb), a: 0.5 + rand() * 0.4 });
+      }
+      Rmax = Math.max(...lines.map(l => l.startAt + l.total)) + 20;
     }
 
     function layout() {
@@ -431,7 +475,7 @@
       net.width = Math.round(W * dpr); net.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       wire.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      U = Math.min(H / 100, W * 0.0056); sc = U * 0.95;
+      U = Math.min(H / 100, W * 0.0056); sc = U * 0.5;
       const pr = photo.getBoundingClientRect();
       const btn = document.querySelector('.notify-big').getBoundingClientRect();
       const copy = document.querySelector('.copy').getBoundingClientRect();
@@ -439,90 +483,166 @@
       cx = Math.round(gl + (gr - gl) * 0.5);
       pb = Math.round(H * 0.62);
       charge.style.setProperty('--cx', cx + 'px'); charge.style.setProperty('--pb', pb + 'px');
-      gFade.setAttribute('y1', pb - 1); gFade.setAttribute('y2', pb + 6);
+      gFade.setAttribute('y1', pb - 1); gFade.setAttribute('y2', pb + 5);
       drawPlug(); build(); renderWire();
       if (connected) { t0 = performance.now() - 20000; if (reduce) frame(performance.now()); else ensureLoop(); }
     }
 
-    function strokeTrace(tr, len) {
-      if (len <= 0) return;
-      ctx.beginPath(); ctx.moveTo(tr.pts[0][0], tr.pts[0][1]);
+    // ───────── 그리기 ─────────
+    function strokeLine(ln, len) {
+      ctx.beginPath(); ctx.moveTo(ln.pts[0][0], ln.pts[0][1]);
       let rem = len;
-      for (let i = 0; i < tr.seg.length && rem > 0; i++) {
-        const a = tr.pts[i], b = tr.pts[i + 1], k = Math.min(1, rem / tr.seg[i]);
+      for (let i = 0; i < ln.seg.length && rem > 0; i++) {
+        const a = ln.pts[i], b = ln.pts[i + 1], k = Math.min(1, rem / ln.seg[i]);
         ctx.lineTo(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k);
-        rem -= tr.seg[i];
+        rem -= ln.seg[i];
       }
       ctx.stroke();
+    }
+    function bloom(x, y, R, a) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+      g.addColorStop(0, 'rgba(205,234,255,' + a + ')'); g.addColorStop(0.3, 'rgba(90,175,255,' + (a * 0.55) + ')'); g.addColorStop(1, 'rgba(40,120,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function burst(kind) {
+      if (reduce) return;
+      const now = performance.now(), rand = Math.random;
+      if (kind === 'plug') {
+        flashT = now;
+        const m = Math.min(W, H);
+        rings.push({ s: now, max: m * 0.5, dur: 1000 }, { s: now + 150, max: m * 0.8, dur: 1300 }, { s: now + 300, max: m * 1.15, dur: 1700 });
+        for (let i = 0; i < 46; i++) {
+          const a = -Math.PI / 2 + (rand() - 0.5) * Math.PI * 1.4, sp = 160 + rand() * 520;
+          parts.push({ x: cx, y: pb, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5 + rand() * 0.8, age: 0, r: 1.1 + rand() * 2 });
+        }
+      } else {
+        for (let i = 0; i < 14; i++) {
+          const a = Math.PI / 2 + (rand() - 0.5) * 1.6, sp = 60 + rand() * 200;
+          parts.push({ x: cx, y: pb, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.3 + rand() * 0.4, age: 0, r: 0.9 + rand() * 1.2 });
+        }
+      }
     }
 
     function frame(ts) {
       raf = 0;
+      const dt = Math.min(0.05, Math.max(0, (ts - (lastTs || ts)) / 1000)); lastTs = ts;
       lvl += (target - lvl) * 0.16;
       if (Math.abs(target - lvl) < 0.003) lvl = target;
       ctx.clearRect(0, 0, W, H);
-      if (lvl <= 0.003 && target === 0) return;
-      const t = (ts - t0) / 1000;
+      const netVisible = !(lvl <= 0.003 && target === 0);
+      const t = (ts - t0) / 1000, sinceFlash = ts - flashT;
       const r = Math.min(reduce ? 1e6 : t * W * 0.55, lvl * Rmax * 1.02);
-      ctx.shadowBlur = 0;
+      const flick = (!reduce && t < 0.9 && Math.floor(t * 20) % 3 === 1) ? 0.35 : 1;
+      const boost = !reduce && sinceFlash < 800 ? 1 + 0.9 * (1 - sinceFlash / 800) : 1;
 
-      const gl = Math.min(1, t * 1.8) * lvl;
-      const g = ctx.createRadialGradient(cx, pb, 0, cx, pb, Math.min(W, H) * 0.4);
-      g.addColorStop(0, 'rgba(80,170,255,' + (0.42 * gl) + ')');
-      g.addColorStop(1, 'rgba(80,170,255,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (netVisible) {
+        ctx.shadowBlur = 0;
+        const gl = Math.min(1, t * 1.8) * lvl;
+        const g = ctx.createRadialGradient(cx, pb, 0, cx, pb, Math.min(W, H) * 0.45);
+        g.addColorStop(0, 'rgba(70,160,255,' + (0.36 * gl) + ')'); g.addColorStop(1, 'rgba(70,160,255,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        const dk = ctx.createLinearGradient(0, 0, 0, H);
+        dk.addColorStop(0, 'rgba(4,12,34,' + (0.62 * gl) + ')'); dk.addColorStop(0.62, 'rgba(4,12,34,' + (0.3 * gl) + ')'); dk.addColorStop(1, 'rgba(4,12,34,0)');
+        ctx.fillStyle = dk; ctx.fillRect(0, 0, W, H);
 
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = '#3EA0FF'; ctx.shadowBlur = 10;
-      const done = [];
-      for (const tr of traces) {
-        const len = clamp(r - tr.startAt, 0, tr.total);
-        if (len <= 0) continue;
-        if (len >= tr.total) done.push(tr);
-        ctx.strokeStyle = tr.w > 1.8 ? 'rgba(92,174,255,.92)' : 'rgba(120,190,255,.8)';
-        ctx.lineWidth = tr.w;
-        strokeTrace(tr, len);
-      }
-      // 끝 장식(패드·칩)과 분기점
-      for (const tr of traces) {
-        if (tr.junction && r >= tr.startAt) {
-          ctx.shadowBlur = 8; ctx.fillStyle = '#9DD2FF';
-          ctx.beginPath(); ctx.arc(tr.junction[0], tr.junction[1], 2.6, 0, Math.PI * 2); ctx.fill();
+        // 점·부품
+        for (const d of dots) {
+          if (r * 1.25 < d.d) continue;
+          const tw = reduce ? 1 : 0.65 + 0.35 * Math.sin(t * 3 + d.ph);
+          ctx.fillStyle = 'rgba(160,214,255,' + (d.a * tw * Math.min(1, (r * 1.25 - d.d) / 60) * flick) + ')';
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
         }
-        const pop = clamp((r - (tr.startAt + tr.total)) / 70, 0, 1);
-        if (pop <= 0) continue;
-        const e = tr.pts[tr.pts.length - 1], pr = U * 0.95 * pop;
-        ctx.shadowBlur = 12; ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(150,205,255,.95)';
-        if (tr.end === 'chip') {
-          const cw = U * 6 * pop, ch = U * 3.4 * pop, ux = e[0] - cw / 2, uy = e[1] - ch;
-          ctx.fillStyle = 'rgba(14,38,84,.55)';
-          ctx.beginPath(); ctx.rect(ux, uy, cw, ch); ctx.fill(); ctx.stroke();
-          ctx.lineWidth = 1.2;
-          for (let q = 1; q <= 3; q++) {
-            const xx = ux + cw * q / 4;
-            ctx.beginPath(); ctx.moveTo(xx, uy); ctx.lineTo(xx, uy - U * 0.9 * pop); ctx.moveTo(xx, uy + ch); ctx.lineTo(xx, uy + ch + U * 0.9 * pop); ctx.stroke();
+        ctx.lineWidth = 1;
+        for (const c of chips) {
+          if (r * 1.25 < c.d) continue;
+          const k = Math.min(1, (r * 1.25 - c.d) / 80);
+          ctx.strokeStyle = 'rgba(140,200,255,' + (c.a * k * flick) + ')'; ctx.fillStyle = 'rgba(60,130,230,' + (0.25 * k * flick) + ')';
+          ctx.beginPath(); ctx.rect(c.x, c.y, c.w, c.h); ctx.fill(); ctx.stroke();
+        }
+
+        // 선
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        const heads = [], done = [];
+        for (const ln of lines) {
+          const len = clamp(r - ln.startAt, 0, ln.total);
+          if (len <= 0) continue;
+          if (len >= ln.total) { if (ln.kind !== 'comp') done.push(ln); } else if (ln.kind !== 'comp') heads.push(pointAt(ln, len));
+          if (ln.kind === 'core') {
+            ctx.shadowColor = '#3C96FF'; ctx.shadowBlur = 16; ctx.strokeStyle = 'rgba(70,150,255,' + (0.5 * flick) + ')'; ctx.lineWidth = ln.w + 3; strokeLine(ln, len);
+            ctx.shadowBlur = 8; ctx.strokeStyle = 'rgba(125,205,255,' + (Math.min(1, 0.95 * boost) * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len);
+            ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(235,247,255,' + (0.85 * flick) + ')'; ctx.lineWidth = ln.w * 0.38; strokeLine(ln, len);
+          } else if (ln.kind === 'trib') {
+            ctx.shadowColor = '#3C96FF'; ctx.shadowBlur = 8; ctx.strokeStyle = 'rgba(120,198,255,' + (0.72 * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len);
+          } else {
+            ctx.shadowColor = '#3C96FF'; ctx.shadowBlur = 4; ctx.strokeStyle = 'rgba(105,185,255,' + (0.42 * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len);
           }
-        } else {
-          ctx.beginPath(); ctx.arc(e[0], e[1], pr, 0, Math.PI * 2); ctx.stroke();
-          ctx.fillStyle = '#D6EBFF'; ctx.beginPath(); ctx.arc(e[0], e[1], pr * 0.4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+
+        // 노드(빛 번짐·점·고리)
+        ctx.globalCompositeOperation = 'lighter';
+        for (const n of nodes) {
+          if (r < n.at) continue;
+          const k = Math.min(1, (r - n.at) / 70), tw = reduce ? 1 : 0.7 + 0.3 * Math.sin(t * 2.6 + n.ph);
+          if (n.k === 'bloom') {
+            bloom(n.p[0], n.p[1], U * 2.4 * k, 0.6 * tw * flick);
+            ctx.fillStyle = 'rgba(240,250,255,' + (0.95 * flick) + ')'; ctx.beginPath(); ctx.arc(n.p[0], n.p[1], 2.3 * k, 0, Math.PI * 2); ctx.fill();
+          } else if (n.k === 'ring') {
+            ctx.strokeStyle = 'rgba(150,210,255,' + (0.85 * flick) + ')'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(n.p[0], n.p[1], U * 0.8 * k, 0, Math.PI * 2); ctx.stroke();
+          } else {
+            ctx.fillStyle = 'rgba(190,226,255,' + (0.9 * tw * flick) + ')'; ctx.beginPath(); ctx.arc(n.p[0], n.p[1], 1.9 * k, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        // 뻗어 나가는 끝의 밝은 머리
+        for (const h of heads) { bloom(h[0], h[1], U * 2.2, 0.85); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(h[0], h[1], 2.6, 0, Math.PI * 2); ctx.fill(); }
+        ctx.globalCompositeOperation = 'source-over';
+
+        // 선을 따라 흐르는 빛
+        if (!reduce) {
+          if (lvl > 0.9 && ts - lastPulse > 110 && done.length && pulses.length < 24) {
+            lastPulse = ts; pulses.push({ ln: done[Math.floor(Math.random() * done.length)], s: ts });
+          }
+          pulses = pulses.filter(p => (ts - p.s) / 1000 * 520 < p.ln.total + 40);
+          ctx.globalCompositeOperation = 'lighter';
+          for (const p of pulses) {
+            const d = (ts - p.s) / 1000 * 520, q = pointAt(p.ln, d), q2 = pointAt(p.ln, d - 38);
+            ctx.shadowColor = '#7CC4FF'; ctx.shadowBlur = 14; ctx.strokeStyle = 'rgba(210,236,255,.7)'; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.moveTo(q2[0], q2[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+            ctx.shadowBlur = 0; bloom(q[0], q[1], U * 1.5, 0.8);
+          }
+          ctx.globalCompositeOperation = 'source-over';
         }
       }
 
+      // ───── 꽂히는 순간 연출: 섬광 · 충격파 · 불꽃 ─────
+      let fx = false;
       if (!reduce) {
-        if (lvl > 0.9 && ts - lastPulse > 120 && done.length && pulses.length < 18) {
-          lastPulse = ts;
-          pulses.push({ tr: done[Math.floor(Math.random() * done.length)], s: ts, rev: Math.random() < 0.2 });
+        ctx.globalCompositeOperation = 'lighter';
+        if (sinceFlash < 700) {
+          fx = true;
+          const k = sinceFlash / 700, e = 1 - Math.pow(1 - k, 3);
+          bloom(cx, pb, U * (5 + 30 * e), Math.pow(1 - k, 1.4) * 1.0);
         }
-        pulses = pulses.filter(p => (ts - p.s) / 1000 * 420 < p.tr.total + 24);
-        for (const p of pulses) {
-          let d = (ts - p.s) / 1000 * 420; if (p.rev) d = p.tr.total - d;
-          const q = pointAt(p.tr, d), q2 = pointAt(p.tr, d - (p.rev ? -26 : 26));
-          ctx.shadowBlur = 18; ctx.shadowColor = '#7CC4FF';
-          ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.moveTo(q2[0], q2[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(q[0], q[1], 3.3, 0, Math.PI * 2); ctx.fill();
+        rings = rings.filter(rg => ts - rg.s < rg.dur);
+        for (const rg of rings) {
+          const k = (ts - rg.s) / rg.dur; if (k < 0) { fx = true; continue; } fx = true;
+          ctx.strokeStyle = 'rgba(140,205,255,' + (0.6 * Math.pow(1 - k, 1.5)) + ')'; ctx.lineWidth = 2.2 * (1 - k) + 0.6;
+          ctx.beginPath(); ctx.arc(cx, pb, rg.max * (1 - Math.pow(1 - k, 2.4)), Math.PI, Math.PI * 2); ctx.stroke();   // 위쪽 반원 파동
         }
-        raf = requestAnimationFrame(frame);
+        parts = parts.filter(p => p.age < p.life);
+        for (const p of parts) {
+          fx = true; p.age += dt; p.vx *= 0.985; p.vy = p.vy * 0.985 + 90 * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          const a = 1 - p.age / p.life;
+          ctx.strokeStyle = 'rgba(200,232,255,' + (0.6 * a) + ')'; ctx.lineWidth = p.r;
+          ctx.beginPath(); ctx.moveTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); ctx.lineTo(p.x, p.y); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,' + a + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalCompositeOperation = 'source-over';
       }
+      if (!reduce && (netVisible || fx)) raf = requestAnimationFrame(frame);
     }
     const ensureLoop = () => { if (!raf && connected) raf = requestAnimationFrame(frame); };
 
@@ -537,11 +657,21 @@
       hint.textContent = pulledOut ? '다시 꽂아보세요 ↑' : '당겨서 뽑아보세요 ↓';
       hint.classList.toggle('show', connected && (!touched || pulledOut) && !dragging);
     }
+    function onInsert() {
+      netOn = true; lvl = 1; target = 1; t0 = performance.now(); pulses = []; parts = []; rings = [];
+      burst('plug');
+      wire.classList.add('zap'); setTimeout(() => wire.classList.remove('zap'), 420);
+    }
     function setDy(v) {
       dy = clamp(v, 0, Math.max(0, (H - pb) * 0.9));
-      target = 1 - clamp(dy / plOut(), 0, 1);
       renderWire();
-      if (connected) { if (reduce) { lvl = target; frame(performance.now()); } else ensureLoop(); }
+      if (!connected) return;
+      if (netOn) {
+        if (dy >= plOut()) { netOn = false; target = 0; burst('unplug'); }
+        else target = 1 - clamp(dy / plOut(), 0, 1);
+      } else if (dy <= 1.5) onInsert();
+      else target = 0;
+      if (reduce) { lvl = target; frame(performance.now()); } else ensureLoop();
     }
     function springBack() {
       const id = ++dyTok;
@@ -554,12 +684,12 @@
 
     function rise() {
       const { m } = L();
-      const start = H - pb + m * 2, mid = m * 1.15, s0 = performance.now(), D = 2900;
+      const start = H - pb + m * 2, mid = m * 1.2, s0 = performance.now(), D = 2900;
       const step = ts => {
         const el = ts - s0, k = clamp(el / D, 0, 1), tt = el / 1000;
         dy = k < 0.78 ? start + (mid - start) * ease.out(k / 0.78) : mid * (1 - ease.inout((k - 0.78) / 0.22));
         const dec = Math.exp(-1.3 * tt);
-        swayX = 46 * dec * Math.sin(tt * 4.6); swayA = 4 * dec * Math.sin(tt * 4.6 + 0.6);
+        swayX = 40 * dec * Math.sin(tt * 4.6); swayA = 4 * dec * Math.sin(tt * 4.6 + 0.6);
         renderWire();
         if (k >= 1 && !connected) connect();
         if (k < 1 || dec > 0.04) requestAnimationFrame(step);
@@ -596,9 +726,9 @@
       if (connected || mobile()) return;
       connected = true;
       charge.classList.add('ready');
-      t0 = performance.now(); lvl = 1; target = 1;
+      onInsert();
       cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
-      setTimeout(updateHint, 600);
+      setTimeout(updateHint, 700);
     }
 
     layout();
