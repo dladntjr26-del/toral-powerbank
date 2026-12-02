@@ -173,25 +173,30 @@
     <svg class="wire" id="wire" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#5d6268"/><stop offset=".18" stop-color="#8d939a"/><stop offset=".4" stop-color="#b1b6bb"/>
-          <stop offset=".62" stop-color="#91979d"/><stop offset=".82" stop-color="#a3a9ae"/><stop offset="1" stop-color="#585d63"/>
+          <stop offset="0" stop-color="#9da1a6"/><stop offset=".2" stop-color="#cfd2d5"/><stop offset=".5" stop-color="#e9ebed"/>
+          <stop offset=".8" stop-color="#c3c7cb"/><stop offset="1" stop-color="#979ba0"/>
+        </linearGradient>
+        <linearGradient id="gMetalV" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2f3236" stop-opacity=".55"/><stop offset=".16" stop-color="#2f3236" stop-opacity=".05"/>
+          <stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/>
         </linearGradient>
         <linearGradient id="gMold" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#b3ada2"/><stop offset=".25" stop-color="#d8d3c9"/><stop offset=".5" stop-color="#e6e2d9"/>
-          <stop offset=".78" stop-color="#cbc5ba"/><stop offset="1" stop-color="#a39d92"/>
+          <stop offset="0" stop-color="#c8c8c4"/><stop offset=".18" stop-color="#e9e9e6"/><stop offset=".5" stop-color="#f8f8f6"/>
+          <stop offset=".82" stop-color="#e2e2df"/><stop offset="1" stop-color="#c2c2be"/>
         </linearGradient>
-        <pattern id="pBrush" width="3" height="4" patternUnits="userSpaceOnUse"><rect width="1" height="4" fill="rgba(0,0,0,.08)"/></pattern>
-        <linearGradient id="gFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="8">
-          <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/>
+        <pattern id="pBrush" width="3" height="4" patternUnits="userSpaceOnUse"><rect width="1" height="4" fill="rgba(0,0,0,.03)"/></pattern>
+        <linearGradient id="gHole" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="6">
+          <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
         </linearGradient>
         <mask id="wMask" maskUnits="userSpaceOnUse" x="-50" y="-50" width="5000" height="5000">
-          <rect id="wMaskRect" x="-50" y="-50" width="5000" height="5000" fill="url(#gFade)"/>
+          <rect x="-50" y="-50" width="5000" height="5000" fill="#fff"/>
+          <rect id="wHole" x="0" y="-50" width="0" height="0" fill="url(#gHole)"/>
         </mask>
       </defs>
       <g mask="url(#wMask)">
-        <path id="tube1" fill="none" stroke="#aaa498" stroke-linecap="round"/>
-        <path id="tube2" fill="none" stroke="#d6d1c7" stroke-linecap="round"/>
-        <path id="tube3" fill="none" stroke="#ffffff" stroke-linecap="round" opacity=".28"/>
+        <path id="tube1" fill="none" stroke="#c3c3bf" stroke-linecap="round"/>
+        <path id="tube2" fill="none" stroke="#e8e8e5" stroke-linecap="round"/>
+        <path id="tube3" fill="none" stroke="#ffffff" stroke-linecap="round" opacity=".3"/>
         <g id="plugG"></g>
       </g>
       <path id="hitPath" class="hit" fill="none" stroke-linecap="round"/>
@@ -303,7 +308,6 @@
     const stage = document.querySelector('.stage'), net = document.getElementById('net'), charge = document.getElementById('charge');
     const wire = document.getElementById('wire'), plugG = document.getElementById('plugG'), hint = document.getElementById('pullHint'), photo = document.getElementById('photo');
     const tube = [1, 2, 3].map(i => document.getElementById('tube' + i)), hitPath = document.getElementById('hitPath');
-    const gFade = document.getElementById('gFade');
     const ctx = net.getContext('2d');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mobile = () => matchMedia('(max-aspect-ratio:1/1)').matches;
@@ -313,44 +317,119 @@
     let W = 0, H = 0, U = 10, sc = 4.5, cx = 0, pb = 0;
     let lines = [], nodes = [], dots = [], chips = [], Rmax = 1, pulses = [], rings = [], parts = [];
     let t0 = 0, lastPulse = 0, lastTs = 0, flashT = -1e9, cutT = 0, connected = false, netOn = false, raf = 0, lvl = 1, target = 1;
-    let dy = 0, lean = 0, swayX = 0, swayA = 0, dragging = false, sy = 0, sx = 0, so = 0, pulledOut = false, touched = false;
-    let dyTok = 0, leanTok = 0;
-    const L = () => ({ m: 6.6 * sc, o: 11 * sc, b: 7 * sc, d: 3.4 * sc });
-    const plOut = () => L().m * 1.2;
+    let mode = 'rising', pullDy = 0, plug = { x: 0, y: 0 }, snap = null, snapK = 0, drag = null, dragging = false, armed = false, pulledOut = false, touched = false, riseT0 = 0;
 
-    // ───────── 충전선(절반 크기·무광 USB-C) ─────────
+    // ───────── 충전선: 참고 이미지(삼성형 C타입)처럼 + 뱀처럼 꾸불꾸불한 케이블 ─────────
+    const L = () => ({ m: 6.6 * sc, o: 11.5 * sc, b: 9 * sc, d: 3.4 * sc });
+    const plOut = () => L().m * 1.2;
+    const tgtNeck = () => { const g = L(); return { x: cx, y: pb + g.o + g.b }; };
+
+    // 플러그는 목(케이블이 시작되는 곳)을 원점으로, 끝(커넥터)이 위(-y)를 향하게 그린다
     function drawPlug() {
-      const { m, o, b } = L();
-      const w = 8.25 * sc / 2, r = 1.3 * sc, wo = 10.4 * sc / 2, wo2 = 9.6 * sc / 2, wb = 3.9 * sc / 2;
-      const y1 = m + o, y2 = y1 + b, hw = Math.max(wo, 22);
+      const { m, o, b, d } = L();
+      const Wm = 10.4 * sc / 2, tw = 8.25 * sc / 2, r = 1.6 * sc, hd = d / 2, bw = Wm * 0.62;
+      const yb = -b, yo = -(b + o), yt = -(b + o + m);
+      let ribs = '';
+      for (let i = 1; i <= 5; i++) {
+        const y = yb * (i / 5.7), hw = hd + (bw - hd) * Math.pow(y / yb, 0.75) - sc * 0.5;
+        ribs += `<path d="M${-hw} ${y} L0 ${y + sc * 1.25} L${hw} ${y}" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="${sc * .42}" stroke-linecap="round" stroke-linejoin="round"/>` +
+                `<path d="M${-hw} ${y + sc * .5} L0 ${y + sc * 1.75} L${hw} ${y + sc * .5}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="${sc * .3}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+      const hw2 = Math.max(Wm, 22);
       plugG.innerHTML =
-        `<path d="M${-w} ${m} L${-w} ${r} Q${-w} 0 ${-w + r} 0 L${w - r} 0 Q${w} 0 ${w} ${r} L${w} ${m} Z" fill="url(#gMetal)"/>` +
-        `<path d="M${-w} ${m} L${-w} ${r} Q${-w} 0 ${-w + r} 0 L${w - r} 0 Q${w} 0 ${w} ${r} L${w} ${m} Z" fill="url(#pBrush)"/>` +
-        `<path d="M${-w + r * .7} ${r * .45} L${w - r * .7} ${r * .45}" stroke="rgba(0,0,0,.25)" stroke-width="1" fill="none"/>` +
-        `<rect x="${-w}" y="${m - sc * 1.2}" width="${2 * w}" height="${sc * 1.2}" fill="rgba(0,0,0,.16)"/>` +
-        `<path d="M${-wo + sc * .6} ${m} Q${-wo} ${m} ${-wo} ${m + sc * .6} L${-wo2} ${y1} C${-wo2 * .92} ${y1 + b * .3} ${-wb * 1.5} ${y2 - b * .28} ${-wb} ${y2} L${wb} ${y2} C${wb * 1.5} ${y2 - b * .28} ${wo2 * .92} ${y1 + b * .3} ${wo2} ${y1} L${wo} ${m + sc * .6} Q${wo} ${m} ${wo - sc * .6} ${m} Z" fill="url(#gMold)"/>` +
-        `<rect x="${-wo}" y="${m}" width="${2 * wo}" height="${sc * 1.5}" fill="rgba(0,0,0,.18)"/>` +
-        `<path d="M${-wo2 * .9} ${y1 + sc * .1} Q0 ${y1 + sc * .8} ${wo2 * .9} ${y1 + sc * .1}" stroke="rgba(0,0,0,.14)" stroke-width="1" fill="none"/>` +
-        `<rect class="hit" x="${-hw}" y="${m - sc * 1.5}" width="${2 * hw}" height="${o + b + sc * 1.5}"/>`;
+        // 케이블을 감싸는 주름진 부츠
+        `<path d="M${-hd} 0 C${-hd} ${yb * .35} ${-bw} ${yb * .62} ${-bw} ${yb} L${bw} ${yb} C${bw} ${yb * .62} ${hd} ${yb * .35} ${hd} 0 Z" fill="url(#gMold)"/>` + ribs +
+        `<path d="M${-hd} 0 C${-hd} ${yb * .35} ${-bw} ${yb * .62} ${-bw} ${yb} M${hd} 0 C${hd} ${yb * .35} ${bw} ${yb * .62} ${bw} ${yb}" fill="none" stroke="rgba(0,0,0,.1)" stroke-width="1"/>` +
+        // 몸통(오버몰드)
+        `<rect x="${-Wm}" y="${yo}" width="${2 * Wm}" height="${o}" rx="${r}" fill="url(#gMold)"/>` +
+        `<rect x="${-Wm + .5}" y="${yo + .5}" width="${2 * Wm - 1}" height="${o - 1}" rx="${r}" fill="none" stroke="rgba(0,0,0,.09)" stroke-width="1"/>` +
+        `<path d="M${-Wm * .55} ${yo + sc * 1.7} h${sc * 1.1} M${-Wm * .55 + sc * 1.7} ${yo + sc * 1.7} h${sc * .6}" stroke="rgba(0,0,0,.28)" stroke-width="${sc * .28}" stroke-linecap="round"/>` +
+        `<rect x="${-Wm}" y="${yo}" width="${2 * Wm}" height="${sc * 1.1}" rx="${r}" fill="rgba(0,0,0,.07)"/>` +
+        // 금속 커넥터
+        `<path d="M${-tw} ${yo + sc * .6} L${-tw} ${yt + sc * 1.2} Q${-tw} ${yt} ${-tw + sc * 1.2} ${yt} L${tw - sc * 1.2} ${yt} Q${tw} ${yt} ${tw} ${yt + sc * 1.2} L${tw} ${yo + sc * .6} Z" fill="url(#gMetal)"/>` +
+        `<path d="M${-tw} ${yo + sc * .6} L${-tw} ${yt + sc * 1.2} Q${-tw} ${yt} ${-tw + sc * 1.2} ${yt} L${tw - sc * 1.2} ${yt} Q${tw} ${yt} ${tw} ${yt + sc * 1.2} L${tw} ${yo + sc * .6} Z" fill="url(#pBrush)"/>` +
+        `<path d="M${-tw} ${yo + sc * .6} L${-tw} ${yt + sc * 1.2} Q${-tw} ${yt} ${-tw + sc * 1.2} ${yt} L${tw - sc * 1.2} ${yt} Q${tw} ${yt} ${tw} ${yt + sc * 1.2} L${tw} ${yo + sc * .6} Z" fill="url(#gMetalV)"/>` +
+        `<path d="M${-tw + sc * 1.1} ${yt + sc * .2} L${tw - sc * 1.1} ${yt + sc * .2}" stroke="#2c2f33" stroke-width="${sc * .45}" stroke-linecap="round"/>` +
+        `<path d="M${-tw * .5} ${yo - sc * 1.3} h${sc * .9} M${tw * .15} ${yo - sc * 1.3} h${sc * .9}" stroke="rgba(60,64,70,.5)" stroke-width="${sc * .3}" stroke-linecap="round"/>` +
+        `<rect x="${-tw}" y="${yo - sc * 1.0}" width="${2 * tw}" height="${sc * 1.0}" fill="rgba(0,0,0,.18)"/>` +
+        `<rect class="hit" x="${-hw2}" y="${yo}" width="${2 * hw2}" height="${o + b}"/>`;
     }
 
-    function renderWire() {
-      if (!W) return;
-      const { m, o, b, d } = L();
-      const py = pb - m + dy, px = cx + lean;
-      const a = clamp(lean * 0.12 + swayA, -9, 9) * Math.PI / 180;
-      const pivX = px, pivY = py + m, len = o + b;
-      const bx = pivX - len * Math.sin(a), by = pivY + len * Math.cos(a);
-      const tx = cx + W * 0.07, ty = H + 90, h = Math.max(40, ty - by);
-      const dvx = -Math.sin(a), dvy = Math.cos(a);
-      const c1x = bx + dvx * h * 0.28 + swayX * 0.25, c1y = by + dvy * h * 0.28;
-      const c2x = cx + (tx - cx) * 0.55 + swayX, c2y = by + h * 0.68;
-      const path = `M${bx.toFixed(1)} ${(by - 2).toFixed(1)} C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+    // 케이블: 베를레 로프 시뮬레이션(양끝 고정, 여유 길이로 구불구불) + 뱀처럼 흐르는 물결
+    const NP = 46;
+    let rx = [], ry = [], ox = [], oy = [], segLen = 10, tail = { x: 0, y: 0 }, ropeKey = '';
+    function initRope() {
+      const { o, b } = L(), t = tgtNeck();
+      tail = { x: cx + W * 0.07, y: H + 70 };
+      const L0 = Math.hypot(tail.x - t.x, tail.y - t.y);
+      segLen = L0 * 1.24 / (NP - 1);
+      rx = []; ry = [];
+      if (mode === 'rising') {
+        const sx = cx + W * 0.02, sy = H + o + b + 30;
+        plug.x = sx; plug.y = sy;
+        for (let i = 0; i < NP; i++) {
+          if (i < NP / 2) { rx.push(sx + Math.sin(i * 0.7) * 8); ry.push(sy + i * segLen); }
+          else { const j = NP - 1 - i; rx.push(tail.x + Math.sin(j * 0.7) * 8); ry.push(tail.y + j * segLen); }
+        }
+      } else {
+        if (mode === 'inserted') { plug.x = t.x; plug.y = t.y + pullDy; }
+        for (let i = 0; i < NP; i++) {
+          const s = i / (NP - 1);
+          rx.push(plug.x + (tail.x - plug.x) * s + Math.sin(s * Math.PI * 5) * U * 3.2 * Math.sin(s * Math.PI));
+          ry.push(plug.y + (tail.y - plug.y) * s);
+        }
+      }
+      ox = rx.slice(); oy = ry.slice();
+    }
+    function stepRope() {
+      const G = 0.05, DAMP = 0.985;
+      for (let s = 0; s < 2; s++) {
+        for (let i = 1; i < NP - 1; i++) {
+          const vx = (rx[i] - ox[i]) * DAMP, vy = (ry[i] - oy[i]) * DAMP;
+          ox[i] = rx[i]; oy[i] = ry[i]; rx[i] += vx; ry[i] += vy + G;
+        }
+        for (let it = 0; it < 14; it++) {
+          rx[0] = plug.x; ry[0] = plug.y; rx[NP - 1] = tail.x; ry[NP - 1] = tail.y;
+          for (let i = 0; i < NP - 1; i++) {
+            const dx = rx[i + 1] - rx[i], dyy = ry[i + 1] - ry[i], dist = Math.hypot(dx, dyy) || 0.0001, diff = (dist - segLen) / dist;
+            const k0 = i === 0 ? 0 : (i + 1 === NP - 1 ? 1 : 0.5), k1 = i + 1 === NP - 1 ? 0 : (i === 0 ? 1 : 0.5);
+            rx[i] += dx * diff * k0; ry[i] += dyy * diff * k0; rx[i + 1] -= dx * diff * k1; ry[i + 1] -= dyy * diff * k1;
+          }
+        }
+        rx[0] = ox[0] = plug.x; ry[0] = oy[0] = plug.y; rx[NP - 1] = ox[NP - 1] = tail.x; ry[NP - 1] = oy[NP - 1] = tail.y;
+      }
+    }
+    function smoothPath(p) {
+      let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+      for (let i = 0; i < p.length - 1; i++) {
+        const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+        d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+      }
+      return d;
+    }
+    function renderRope(ts) {
+      if (!W || !rx.length) return;
+      const { d } = L(), t = ts / 1000, pts = [];
+      for (let i = 0; i < NP; i++) {
+        const a = Math.max(0, i - 1), b = Math.min(NP - 1, i + 1);
+        let tx = rx[b] - rx[a], ty = ry[b] - ry[a]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+        const env = Math.pow(Math.sin(Math.PI * i / (NP - 1)), 0.8);
+        const off = reduce ? 0 : U * 1.05 * env * Math.sin(i * 0.52 - t * 2.4) * (mode === 'rising' ? 0.5 : 1);
+        pts.push([rx[i] - ty * off, ry[i] + tx * off]);
+      }
+      const path = smoothPath(pts);
       tube[0].setAttribute('d', path); tube[0].setAttribute('stroke-width', d);
-      tube[1].setAttribute('d', path); tube[1].setAttribute('stroke-width', d * 0.7);
-      tube[2].setAttribute('d', path); tube[2].setAttribute('stroke-width', d * 0.18); tube[2].setAttribute('transform', `translate(${(-d * 0.16).toFixed(1)} 0)`);
+      tube[1].setAttribute('d', path); tube[1].setAttribute('stroke-width', d * 0.72);
+      tube[2].setAttribute('d', path); tube[2].setAttribute('stroke-width', d * 0.2); tube[2].setAttribute('transform', `translate(${(-d * 0.15).toFixed(1)} 0)`);
       hitPath.setAttribute('d', path); hitPath.setAttribute('stroke-width', 44);
-      plugG.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(a * 180 / Math.PI).toFixed(2)} 0 ${m})`);
+      // 플러그 방향: 케이블이 당겨지는 반대쪽(커넥터가 향하는 쪽). 꽂힌 상태에서는 위쪽으로 고정
+      // 플러그 방향 = 케이블이 꼬리 쪽으로 당겨지는 반대 방향(전체 방향 60% + 가까운 케이블 방향 40%). 구불구불한 곡선 때문에 뒤집히지 않도록 함
+      const k = 6; let lx = rx[0] - rx[k], ly = ry[0] - ry[k]; const ll = Math.hypot(lx, ly) || 1; lx /= ll; ly /= ll;
+      let gx = plug.x - tail.x, gy = plug.y - tail.y; const gl2 = Math.hypot(gx, gy) || 1; gx /= gl2; gy /= gl2;
+      let ux = lx * 0.4 + gx * 0.6, uy = ly * 0.4 + gy * 0.6; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+      const ins = mode === 'inserted' ? 1 - clamp(pullDy / plOut(), 0, 1) : mode === 'snapping' ? snapK : 0;
+      let vx = ux * (1 - ins), vy = uy * (1 - ins) - ins; const vl = Math.hypot(vx, vy) || 1; vx /= vl; vy /= vl;
+      plugG.setAttribute('transform', `translate(${plug.x.toFixed(1)} ${plug.y.toFixed(1)}) rotate(${(Math.atan2(vx, -vy) * 180 / Math.PI).toFixed(2)})`);
     }
 
     // ───────── 회로 생성 (참고 이미지 느낌: 45° 계단 배선 · 평행 묶음 · 빛나는 노드 · 흩어진 점) ─────────
@@ -483,8 +562,11 @@
       cx = Math.round(gl + (gr - gl) * 0.5);
       pb = Math.round(H * 0.62);
       charge.style.setProperty('--cx', cx + 'px'); charge.style.setProperty('--pb', pb + 'px');
-      gFade.setAttribute('y1', pb - 1); gFade.setAttribute('y2', pb + 5);
-      drawPlug(); build(); renderWire();
+      const wm = 10.4 * sc, hole = document.getElementById('wHole'), gh = document.getElementById('gHole');
+      hole.setAttribute('x', cx - wm * 0.72); hole.setAttribute('width', wm * 1.44); hole.setAttribute('y', -50); hole.setAttribute('height', pb + 56);
+      gh.setAttribute('y1', pb - 1); gh.setAttribute('y2', pb + 5);
+      drawPlug(); build();
+      const key = W + 'x' + H; if (key !== ropeKey) { ropeKey = key; initRope(); }
       if (connected) { t0 = performance.now() - 20000; if (reduce) frame(performance.now()); else ensureLoop(); }
     }
 
@@ -538,7 +620,7 @@
       const netVisible = netOn || (cutT > 0 && c < Rmax * 1.1);
       const t = (ts - t0) / 1000, sinceFlash = ts - flashT;
       const r = Math.min(reduce ? 1e6 : t * W * 0.55, Rmax * 1.02);
-      const pd = netOn ? clamp(dy / plOut(), 0, 1) : 0;
+      const pd = netOn ? clamp(pullDy / plOut(), 0, 1) : 0;
       let flick = (!reduce && t < 0.9 && Math.floor(t * 20) % 3 === 1) ? 0.35 : 1;
       if (pd > 0 && !reduce) flick *= 1 - 0.6 * pd * (0.55 + 0.45 * Math.sin(ts / 38));
       const cutK = cutT ? clamp(c / (Rmax * 0.9), 0, 1) : 0;
@@ -662,75 +744,93 @@
     }
     const ensureLoop = () => { if (!raf && connected) raf = requestAnimationFrame(frame); };
 
-    // ───────── 애니메이션/뽑기 ─────────
-    const ease = { out: k => 1 - Math.pow(1 - k, 3), inout: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, back: k => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2) };
+    // ───────── 애니메이션 / 마우스로 자유롭게 움직이기 ─────────
+    const ease = { out: k => 1 - Math.pow(1 - k, 3), inout: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2 };
     function tween(from, to, dur, fn, set, done) {
       const s = performance.now();
       const step = ts => { const k = clamp((ts - s) / dur, 0, 1); set(from + (to - from) * fn(k)); if (k < 1) requestAnimationFrame(step); else if (done) done(); };
       requestAnimationFrame(step);
     }
     function updateHint() {
-      hint.textContent = pulledOut ? '다시 꽂아보세요 ↑' : '당겨서 뽑아보세요 ↓';
-      hint.classList.toggle('show', connected && (!touched || pulledOut) && !dragging);
+      hint.textContent = pulledOut ? '다시 꽂아보세요 ↑' : '잡고 움직여보세요';
+      hint.classList.toggle('show', connected && mode !== 'rising' && (!touched || pulledOut) && !dragging);
     }
     function onInsert() {
       netOn = true; cutT = 0; lvl = 1; target = 1; t0 = performance.now(); pulses = []; parts = []; rings = [];
       burst('plug');
       wire.classList.add('zap'); setTimeout(() => wire.classList.remove('zap'), 420);
+      if (!raf) raf = requestAnimationFrame(frame);
     }
-    function setDy(v) {
-      dy = clamp(v, 0, Math.max(0, (H - pb) * 0.9));
-      renderWire();
-      if (!connected) return;
-      if (netOn) {
-        if (dy >= plOut()) { netOn = false; cutT = performance.now() - (reduce ? 1e7 : 0); burst('unplug'); }
-      } else if (dy <= 1.5) onInsert();
-      if (reduce) frame(performance.now()); else ensureLoop();
+    function unplug() {
+      mode = 'free'; netOn = false; pulledOut = true; armed = false;
+      cutT = performance.now() - (reduce ? 1e7 : 0);
+      burst('unplug');
+      if (!raf) raf = requestAnimationFrame(frame);
     }
-    function springBack() {
-      const id = ++dyTok;
-      tween(dy, 0, 420, ease.out, v => { if (id === dyTok) setDy(v); }, () => { if (id === dyTok) { pulledOut = false; updateHint(); } });
-    }
-    function settleLean() {
-      const id = ++leanTok, from = lean;
-      tween(from, 0, 650, ease.back, v => { if (id === leanTok) { lean = v; renderWire(); } });
+    const nearEntry = () => {
+      const t = tgtNeck(), ux = plug.x - tail.x, uy = plug.y - tail.y, ul = Math.hypot(ux, uy) || 1;
+      return Math.hypot(plug.x - t.x, plug.y - t.y) < L().m * 3.4 && uy / ul < -0.55;
+    };
+    function startSnap() {
+      mode = 'snapping'; snap = { x: plug.x, y: plug.y, s: performance.now(), dur: 240 }; snapK = 0;
+      dragging = false; drag = null; wire.classList.remove('grab');
     }
 
-    function rise() {
-      const { m } = L();
-      const start = H - pb + m * 2, mid = m * 1.2, s0 = performance.now(), D = 2900;
-      const step = ts => {
-        const el = ts - s0, k = clamp(el / D, 0, 1), tt = el / 1000;
-        dy = k < 0.78 ? start + (mid - start) * ease.out(k / 0.78) : mid * (1 - ease.inout((k - 0.78) / 0.22));
-        const dec = Math.exp(-1.3 * tt);
-        swayX = 40 * dec * Math.sin(tt * 4.6); swayA = 4 * dec * Math.sin(tt * 4.6 + 0.6);
-        renderWire();
-        if (k >= 1 && !connected) connect();
-        if (k < 1 || dec > 0.04) requestAnimationFrame(step);
-        else { swayX = 0; swayA = 0; renderWire(); }
-      };
-      requestAnimationFrame(step);
+    function tick(ts) {
+      requestAnimationFrame(tick);
+      if (!W) return;
+      const tn = tgtNeck();
+      if (mode === 'rising') {
+        if (!riseT0) riseT0 = ts + 900;
+        const el = ts - riseT0, g = L();
+        if (el < 0) { plug.x = cx + W * 0.02; plug.y = H + g.o + g.b + 30; }
+        else {
+          const D = 2900, k = clamp(el / D, 0, 1), tt = el / 1000, S = H + g.o + g.b + 30 - tn.y, mid = g.m * 1.2;
+          const dR = k < 0.78 ? S + (mid - S) * ease.out(k / 0.78) : mid * (1 - ease.inout((k - 0.78) / 0.22));
+          const dec = Math.exp(-1.3 * tt);
+          plug.x = cx + (W * 0.02) * (1 - ease.out(Math.min(1, k / 0.78))) + 22 * dec * Math.sin(tt * 4.6);
+          plug.y = tn.y + dR;
+          if (k >= 1) { plug.x = tn.x; plug.y = tn.y; connect(); }
+        }
+      } else if (mode === 'snapping') {
+        const k = clamp((ts - snap.s) / snap.dur, 0, 1), e = ease.out(k);
+        snapK = e; plug.x = snap.x + (tn.x - snap.x) * e; plug.y = snap.y + (tn.y - snap.y) * e;
+        if (k >= 1) { mode = 'inserted'; pullDy = 0; pulledOut = false; snap = null; onInsert(); updateHint(); }
+      } else if (mode === 'inserted' && !dragging) {
+        plug.x = tn.x; plug.y = tn.y + pullDy;
+      }
+      stepRope(); renderRope(ts);
     }
 
     wire.addEventListener('pointerdown', e => {
-      if (!connected) return;
+      if (!connected || mode === 'rising' || mode === 'snapping') return;
       e.preventDefault();
       wire.setPointerCapture(e.pointerId);
-      dragging = true; touched = true; dyTok++; leanTok++;
-      sy = e.clientY; sx = e.clientX; so = dy;
-      wire.classList.add('grab'); swayX = 0; swayA = 0;
+      dragging = true; touched = true;
+      drag = { sx: e.clientX, sy: e.clientY, bx: plug.x, by: plug.y };
+      if (mode === 'free') armed = true;
+      wire.classList.add('grab');
       updateHint();
     });
     wire.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      lean = clamp((e.clientX - sx) * 0.6, -46, 46);
-      setDy(so + (e.clientY - sy));
+      if (!dragging || !drag) return;
+      const dxp = e.clientX - drag.sx, dyp = e.clientY - drag.sy;
+      if (mode === 'inserted') {
+        const tn = tgtNeck();
+        pullDy = Math.max(0, dyp);
+        plug.x = tn.x + clamp(dxp, -6, 6); plug.y = tn.y + pullDy;
+        if (pullDy >= plOut()) { unplug(); drag = { sx: e.clientX, sy: e.clientY, bx: plug.x, by: plug.y }; pullDy = 0; }
+      } else if (mode === 'free') {
+        plug.x = clamp(drag.bx + dxp, 12, W - 12); plug.y = clamp(drag.by + dyp, 12, H + 40);
+        if (!armed && Math.hypot(plug.x - tgtNeck().x, plug.y - tgtNeck().y) > L().m * 3.4) armed = true;
+        if (armed && nearEntry()) startSnap();
+      }
     });
     const endDrag = () => {
       if (!dragging) return;
-      dragging = false; wire.classList.remove('grab');
-      settleLean();
-      if (dy < plOut()) springBack(); else pulledOut = true;
+      dragging = false; drag = null; wire.classList.remove('grab');
+      if (mode === 'inserted' && pullDy > 0) tween(pullDy, 0, 420, ease.out, v => { pullDy = v; });
+      else if (mode === 'free') { if (armed && nearEntry()) startSnap(); else pulledOut = true; }
       updateHint();
     };
     wire.addEventListener('pointerup', endDrag);
@@ -738,10 +838,11 @@
 
     function connect() {
       if (connected || mobile()) return;
-      connected = true;
+      connected = true; mode = 'inserted'; pullDy = 0;
+      const tn = tgtNeck(); plug.x = tn.x; plug.y = tn.y;
+      if (reduce) initRope();
       charge.classList.add('ready');
       onInsert();
-      cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
       setTimeout(updateHint, 700);
     }
 
@@ -749,8 +850,8 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     addEventListener('load', layout);
     addEventListener('resize', layout);
-    if (reduce) { dy = 0; connect(); renderWire(); }
-    else { dy = 1e5; renderWire(); setTimeout(rise, 900); }
+    requestAnimationFrame(tick);
+    if (reduce) connect();
   })();
 </script>
 </body>
