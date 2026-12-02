@@ -849,7 +849,9 @@
     const b = document.getElementById('batt'), t = document.getElementById('battPct');
     if (!b) return;
     const upd = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
+      // 펀딩(리워드 선택) 구간이 화면에 들어오면 100%가 되도록
+      const sh = document.getElementById('shop');
+      const max = sh ? sh.getBoundingClientRect().top + scrollY - innerHeight * 0.3 : document.documentElement.scrollHeight - innerHeight;
       const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0, pct = Math.round(p * 100);
       b.style.setProperty('--p', p); t.textContent = pct >= 100 ? '완충!' : pct + '%'; b.classList.remove('low', 'mid', 'high', 'full'); b.classList.add(pct >= 100 ? 'full' : pct >= 60 ? 'high' : pct >= 15 ? 'mid' : 'low');
     };
