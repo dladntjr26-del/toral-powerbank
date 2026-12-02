@@ -642,7 +642,7 @@
     document.getElementById('fsGoal').textContent = won(goal);
     document.getElementById('fsDday').textContent =
       today < start ? `오픈 D-${days(start)}` : today <= end ? `마감 D-${days(end)}` : '펀딩 종료';
-    setTimeout(() => document.getElementById('fsBar').style.width = Math.min(rate, 100) + '%', 300);
+    setTimeout(() => document.getElementById('fsBar').style.width = Math.min(Math.max(rate, 8), 100) + '%', 300);
     document.getElementById('leftCount').textContent = `남은 수량 ${FUND.earlyLeft} / 240`;
     document.getElementById('tlStart').textContent = md(start);
     document.getElementById('tlEnd').textContent = md(end);
