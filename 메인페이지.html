@@ -196,6 +196,9 @@
   .step.best{background:var(--ink);color:var(--cream);border-color:var(--ink);transform:translateY(-8px);box-shadow:0 20px 40px -20px rgba(0,0,0,.4)}
   .step.best small,.step.best .d{color:#CDBFAE}
   .step.best .badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--carrot);color:#fff;font-size:12px;font-weight:700;padding:5px 14px;border-radius:999px;white-space:nowrap}
+  .maxoff{font-family:var(--display);font-weight:800;font-size:18px;color:var(--cream);margin:4px 0 14px;line-height:1}
+  .maxoff em{font-style:normal;font-size:56px;color:var(--peach);letter-spacing:-.04em;margin:0 4px}
+  .maxoff+small{display:block;font-size:14px}
   .notify .go{text-align:center;margin-top:44px}
   .notify .go p{font-size:13px;color:var(--ink-soft);margin-top:14px}
   .tier{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
@@ -464,7 +467,7 @@
     </div>
     <div class="ladder reveal">
       <div class="step"><small>정가</small><div class="p">29,700원</div><div class="d">펀딩 종료 후 판매가</div></div>
-      <div class="step best"><span class="badge">선착순 240명 얼리버드</span><small>얼리버드 15% 할인</small><div class="p">25,245원</div>
+      <div class="step best"><span class="badge">선착순 240명 얼리버드</span><div class="maxoff">최대 <em>19%</em> 할인</div><small>15% 얼리버드 할인</small><div class="p">25,245원</div>
         <div class="bonus"><b>🔔 알림 신청자라면 여기서 한 번 더</b>5% 추가 할인 → <strong>23,983원</strong><span class="gift">🎁 보조배터리 꾸미기 스티커 무료 증정</span></div>
       </div>
     </div>
@@ -621,9 +624,9 @@
     earlyCount: 240,           // 얼리버드(15%) 인원
     earlyPrice: 25245,         // 얼리버드가
     listPrice: 29700,          // 정가 (얼리버드 마감 후)
-    raised: 0,                 // 모인 금액(원) — 이 숫자로 달성률 계산
-    backers: 0,                // 참여 서포터 수
-    earlyLeft: 240,            // 얼리버드 남은 수량
+    raised: 2776950,                 // 모인 금액(원) — 이 숫자로 달성률 계산
+    backers: 110,                // 참여 서포터 수
+    earlyLeft: 130,            // 얼리버드 남은 수량
     start: '2026-12-15',       // 펀딩 오픈일
     end: '2027-01-14',         // 펀딩 종료일
     ship: '2027년 2월 초',      // 리워드 발송 예정
