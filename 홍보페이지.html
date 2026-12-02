@@ -109,33 +109,14 @@
   .done .gift{display:inline-block;margin:14px 0 18px;background:#FFF1DE;color:#B7653A;font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px}
   .done a{display:block;border-radius:16px;padding:15px;font-weight:800;color:#fff;background:var(--brown)}
 
-  /* 충전선 → 꽂힘 → 파란 네트워크 */
+  /* 충전선 → 꽂힘(보이는 소켓 없음) → 전자회로 같은 파란 네트워크 */
   #net{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-  .charge{position:absolute;inset:0;z-index:1;pointer-events:none;--pl:calc(var(--u)*5.2)}
-  .port{position:absolute;left:var(--cx,50%);top:calc(var(--pb,30%) - var(--u)*8.4);width:calc(var(--u)*12);height:calc(var(--u)*8.4);transform:translateX(-50%);border-radius:calc(var(--u)*2.4);background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px);box-shadow:0 18px 40px -16px rgba(0,0,0,.5);transition:border-color .6s,box-shadow .6s}
-  .slot{position:absolute;left:var(--cx,50%);top:calc(var(--pb,30%) - var(--u)*1.5);width:calc(var(--u)*6.8);height:calc(var(--u)*3);transform:translateX(-50%);border-radius:999px;background:#17110d;border:1px solid rgba(255,255,255,.35);transition:box-shadow .6s,border-color .6s}
-  .cwin{position:absolute;left:var(--cx,50%);top:var(--pb,30%);bottom:0;width:calc(var(--u)*30);transform:translateX(-50%);overflow:hidden}
-  .sway{position:absolute;inset:0;transform-origin:50% 0;animation:sway 2.9s .95s ease-in-out both}
-  .cable{position:absolute;left:50%;top:calc(var(--pl)*-1);bottom:calc(var(--u)*-6);width:calc(var(--u)*7.4);margin-left:calc(var(--u)*-3.7);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));animation:plugIn 2.9s .95s both}
-  .plug{display:block;position:relative;flex:none;width:calc(var(--u)*5.6);height:var(--pl);border-radius:calc(var(--u)*2.8) calc(var(--u)*2.8) calc(var(--u)*.6) calc(var(--u)*.6);background:linear-gradient(90deg,#8f959d,#f6f8fa 38%,#c4cad1 62%,#868d95)}
-  .plug::after{content:"";position:absolute;left:22%;right:22%;top:14%;height:34%;border-radius:999px;background:#30343a;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
-  .mold{display:block;flex:none;width:calc(var(--u)*7.4);height:calc(var(--u)*7);border-radius:calc(var(--u)*1.2) calc(var(--u)*1.2) calc(var(--u)*2.6) calc(var(--u)*2.6);background:linear-gradient(90deg,#e2dacd,#fffaf2 45%,#d6cdc0);transition:box-shadow .6s}
-  .wire{display:block;flex:1;width:calc(var(--u)*2.4);margin-top:-1px;border-radius:0 0 999px 999px;background:linear-gradient(90deg,#d6cdc0,#fffaf2 45%,#cbc2b5)}
-  .charge.on .port{border-color:rgba(120,190,255,.85);box-shadow:0 0 0 1px rgba(120,190,255,.35),0 0 40px 6px rgba(70,160,255,.45),0 18px 40px -16px rgba(0,0,0,.5)}
-  .charge.on .slot{border-color:rgba(150,205,255,.95);box-shadow:0 0 16px 4px rgba(80,170,255,.85)}
-  .charge.on .mold{box-shadow:0 -2px 14px 1px rgba(90,175,255,.65)}
-  @keyframes plugIn{
-    0%{transform:translateY(var(--rise,100vh));animation-timing-function:cubic-bezier(.16,.7,.25,1)}
-    78%{transform:translateY(calc(var(--pl)*1.15));animation-timing-function:cubic-bezier(.45,0,.2,1)}
-    100%{transform:translateY(0)}
-  }
-  @keyframes sway{0%{transform:rotate(-3deg)}35%{transform:rotate(2.2deg)}62%{transform:rotate(-1.2deg)}82%{transform:rotate(.5deg)}100%{transform:rotate(0)}}
-  .cwin{pointer-events:none}
-  .cable{pointer-events:none;touch-action:none}
-  .cable::before{content:"";position:absolute;left:calc(var(--u)*-2.4);right:calc(var(--u)*-2.4);top:0;bottom:0}
-  .charge.ready .cable{pointer-events:auto;cursor:grab}
-  .cable.grab,.charge.ready .cable.grab{cursor:grabbing}
-  .pull-hint{position:absolute;left:calc(var(--cx,50%) + var(--u)*5.2);top:calc(var(--pb,30%) + var(--u)*12);font:400 calc(var(--u)*3.6)/1.1 "Nanum Pen Script",cursive;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);transform:rotate(-4deg);opacity:0;transition:opacity .5s;white-space:nowrap}
+  .charge{position:absolute;inset:0;z-index:1;pointer-events:none}
+  .wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 10px 12px rgba(0,0,0,.38))}
+  .wire .hit{pointer-events:none;fill:transparent;stroke:transparent}
+  .charge.ready .wire .hit{pointer-events:all;cursor:grab}
+  .wire.grab .hit{cursor:grabbing}
+  .pull-hint{position:absolute;left:calc(var(--cx,50%) + var(--u)*7.5);top:calc(var(--pb,60%) + var(--u)*9);font:400 calc(var(--u)*3.6)/1.1 "Nanum Pen Script",cursive;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);transform:rotate(-4deg);opacity:0;transition:opacity .5s;white-space:nowrap}
   .pull-hint.show{opacity:.95;animation:nudge 1.6s ease-in-out infinite}
   @keyframes nudge{50%{transform:rotate(-4deg) translateY(calc(var(--u)*.8))}}
   @media (max-aspect-ratio:1/1){.charge,#net{display:none}}
@@ -188,10 +169,32 @@
     <svg class="pop" id="pop" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
   </div>
   <div class="charge" id="charge" aria-hidden="true">
-    <div class="port"></div>
-    <span class="slot"></span>
+    <svg class="wire" id="wire" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#5b6169"/><stop offset=".1" stop-color="#aeb5bc"/><stop offset=".26" stop-color="#f6f9fb"/>
+          <stop offset=".44" stop-color="#9ea5ad"/><stop offset=".62" stop-color="#e8ecf0"/><stop offset=".84" stop-color="#a7aeb5"/><stop offset="1" stop-color="#555b62"/>
+        </linearGradient>
+        <linearGradient id="gMold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#a9a195"/><stop offset=".22" stop-color="#ece7dd"/><stop offset=".5" stop-color="#fffdf8"/>
+          <stop offset=".78" stop-color="#dcd5c9"/><stop offset="1" stop-color="#9b9387"/>
+        </linearGradient>
+        <linearGradient id="gFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="8">
+          <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/>
+        </linearGradient>
+        <mask id="wMask" maskUnits="userSpaceOnUse" x="-50" y="-50" width="5000" height="5000">
+          <rect id="wMaskRect" x="-50" y="-50" width="5000" height="5000" fill="url(#gFade)"/>
+        </mask>
+      </defs>
+      <g mask="url(#wMask)">
+        <path id="tube1" fill="none" stroke="#a9a297" stroke-linecap="round"/>
+        <path id="tube2" fill="none" stroke="#e9e3d9" stroke-linecap="round"/>
+        <path id="tube3" fill="none" stroke="#ffffff" stroke-linecap="round" opacity=".9"/>
+        <g id="plugG"></g>
+      </g>
+      <path id="hitPath" class="hit" fill="none" stroke-linecap="round"/>
+    </svg>
     <div class="pull-hint" id="pullHint">당겨서 뽑아보세요 ↓</div>
-    <div class="cwin"><div class="sway" id="sway"><div class="cable" id="cable"><span class="plug"></span><span class="mold"></span><span class="wire"></span></div></div></div>
   </div>
   <div class="bubble in">오늘도 수고했어…</div>
 
@@ -293,47 +296,130 @@
   });
   document.getElementById('doneGo').addEventListener('click', e => { e.preventDefault(); leave('메인페이지.html#notify'); });
 
-  // ── 충전선이 올라와 꽂히고, 파란 네트워크가 퍼지는 연출 (마우스로 뽑으면 네트워크가 꺼짐) ──
+  // ── 충전선이 올라와 꽂히고(소켓 없이), 전자회로 같은 파란 선이 위로 퍼지는 연출. 마우스로 뽑으면 꺼짐 ──
   (() => {
     const stage = document.querySelector('.stage'), net = document.getElementById('net'), charge = document.getElementById('charge');
-    const cable = document.getElementById('cable'), sway = document.getElementById('sway'), hint = document.getElementById('pullHint'), photo = document.getElementById('photo');
+    const wire = document.getElementById('wire'), plugG = document.getElementById('plugG'), hint = document.getElementById('pullHint'), photo = document.getElementById('photo');
+    const tube = [1, 2, 3].map(i => document.getElementById('tube' + i)), hitPath = document.getElementById('hitPath');
+    const gFade = document.getElementById('gFade');
     const ctx = net.getContext('2d');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const mobile = () => matchMedia('(max-aspect-ratio:1/1)').matches;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-    let W = 0, H = 0, U = 10, pb = 0, cx = 0, cy = 0, nodes = [], edges = [], pulses = [];
-    let t0 = 0, lastPulse = 0, connected = false, raf = 0, lvl = 1, target = 1;
-    let dy = 0, dragging = false, sy = 0, sx = 0, so = 0, tweenId = 0, pulledOut = false, touched = false;
     const rng = seed => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
-    const plOut = () => U * 5.2 * 1.15;
+    const NS = 'http://www.w3.org/2000/svg';
+
+    let W = 0, H = 0, U = 10, sc = 9, cx = 0, pb = 0;
+    let traces = [], Rmax = 1, pulses = [];
+    let t0 = 0, lastPulse = 0, connected = false, raf = 0, lvl = 1, target = 1;
+    let dy = 0, lean = 0, swayX = 0, swayA = 0, dragging = false, sy = 0, sx = 0, so = 0, pulledOut = false, touched = false;
+    let dyTok = 0, leanTok = 0;
+    const L = () => ({ m: 6.6 * sc, o: 11 * sc, b: 7 * sc, d: 3.4 * sc });
+    const plOut = () => L().m * 1.15;
+
+    // ───────── 충전선(현실적인 USB-C) ─────────
+    function drawPlug() {
+      const { m, o, b } = L();
+      const w = 8.25 * sc / 2, r = 1.3 * sc, wo = 10.4 * sc / 2, wo2 = 9.6 * sc / 2, wb = 3.9 * sc / 2;
+      const y1 = m + o, y2 = y1 + b;
+      plugG.innerHTML =
+        // 금속 커넥터
+        `<path d="M${-w} ${m} L${-w} ${r} Q${-w} 0 ${-w + r} 0 L${w - r} 0 Q${w} 0 ${w} ${r} L${w} ${m} Z" fill="url(#gMetal)"/>` +
+        `<path d="M${-w + r * .7} ${r * .45} L${w - r * .7} ${r * .45}" stroke="rgba(0,0,0,.28)" stroke-width="1" fill="none"/>` +
+        `<rect x="${-w}" y="${m - sc * 1.1}" width="${2 * w}" height="${sc * 1.1}" fill="rgba(0,0,0,.2)"/>` +
+        `<path d="M${-w * .55} ${r} L${-w * .55} ${m - sc * 1.2}" stroke="rgba(255,255,255,.55)" stroke-width="1.2" fill="none"/>` +
+        // 오버몰드 + 보호 부츠
+        `<path d="M${-wo + sc * .6} ${m} Q${-wo} ${m} ${-wo} ${m + sc * .6} L${-wo2} ${y1} C${-wo2 * .92} ${y1 + b * .3} ${-wb * 1.5} ${y2 - b * .28} ${-wb} ${y2} L${wb} ${y2} C${wb * 1.5} ${y2 - b * .28} ${wo2 * .92} ${y1 + b * .3} ${wo2} ${y1} L${wo} ${m + sc * .6} Q${wo} ${m} ${wo - sc * .6} ${m} Z" fill="url(#gMold)"/>` +
+        `<rect x="${-wo}" y="${m}" width="${2 * wo}" height="${sc * 1.6}" fill="rgba(0,0,0,.2)"/>` +
+        `<path d="M${-wo * .5} ${m + sc * 1.4} L${-wo2 * .5} ${y1 - sc * .6}" stroke="rgba(255,255,255,.6)" stroke-width="1.4" fill="none" stroke-linecap="round"/>` +
+        `<path d="M${-wo2 * .9} ${y1 + sc * .1} Q0 ${y1 + sc * .9} ${wo2 * .9} ${y1 + sc * .1}" stroke="rgba(0,0,0,.16)" stroke-width="1.2" fill="none"/>` +
+        `<rect class="hit" x="${-wo}" y="${m}" width="${2 * wo}" height="${o + b}"/>`;
+    }
+
+    function renderWire() {
+      if (!W) return;
+      const { m, o, b, d } = L();
+      const py = pb - m + dy, px = cx + lean;
+      const a = clamp(lean * 0.12 + swayA, -9, 9) * Math.PI / 180;
+      const pivX = px, pivY = py + m, len = o + b;
+      const bx = pivX - len * Math.sin(a), by = pivY + len * Math.cos(a);
+      const tx = cx + W * 0.07, ty = H + 90, h = Math.max(40, ty - by);
+      const dvx = -Math.sin(a), dvy = Math.cos(a);
+      const c1x = bx + dvx * h * 0.28 + swayX * 0.25, c1y = by + dvy * h * 0.28;
+      const c2x = cx + (tx - cx) * 0.55 + swayX, c2y = by + h * 0.68;
+      const path = `M${bx.toFixed(1)} ${(by - 2).toFixed(1)} C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+      tube[0].setAttribute('d', path); tube[0].setAttribute('stroke-width', d);
+      tube[1].setAttribute('d', path); tube[1].setAttribute('stroke-width', d * 0.68);
+      tube[2].setAttribute('d', path); tube[2].setAttribute('stroke-width', d * 0.2); tube[2].setAttribute('transform', `translate(${(-d * 0.14).toFixed(1)} 0)`);
+      hitPath.setAttribute('d', path); hitPath.setAttribute('stroke-width', Math.max(44, d * 2.2));
+      plugG.setAttribute('transform', `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(a * 180 / Math.PI).toFixed(2)} 0 ${m})`);
+    }
+
+    // ───────── 전자회로 같은 파란 선 ─────────
+    function pathLen(pts) { let s = 0; const seg = []; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); s += l; } return { s, seg }; }
+    function pointAt(tr, len) {
+      let rem = clamp(len, 0, tr.total);
+      for (let i = 0; i < tr.seg.length; i++) {
+        if (rem <= tr.seg[i] || i === tr.seg.length - 1) {
+          const k = tr.seg[i] ? rem / tr.seg[i] : 0, a = tr.pts[i], b = tr.pts[i + 1];
+          return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, i];
+        }
+        rem -= tr.seg[i];
+      }
+      return tr.pts[tr.pts.length - 1];
+    }
+    function mk(pts, startAt, w, end) {
+      const clean = pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > 0.5);
+      const { s, seg } = pathLen(clean);
+      return { pts: clean, seg, total: s, startAt, w, end };
+    }
 
     function build() {
-      const rand = rng(20261202), minSide = Math.min(W, H);
-      const N = Math.round(Math.min(72, Math.max(28, W * H / 19000)));
-      nodes = [{ x: cx, y: cy, d: 0 }];
-      for (let tries = 0; nodes.length < N && tries < N * 60; tries++) {
-        const a = rand() * Math.PI * 2, rr = Math.sqrt(rand()) * Math.hypot(W, H) * 0.62;
-        const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
-        if (x < 12 || x > W - 12 || y < 12 || y > H - 12) continue;
-        if (nodes.some(n => Math.hypot(n.x - x, n.y - y) < minSide * 0.075)) continue;
-        nodes.push({ x, y });
+      const rand = rng(20261202);
+      traces = [];
+      const rootY = pb - 2, topY = H * 0.05;
+      const N = clamp(Math.round(W / 68), 12, 24);
+      const busGap = Math.max(5, U * 0.85);
+      for (let i = 0; i < N; i++) {
+        const k = i - (N - 1) / 2, x0 = cx + k * busGap;
+        const frac = (i + 0.5) / N;
+        const tx = W * (0.025 + 0.95 * frac) + (rand() - 0.5) * W * 0.018;
+        const inner = 1 - Math.abs(k) / (N / 2);                       // 가운데일수록 더 높이 올라간 뒤 꺾임(교차 방지)
+        const yTurn = rootY - (U * 6 + inner * (rootY - topY) * 0.55);
+        const dx = tx - x0, s = Math.sign(dx) || 1, c = Math.min(Math.abs(dx), U * (6 + rand() * 4));
+        const pts = [[x0, rootY], [x0, yTurn]];
+        if (c > 0.5) pts.push([x0 + s * c, yTurn - c]);
+        if (Math.abs(dx) > c + 1) pts.push([tx, yTurn - c]);
+        const yTop = yTurn - c;
+        const ty = yTop - (yTop - topY) * (rand() * 0.9) ;
+        if (ty < yTop - U * 3) pts.push([tx, ty]);
+        const endKind = rand() < 0.3 ? 'chip' : 'pad';
+        const tr = mk(pts, Math.abs(k) * U * 0.5, 2.1, endKind);
+        traces.push(tr);
+        // 곁가지
+        const nb = 1 + (rand() < 0.65 ? 1 : 0);
+        for (let j = 0; j < nb; j++) {
+          const sb = tr.total * (0.45 + rand() * 0.5);
+          const [bx, by, si] = pointAt(tr, sb);
+          const vertical = Math.abs(tr.pts[si + 1][0] - tr.pts[si][0]) < 1;
+          const dir = rand() < 0.5 ? -1 : 1, lenB = U * (7 + rand() * 15);
+          let bp;
+          if (vertical) {
+            const ex = bx + dir * lenB;
+            bp = [[bx, by], [ex, by]];
+            if (rand() < 0.6) { bp.push([ex + dir * U * 3.5, by - U * 3.5]); bp.push([ex + dir * U * 3.5, by - U * (6 + rand() * 9)]); }
+          } else {
+            const ey = by - lenB * 0.8;
+            bp = [[bx, by], [bx, ey]];
+            if (rand() < 0.5) { bp.push([bx + dir * U * 3.5, ey - U * 3.5]); bp.push([bx + dir * U * 3.5 + dir * U * 6, ey - U * 3.5]); }
+          }
+          const last = bp[bp.length - 1];
+          if (last[0] < 6 || last[0] > W - 6 || last[1] < 6) continue;
+          traces.push(mk(bp, tr.startAt + sb, 1.4, rand() < 0.2 ? 'chip' : 'pad'));
+          traces[traces.length - 1].junction = [bx, by];
+        }
       }
-      nodes.forEach(n => n.d = Math.hypot(n.x - cx, n.y - cy));
-      const seen = new Set(); edges = [];
-      const maxLen = W * 0.27;
-      const add = (i, j) => {
-        if (i === j) return;
-        const k = i < j ? i + '-' + j : j + '-' + i;
-        if (seen.has(k)) return;
-        const a = nodes[i], b = nodes[j], L = Math.hypot(a.x - b.x, a.y - b.y);
-        if (L > maxLen) return;
-        seen.add(k);
-        edges.push(a.d <= b.d ? { a, b, L } : { a: b, b: a, L });
-      };
-      nodes.forEach((n, i) => {
-        const near = nodes.map((m, j) => [Math.hypot(n.x - m.x, n.y - m.y), j]).sort((p, q) => p[0] - q[0]);
-        near.slice(1, i === 0 ? 8 : 4).forEach(([, j]) => add(i, j));
-      });
+      Rmax = Math.max(...traces.map(t => t.startAt + t.total)) + 20;
       pulses = [];
     }
 
@@ -344,19 +430,30 @@
       const dpr = Math.min(devicePixelRatio || 1, 2);
       net.width = Math.round(W * dpr); net.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      U = Math.min(H / 100, W * 0.0056);
+      wire.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      U = Math.min(H / 100, W * 0.0056); sc = U * 0.95;
       const pr = photo.getBoundingClientRect();
       const btn = document.querySelector('.notify-big').getBoundingClientRect();
       const copy = document.querySelector('.copy').getBoundingClientRect();
       const gl = Math.max(btn.right, copy.right), gr = pr.left;
-      cx = Math.round(gl + (gr - gl) * 0.30);
-      pb = Math.round(H * 0.4);
-      cy = pb - U * 4.2;
-      charge.style.setProperty('--cx', cx + 'px');
-      charge.style.setProperty('--pb', pb + 'px');
-      charge.style.setProperty('--rise', Math.round(H - pb + U * 11) + 'px');
-      build();
+      cx = Math.round(gl + (gr - gl) * 0.5);
+      pb = Math.round(H * 0.62);
+      charge.style.setProperty('--cx', cx + 'px'); charge.style.setProperty('--pb', pb + 'px');
+      gFade.setAttribute('y1', pb - 1); gFade.setAttribute('y2', pb + 6);
+      drawPlug(); build(); renderWire();
       if (connected) { t0 = performance.now() - 20000; if (reduce) frame(performance.now()); else ensureLoop(); }
+    }
+
+    function strokeTrace(tr, len) {
+      if (len <= 0) return;
+      ctx.beginPath(); ctx.moveTo(tr.pts[0][0], tr.pts[0][1]);
+      let rem = len;
+      for (let i = 0; i < tr.seg.length && rem > 0; i++) {
+        const a = tr.pts[i], b = tr.pts[i + 1], k = Math.min(1, rem / tr.seg[i]);
+        ctx.lineTo(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k);
+        rem -= tr.seg[i];
+      }
+      ctx.stroke();
     }
 
     function frame(ts) {
@@ -364,129 +461,143 @@
       lvl += (target - lvl) * 0.16;
       if (Math.abs(target - lvl) < 0.003) lvl = target;
       ctx.clearRect(0, 0, W, H);
-      if (lvl <= 0.003 && target === 0) return;           // 완전히 뽑힘: 그리기 멈춤
-      const t = (ts - t0) / 1000, maxD = Math.hypot(W, H);
-      const r = Math.min(reduce ? 1e5 : t * W * 0.42, lvl * maxD * 1.02);
+      if (lvl <= 0.003 && target === 0) return;
+      const t = (ts - t0) / 1000;
+      const r = Math.min(reduce ? 1e6 : t * W * 0.55, lvl * Rmax * 1.02);
       ctx.shadowBlur = 0;
 
-      const gl = Math.min(1, t * 1.6) * lvl;
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(W, H) * 0.42);
-      g.addColorStop(0, 'rgba(80,170,255,' + (0.38 * gl) + ')');
+      const gl = Math.min(1, t * 1.8) * lvl;
+      const g = ctx.createRadialGradient(cx, pb, 0, cx, pb, Math.min(W, H) * 0.4);
+      g.addColorStop(0, 'rgba(80,170,255,' + (0.42 * gl) + ')');
       g.addColorStop(1, 'rgba(80,170,255,0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-      if (r < maxD && lvl > 0.98) {
-        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(140,200,255,' + (0.55 * (1 - r / maxD)) + ')';
-        ctx.lineWidth = 2; ctx.stroke();
-      }
-
-      ctx.lineCap = 'round'; ctx.shadowColor = '#3EA0FF'; ctx.shadowBlur = 10; ctx.lineWidth = 1.5;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.shadowColor = '#3EA0FF'; ctx.shadowBlur = 10;
       const done = [];
-      for (const e of edges) {
-        const p = clamp((r - e.a.d) / e.L, 0, 1);
-        if (p <= 0) continue;
-        if (p >= 1) done.push(e);
-        const al = Math.max(0.28, 0.9 - 0.6 * (e.b.d / maxD) * 1.5);
-        ctx.strokeStyle = 'rgba(96,176,255,' + al + ')';
-        ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y);
-        ctx.lineTo(e.a.x + (e.b.x - e.a.x) * p, e.a.y + (e.b.y - e.a.y) * p);
-        ctx.stroke();
+      for (const tr of traces) {
+        const len = clamp(r - tr.startAt, 0, tr.total);
+        if (len <= 0) continue;
+        if (len >= tr.total) done.push(tr);
+        ctx.strokeStyle = tr.w > 1.8 ? 'rgba(92,174,255,.92)' : 'rgba(120,190,255,.8)';
+        ctx.lineWidth = tr.w;
+        strokeTrace(tr, len);
       }
-
-      for (const n of nodes) {
-        if (r < n.d) continue;
-        const s = Math.min(1, (r - n.d) / 90);
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = '#D6EBFF';
-        ctx.beginPath(); ctx.arc(n.x, n.y, 2.9 * s, 0, Math.PI * 2); ctx.fill();
-        const ring = (r - n.d) / 1.8;
-        if (!reduce && ring < 70) {
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = 'rgba(140,200,255,' + (0.5 * (1 - ring / 70)) + ')';
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.arc(n.x, n.y, 3 + ring * 0.2, 0, Math.PI * 2); ctx.stroke();
+      // 끝 장식(패드·칩)과 분기점
+      for (const tr of traces) {
+        if (tr.junction && r >= tr.startAt) {
+          ctx.shadowBlur = 8; ctx.fillStyle = '#9DD2FF';
+          ctx.beginPath(); ctx.arc(tr.junction[0], tr.junction[1], 2.6, 0, Math.PI * 2); ctx.fill();
+        }
+        const pop = clamp((r - (tr.startAt + tr.total)) / 70, 0, 1);
+        if (pop <= 0) continue;
+        const e = tr.pts[tr.pts.length - 1], pr = U * 0.95 * pop;
+        ctx.shadowBlur = 12; ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(150,205,255,.95)';
+        if (tr.end === 'chip') {
+          const cw = U * 6 * pop, ch = U * 3.4 * pop, ux = e[0] - cw / 2, uy = e[1] - ch;
+          ctx.fillStyle = 'rgba(14,38,84,.55)';
+          ctx.beginPath(); ctx.rect(ux, uy, cw, ch); ctx.fill(); ctx.stroke();
+          ctx.lineWidth = 1.2;
+          for (let q = 1; q <= 3; q++) {
+            const xx = ux + cw * q / 4;
+            ctx.beginPath(); ctx.moveTo(xx, uy); ctx.lineTo(xx, uy - U * 0.9 * pop); ctx.moveTo(xx, uy + ch); ctx.lineTo(xx, uy + ch + U * 0.9 * pop); ctx.stroke();
+          }
+        } else {
+          ctx.beginPath(); ctx.arc(e[0], e[1], pr, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#D6EBFF'; ctx.beginPath(); ctx.arc(e[0], e[1], pr * 0.4, 0, Math.PI * 2); ctx.fill();
         }
       }
 
       if (!reduce) {
-        if (lvl > 0.9 && ts - lastPulse > 150 && done.length && pulses.length < 16) {
+        if (lvl > 0.9 && ts - lastPulse > 120 && done.length && pulses.length < 18) {
           lastPulse = ts;
-          pulses.push({ e: done[Math.floor(Math.random() * done.length)], s: ts, rev: Math.random() < 0.28 });
+          pulses.push({ tr: done[Math.floor(Math.random() * done.length)], s: ts, rev: Math.random() < 0.2 });
         }
-        pulses = pulses.filter(p => ts - p.s < 1000);
+        pulses = pulses.filter(p => (ts - p.s) / 1000 * 420 < p.tr.total + 24);
         for (const p of pulses) {
-          let k = (ts - p.s) / 1000; if (p.rev) k = 1 - k;
-          const x = p.e.a.x + (p.e.b.x - p.e.a.x) * k, y = p.e.a.y + (p.e.b.y - p.e.a.y) * k;
+          let d = (ts - p.s) / 1000 * 420; if (p.rev) d = p.tr.total - d;
+          const q = pointAt(p.tr, d), q2 = pointAt(p.tr, d - (p.rev ? -26 : 26));
           ctx.shadowBlur = 18; ctx.shadowColor = '#7CC4FF';
-          ctx.fillStyle = '#fff';
-          ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(q2[0], q2[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(q[0], q[1], 3.3, 0, Math.PI * 2); ctx.fill();
         }
         raf = requestAnimationFrame(frame);
       }
     }
     const ensureLoop = () => { if (!raf && connected) raf = requestAnimationFrame(frame); };
 
-    // ── 마우스로 충전선 뽑기 ──
+    // ───────── 애니메이션/뽑기 ─────────
+    const ease = { out: k => 1 - Math.pow(1 - k, 3), inout: k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, back: k => 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2) };
+    function tween(from, to, dur, fn, set, done) {
+      const s = performance.now();
+      const step = ts => { const k = clamp((ts - s) / dur, 0, 1); set(from + (to - from) * fn(k)); if (k < 1) requestAnimationFrame(step); else if (done) done(); };
+      requestAnimationFrame(step);
+    }
     function updateHint() {
       hint.textContent = pulledOut ? '다시 꽂아보세요 ↑' : '당겨서 뽑아보세요 ↓';
       hint.classList.toggle('show', connected && (!touched || pulledOut) && !dragging);
     }
     function setDy(v) {
-      dy = clamp(v, 0, Math.max(0, (H - pb) * 0.92));
-      cable.style.transform = 'translateY(' + dy + 'px)';
+      dy = clamp(v, 0, Math.max(0, (H - pb) * 0.9));
       target = 1 - clamp(dy / plOut(), 0, 1);
-      charge.classList.toggle('on', target > 0.55);
-      if (reduce) { lvl = target; frame(performance.now()); } else ensureLoop();
+      renderWire();
+      if (connected) { if (reduce) { lvl = target; frame(performance.now()); } else ensureLoop(); }
     }
     function springBack() {
-      const id = ++tweenId, from = dy, s = performance.now(), D = 420;
+      const id = ++dyTok;
+      tween(dy, 0, 420, ease.out, v => { if (id === dyTok) setDy(v); }, () => { if (id === dyTok) { pulledOut = false; updateHint(); } });
+    }
+    function settleLean() {
+      const id = ++leanTok, from = lean;
+      tween(from, 0, 650, ease.back, v => { if (id === leanTok) { lean = v; renderWire(); } });
+    }
+
+    function rise() {
+      const { m } = L();
+      const start = H - pb + m * 2, mid = m * 1.15, s0 = performance.now(), D = 2900;
       const step = ts => {
-        if (id !== tweenId) return;
-        const k = clamp((ts - s) / D, 0, 1), ez = 1 - Math.pow(1 - k, 3);
-        setDy(from * (1 - ez));
-        if (k < 1) requestAnimationFrame(step); else { pulledOut = false; updateHint(); }
+        const el = ts - s0, k = clamp(el / D, 0, 1), tt = el / 1000;
+        dy = k < 0.78 ? start + (mid - start) * ease.out(k / 0.78) : mid * (1 - ease.inout((k - 0.78) / 0.22));
+        const dec = Math.exp(-1.3 * tt);
+        swayX = 46 * dec * Math.sin(tt * 4.6); swayA = 4 * dec * Math.sin(tt * 4.6 + 0.6);
+        renderWire();
+        if (k >= 1 && !connected) connect();
+        if (k < 1 || dec > 0.04) requestAnimationFrame(step);
+        else { swayX = 0; swayA = 0; renderWire(); }
       };
       requestAnimationFrame(step);
     }
-    cable.addEventListener('pointerdown', e => {
+
+    wire.addEventListener('pointerdown', e => {
       if (!connected) return;
       e.preventDefault();
-      cable.setPointerCapture(e.pointerId);
-      dragging = true; touched = true; tweenId++;
+      wire.setPointerCapture(e.pointerId);
+      dragging = true; touched = true; dyTok++; leanTok++;
       sy = e.clientY; sx = e.clientX; so = dy;
-      cable.classList.add('grab');
-      sway.style.transition = 'none';
+      wire.classList.add('grab'); swayX = 0; swayA = 0;
       updateHint();
     });
-    cable.addEventListener('pointermove', e => {
+    wire.addEventListener('pointermove', e => {
       if (!dragging) return;
+      lean = clamp((e.clientX - sx) * 0.6, -46, 46);
       setDy(so + (e.clientY - sy));
-      sway.style.transform = 'rotate(' + clamp((e.clientX - sx) / 16, -8, 8) + 'deg)';
     });
     const endDrag = () => {
       if (!dragging) return;
-      dragging = false;
-      cable.classList.remove('grab');
-      sway.style.transition = 'transform .6s cubic-bezier(.3,1.7,.5,1)';
-      sway.style.transform = 'rotate(0deg)';
+      dragging = false; wire.classList.remove('grab');
+      settleLean();
       if (dy < plOut()) springBack(); else pulledOut = true;
       updateHint();
     };
-    cable.addEventListener('pointerup', endDrag);
-    cable.addEventListener('pointercancel', endDrag);
+    wire.addEventListener('pointerup', endDrag);
+    wire.addEventListener('pointercancel', endDrag);
 
     function connect() {
       if (connected || mobile()) return;
       connected = true;
-      cable.style.animation = 'none'; cable.style.transform = 'translateY(0px)';
-      sway.style.animation = 'none'; sway.style.transform = 'rotate(0deg)';
-      charge.classList.add('on', 'ready');
-      layout();
-      t0 = performance.now();
-      lvl = 1; target = 1;
-      cancelAnimationFrame(raf); raf = 0;
-      raf = requestAnimationFrame(frame);
+      charge.classList.add('ready');
+      t0 = performance.now(); lvl = 1; target = 1;
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
       setTimeout(updateHint, 600);
     }
 
@@ -494,8 +605,8 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     addEventListener('load', layout);
     addEventListener('resize', layout);
-    cable.addEventListener('animationend', e => { if (e.animationName === 'plugIn') connect(); });
-    if (reduce) connect();
+    if (reduce) { dy = 0; connect(); renderWire(); }
+    else { dy = 1e5; renderWire(); setTimeout(rise, 900); }
   })();
 </script>
 </body>
