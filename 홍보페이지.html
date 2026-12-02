@@ -638,9 +638,9 @@
       const dt = Math.min(0.05, Math.max(0, (ts - (lastTs || ts)) / 1000)); lastTs = ts;
       ctx.clearRect(0, 0, W, H);
       // 뽑힌 곳(꽂히는 지점)에서부터 바깥으로 번져 나가는 '꺼짐' 파동
-      const c = cutT ? (ts - cutT) / 1000 * W * 0.6 : 0;
+      const c = cutT ? Math.max(0, (ts - cutT) / 1000 * W * 0.6) : 0;
       const netVisible = netOn || (cutT > 0 && c < Rmax * 1.1);
-      const t = (ts - t0) / 1000, sinceFlash = ts - flashT;
+      const t = Math.max(0, (ts - t0) / 1000), sinceFlash = Math.max(0, ts - flashT);
       const r = Math.min(reduce ? 1e6 : t * W * 0.55, Rmax * 1.02);
       const pd = netOn ? clamp(pullDy / plOut(), 0, 1) : 0;
       let flick = (!reduce && t < 0.9 && Math.floor(t * 20) % 3 === 1) ? 0.35 : 1;
