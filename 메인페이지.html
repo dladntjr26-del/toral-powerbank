@@ -251,6 +251,10 @@
   .batt.ready .go{display:block;grid-column:1/-1;font-size:13px;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap;color:#256616}
   .batt.ready:hover{background:#fff;border-color:#5FB43C}
   @media (max-width:560px){.batt.ready .go{font-size:11px}}
+  /* 맨 아래 화면: 오른쪽 위 배터리가 가운데 자리로 날아와 커짐 */
+  .batt-slot{height:132px;margin:30px auto 0}
+  .batt.center{z-index:61;background:#FFF8EE;box-shadow:0 18px 40px -18px rgba(0,0,0,.55),0 0 28px 4px rgba(111,203,76,.35)}
+  @media (max-width:560px){.batt-slot{height:104px;margin-top:24px}}
   @media (max-width:560px){.batt{top:70px;right:10px;padding:5px 8px 5px 7px}.batt .body{width:34px;height:18px}.batt em{font-size:12px;min-width:32px}}
 
 
@@ -998,7 +1002,7 @@
     <p class="hand" style="font-size:30px;margin:0 0 8px">합격 소식보다 먼저 도착할게요</p>
     <h2>지친 하루 끝,<br>토랄 하나 충전해 두세요.</h2>
     <p>선착순 240명 25,245원 · 알림 신청자는 23,983원</p>
-    <a href="#shop" class="btn">완충하러 가기 →</a>
+    <div class="batt-slot" id="battSlot"></div>
   </div>
   <img class="rabbit" src="assets/product-new.webp" alt="" aria-hidden="true">
 </section>
@@ -1213,6 +1217,28 @@
       b.blur();
       if (window.toralGoShop) window.toralGoShop(); else document.getElementById('shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
+    const slot = document.getElementById('battSlot'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!slot) return;
+    let fly = 0, raf = 0, last = 0;
+    const inView = () => {
+      const s = slot.getBoundingClientRect(), cy = s.top + s.height / 2;
+      return b.classList.contains('ready') && cy < innerHeight * 0.92 && cy > 100;
+    };
+    function frame(now) {
+      const goal = inView() ? 1 : 0, dt = last ? Math.max(0, now - last) : 16;
+      last = now;
+      fly = still ? goal : goal > fly ? Math.min(1, fly + dt / 700) : Math.max(goal, fly - dt / 450);
+      b.classList.toggle('center', fly > 0);
+      if (!fly && !goal) { b.style.transform = ''; raf = 0; last = 0; return; }
+      const e = fly < .5 ? 4 * fly * fly * fly : 1 - Math.pow(-2 * fly + 2, 3) / 2;
+      const s = slot.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
+      const k = Math.min(s.height / h, (innerWidth - 32) / w);          // 자리 높이에 맞춰 확대
+      const dx = s.left + s.width / 2 - (b.offsetLeft + w / 2), dy = s.top + s.height / 2 - (b.offsetTop + h / 2);
+      b.style.transform = `translate(${(dx * e).toFixed(1)}px, ${(dy * e).toFixed(1)}px) scale(${(1 + (k - 1) * e).toFixed(3)})`;
+      raf = requestAnimationFrame(frame);                               // 자리에 있는 동안은 스크롤을 따라감
+    }
+    const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick); addEventListener('load', kick); kick();
   })();
 
   // ── 스토리: 화면 고정 → 제목이 가운데 크게 → 위로 올라가며 한 컷씩 바로 등장 ──
