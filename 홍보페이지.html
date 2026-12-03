@@ -50,7 +50,9 @@
 
   /* 왼쪽 아래: 게시물 위 글씨처럼 */
   .copy{position:absolute;left:calc(var(--u)*7);bottom:calc(var(--u)*5);z-index:2;max-width:calc(100% - var(--u)*76 - var(--u)*20)}
-  .chip{display:inline-block;font-size:max(13px,calc(var(--u)*2.1));font-weight:700;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:calc(var(--u)*1) calc(var(--u)*2);border-radius:999px;margin-bottom:calc(var(--u)*2.8)}
+  .chip{display:inline-block;font-size:max(13px,calc(var(--u)*2.1));font-weight:700;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:calc(var(--u)*1) calc(var(--u)*2);border-radius:max(18px,calc(var(--u)*3));margin-bottom:calc(var(--u)*2.8);text-align:center;line-height:1.5}
+  .chip-name{display:block;font-size:1.18em;font-weight:900;letter-spacing:-.01em}
+  .chip>span{display:block}
   h1{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*9.6);line-height:1.18;letter-spacing:-.03em;text-shadow:0 2px 24px rgba(0,0,0,.25)}
   h1 em{font-style:normal;color:var(--peach)}
   .lead{margin-top:calc(var(--u)*2.6);font-size:max(15px,calc(var(--u)*2.7));line-height:1.6;opacity:.92}
@@ -155,10 +157,10 @@
     .photo{right:50%;top:12vh;transform:translateX(50%);height:auto;width:min(88vw,46vh);border-radius:24px}
     @keyframes float{0%,100%{transform:translateX(50%) rotate(-.6deg)}50%{transform:translateX(50%) translateY(-1.6vh) rotate(.8deg)}}
     .bubble{top:calc(12vh + 14px);right:calc(50% - min(44vw,23vh) + 12px);font-size:min(5vw,22px)}
-    .copy{left:6vw;right:6vw;max-width:none;bottom:5vh}
+    .copy{left:6vw;right:6vw;max-width:none;bottom:3vh}
     .cta{margin-top:calc(var(--u)*4)}
     .lead{font-size:15px}
-    .chip{font-size:13px}
+    .chip{font-size:12px;padding:5px 14px;margin-bottom:8px;line-height:1.4}
     .top{top:2.4vh;left:5vw;right:5vw}
     h1{font-size:calc(var(--u)*6.4)}
     .notify-big{left:6vw;right:6vw;top:calc(12vh + min(88vw,46vh) + 3vh);justify-content:center;padding:14px 18px;border-radius:18px;gap:12px}
@@ -231,7 +233,7 @@
   </a>
 
   <section class="copy in">
-    <span class="chip">🔋 5,000mAh · 녹음기 · 타이머</span>
+    <span class="chip"><b class="chip-name">토랄 보조배터리</b><span>🔋 5,000mAh · 녹음기 · 타이머</span></span>
     <h1>배터리도 충전,<br><em>가능성도 충전.</em></h1>
     <p class="lead">취준생 토끼 토랄이 휴대폰도, 당신의 하루도 채워 줄게요.</p>
     <a class="cta" href="메인페이지.html" id="go">
@@ -268,7 +270,7 @@
       <h2>신청 완료!</h2>
       <p class="m-lead">펀딩이 열리면 <b id="doneNum"></b> 번호로<br>가장 먼저 알려드릴게요.</p>
       <span class="gift">🎁 선착순 안에 들면 5% 추가 할인 + 스티커</span>
-      <a href="메인페이지.html#notify" id="doneGo">메인페이지 구경하기</a>
+      <a href="메인페이지.html" id="doneGo">메인페이지 구경하기</a>
     </div>
   </div>
 </div>
@@ -323,7 +325,7 @@
     document.getElementById('doneNum').textContent = entry.phone;
     document.getElementById('mForm').hidden = true; document.getElementById('mDone').hidden = false;
   });
-  document.getElementById('doneGo').addEventListener('click', e => { e.preventDefault(); leave('메인페이지.html#notify'); });
+  document.getElementById('doneGo').addEventListener('click', e => { e.preventDefault(); leave('메인페이지.html'); });
 
   // ── 충전선이 올라와 꽂히고(소켓 없이), 꽂히는 순간 번쩍이며 회로 같은 파란 선이 위로 퍼지는 연출. 마우스로 뽑으면 꺼짐 ──
   (() => {
