@@ -845,7 +845,7 @@
   @media (max-width:900px){
     .fx .callouts{display:none}
     .fx .fx-pin>.feat-photo{gap:0}
-    .fx .spin{width:100%;padding:8px 6px 14px}
+    .fx .spin{width:min(100%,calc(var(--vh,300px) * .936 + 48px));margin:0 auto;padding:8px 6px 14px}
     .fx .spin-btn.prev{left:4px}
     .fx .spin-btn.next{right:4px}
 
@@ -1844,13 +1844,14 @@
         if (narrow) {
           vh = 200; fx.style.setProperty('--vh', vh + 'px');
           const other = body.offsetHeight - vh;
-          vh = Math.max(150, Math.min(avail - other, (W - 48) / 0.936));     // 설명 없이 폭을 거의 꽉 채움
+          const room = Math.max(60, H * 0.12);                                // 아래에 남길 여백
+          vh = Math.max(150, Math.min(avail - other - room, (W - 96) / 0.936));
         } else vh = Math.max(200, Math.min(avail - 84, 560, (W * 0.5 - 128) / 0.936));
         fx.style.setProperty('--vh', Math.floor(vh) + 'px');
         const bs = Math.min(1, avail / body.offsetHeight);
         put(q, -qh * 1.4 - 40, 1, 0);
         put(head, top, hs, 1);
-        put(body, bodyTop + Math.max(0, (avail - body.offsetHeight * bs) / 2), bs, 1);
+        put(body, bodyTop + Math.max(0, (avail - body.offsetHeight * bs) * (narrow ? 0.3 : 0.5)), bs, 1);     // 휴대폰은 위쪽에 가깝게, 여백은 아래에
         return;
       }
       if (step === '1') {
