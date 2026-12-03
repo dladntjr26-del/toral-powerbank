@@ -965,6 +965,17 @@
   </div>
 </section>
 
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <div class="wrap reveal">
+    <p class="hand" style="font-size:30px;margin:0 0 8px">합격 소식보다 먼저 도착할게요</p>
+    <h2>지친 하루 끝,<br>토랄 하나 충전해 두세요.</h2>
+    <p>선착순 240명 25,245원 · 알림 신청자는 23,983원</p>
+    <div class="batt-slot" id="battSlot"></div>
+  </div>
+  <img class="rabbit" src="assets/product-new.webp" alt="" aria-hidden="true">
+</section>
+
 <!-- SPECS + FAQ -->
 <section id="faq" style="background:var(--paper)">
   <div class="wrap two">
@@ -994,17 +1005,6 @@
       <details><summary>목표 금액을 못 채우면요?</summary><p>결제가 진행되지 않고 펀딩이 자동 취소돼요. 카드에서 돈이 빠져나가는 일은 없어요.</p></details>
     </div>
   </div>
-</section>
-
-<!-- FINAL CTA -->
-<section class="final-cta">
-  <div class="wrap reveal">
-    <p class="hand" style="font-size:30px;margin:0 0 8px">합격 소식보다 먼저 도착할게요</p>
-    <h2>지친 하루 끝,<br>토랄 하나 충전해 두세요.</h2>
-    <p>선착순 240명 25,245원 · 알림 신청자는 23,983원</p>
-    <div class="batt-slot" id="battSlot"></div>
-  </div>
-  <img class="rabbit" src="assets/product-new.webp" alt="" aria-hidden="true">
 </section>
 
 <footer>
@@ -1222,7 +1222,8 @@
     let fly = 0, raf = 0, last = 0;
     const inView = () => {
       const s = slot.getBoundingClientRect(), cy = s.top + s.height / 2;
-      return b.classList.contains('ready') && cy < innerHeight * 0.92 && cy > 100;
+      const dock = document.body.classList.contains('docked') ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock')) || 108 : 0;
+      return b.classList.contains('ready') && cy < innerHeight * 0.92 && cy > 64 + dock + 40;    // 위로 지나가면 원래 자리로
     };
     function frame(now) {
       const goal = inView() ? 1 : 0, dt = last ? Math.max(0, now - last) : 16;
