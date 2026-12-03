@@ -18,6 +18,7 @@
     --u:min(1vh, .56vw);
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   html,body{height:100%;overflow:hidden}
   body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;color:#fff;background:#E9DFD2;word-break:keep-all;-webkit-font-smoothing:antialiased}
   a{color:inherit;text-decoration:none}
@@ -133,7 +134,7 @@
   .wire,.wire .hit{touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
   html,body{overscroll-behavior:none}
   .port-glow{position:absolute;left:var(--cx,50%);top:var(--pb,60%);width:calc(var(--u)*24);height:calc(var(--u)*24);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,191,56,.9),rgba(255,158,24,.35) 38%,rgba(255,158,24,0) 68%);opacity:0;pointer-events:none;transition:opacity .12s}
-  @media (max-aspect-ratio:1/1){.pull-hint{left:auto;right:calc(100% - var(--cx,50%) + var(--u)*6);top:calc(var(--pb,60%) - var(--u)*4 - 16px);font-size:max(15px,calc(var(--u)*3.6));text-align:right}}
+  @media (max-aspect-ratio:1/1){.pull-hint{left:auto;right:calc(100% - var(--cx,50%) + var(--m,1px)*22);top:calc(var(--pb,60%) - var(--m,1px)*29);text-align:right}}
 
   /* 누끼 이미지: 카드 틀 없이 띄움 */
   .photo.cut{border-radius:0;overflow:visible;box-shadow:none}
@@ -151,36 +152,37 @@
   .bubble.in{animation:fade .8s ease .3s both,bob 3.4s ease-in-out 1.1s infinite}
   body.leaving .stage{opacity:0;transform:scale(1.02);transition:opacity .45s ease,transform .45s ease}
 
-  /* 좁은 화면(태블릿 세로 등): 사진 위 · 글 아래로 */
+  /* 세로 화면(휴대폰·태블릿): 가로 390 × 세로 760 기준 디자인 하나를 기기에 맞춰 통째로 확대·축소.
+     --m: 디자인 1칸의 실제 크기, --ox: 좌우 여백, --free: 남는 높이 (모두 실제 보이는 화면을 재서 JS가 넣음) */
   @media (max-aspect-ratio:1/1){
-    :root{--u:min(1vh,1vw);--gut:max(48px,14vw)}   /* gut: 오른쪽 케이블 자리 */
-    .photo{right:50%;top:12vh;transform:translateX(50%);height:auto;width:var(--ph,min(88vw,46vh));border-radius:24px}
-    @keyframes float{0%,100%{transform:translateX(50%) rotate(-.6deg)}50%{transform:translateX(50%) translateY(-1.6vh) rotate(.8deg)}}
-    .bubble{top:calc(12vh + 14px);right:calc(50% - var(--ph,min(88vw,46vh)) / 2 + 12px);font-size:min(5vw,22px)}
-    .copy{left:6vw;right:var(--gut);max-width:none;bottom:3vh}
-    .cta{margin-top:calc(var(--u)*4)}
-    .lead{font-size:15px}
-    .chip{font-size:12px;padding:5px 14px;margin-bottom:8px;line-height:1.4}
-    .top{top:2.4vh;left:5vw;right:5vw}
-    h1{font-size:calc(var(--u)*6.4)}
-    .notify-big{left:6vw;right:var(--gut);top:calc(12vh + var(--ph,min(88vw,46vh)) + max(24px,2.6vh));justify-content:center;padding:14px 14px;border-radius:18px;gap:10px}
-    .notify-big .bell{font-size:30px}
-    .notify-big b{font-size:max(18px,5.2vw)}
-    .notify-big small{font-size:12px}
-  }
-  @media (max-aspect-ratio:1/1) and (max-height:720px){.lead,.cta-note{display:none}.notify-big{padding:10px 16px}.notify-big .bell{font-size:26px}}
-  /* 아주 좁은 폰 */
-  @media (max-aspect-ratio:1/1) and (max-width:380px){
-    .top{left:12px;right:12px;gap:8px}
-    .who b{font-size:14px}.who small{font-size:11px}
-    .follow{margin-left:0;font-size:12px;padding:6px 10px}
-    .logo{font-size:18px}
-    body.powered .who,body.powered .logo{padding-left:9px;padding-right:9px}
-    .notify-big{left:16px;padding:10px 10px;gap:8px}
-    .notify-big .bell{font-size:22px}
-    .notify-big b{font-size:17px}
-    .notify-big small{font-size:10.5px}
-    .copy{left:16px}
+    :root{--u:min(1vh,1vw);--m:min(.2564vw,.131vh);--ox:calc(50vw - var(--m)*195);--free:0px}
+    .top{top:calc(var(--m)*14);left:calc(var(--ox) + var(--m)*18);right:calc(var(--ox) + var(--m)*18);gap:calc(var(--m)*9)}
+    .avatar{width:calc(var(--m)*40);height:calc(var(--m)*40);min-width:0;min-height:0}
+    .who{white-space:nowrap}
+    .who b{font-size:calc(var(--m)*14.5)}
+    .who small{font-size:calc(var(--m)*11.5)}
+    .follow{margin-left:calc(var(--m)*3);font-size:calc(var(--m)*12.5);padding:calc(var(--m)*7) calc(var(--m)*12);border-radius:calc(var(--m)*10);white-space:nowrap}
+    .logo{font-size:calc(var(--m)*20)}
+    body.powered .who{padding:calc(var(--m)*5) calc(var(--m)*11);border-radius:calc(var(--m)*12)}
+    body.powered .logo{padding:calc(var(--m)*5) calc(var(--m)*11);border-radius:calc(var(--m)*12)}
+    .photo{left:calc(var(--ox) + var(--m)*47);right:auto;top:calc(var(--free)*.4 + var(--m)*64);width:calc(var(--m)*296);height:calc(var(--m)*296);transform:none;border-radius:calc(var(--m)*24)}
+    @keyframes float{0%,100%{transform:rotate(-.6deg)}50%{transform:translateY(-1.2%) rotate(.8deg)}}
+    .photo.cut{border-radius:0}
+    .bubble{right:calc(var(--ox) + var(--m)*30);top:calc(var(--free)*.4 + var(--m)*74);font-size:calc(var(--m)*18);padding:calc(var(--m)*7) calc(var(--m)*14);border-radius:calc(var(--m)*18)}
+    .notify-big{left:calc(var(--ox) + var(--m)*20);right:calc(var(--ox) + var(--m)*56);top:calc(var(--free)*.4 + var(--m)*386);justify-content:center;padding:calc(var(--m)*13) calc(var(--m)*10);border-radius:calc(var(--m)*18);gap:calc(var(--m)*10)}
+    .notify-big .bell{font-size:calc(var(--m)*28)}
+    .notify-big b{font-size:calc(var(--m)*19)}
+    .notify-big small{margin-top:calc(var(--m)*3);font-size:calc(var(--m)*11);white-space:nowrap}
+    .copy{left:calc(var(--ox) + var(--m)*22);right:calc(var(--ox) + var(--m)*56);max-width:none;bottom:calc(var(--free)*.2 + var(--m)*14)}
+    .chip{font-size:calc(var(--m)*11.5);padding:calc(var(--m)*4) calc(var(--m)*14);margin-bottom:calc(var(--m)*8);line-height:1.4;border-radius:calc(var(--m)*18)}
+    h1{font-size:calc(var(--m)*29);line-height:1.2}
+    .lead{margin-top:calc(var(--m)*7);font-size:calc(var(--m)*13);line-height:1.55}
+    .cta{margin-top:calc(var(--m)*11);gap:calc(var(--m)*22);padding:calc(var(--m)*11) calc(var(--m)*17);font-size:calc(var(--m)*14);border-radius:calc(var(--m)*13)}
+    .cta svg{width:calc(var(--m)*16);height:calc(var(--m)*16)}
+    .cta-note{margin-top:calc(var(--m)*7);font-size:calc(var(--m)*10.5);line-height:1.45}
+    .pull-hint{font-size:calc(var(--m)*16)}
+    /* 아주 납작한 세로 화면: 설명 문장은 접어서 글씨가 너무 작아지지 않게 */
+    .stage.short .lead,.stage.short .cta-note{display:none}
   }
   /* 폰 가로 화면 */
   @media (min-aspect-ratio:1/1) and (max-height:500px){
@@ -630,6 +632,22 @@
       Rmax = Math.max(...lines.map(l => l.startAt + l.total)) + 20;
     }
 
+    // 세로 화면: 실제 보이는 크기를 재서 배율을 정하고, 글꼴 차이 등으로 칸이 닿으면 조금씩 더 줄임
+    function fitPortrait() {
+      const short = H / W < 1.5, D = short ? 670 : 760;
+      stage.classList.toggle('short', short);
+      const btn = document.querySelector('.notify-big'), copy = document.querySelector('.copy');
+      let m = Math.min(W / 390, H / D);
+      for (let i = 0; i < 12; i++) {
+        stage.style.setProperty('--m', m.toFixed(4) + 'px');
+        stage.style.setProperty('--ox', ((W - 390 * m) / 2).toFixed(1) + 'px');
+        stage.style.setProperty('--free', Math.max(0, H - D * m).toFixed(1) + 'px');
+        if (copy.offsetTop - (btn.offsetTop + btn.offsetHeight) >= 10 * m) break;
+        m *= 0.96;
+      }
+      return m;
+    }
+
     function layout() {
       portrait = mobile();
       const r = stage.getBoundingClientRect();
@@ -639,18 +657,15 @@
       net.width = Math.round(W * dpr); net.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       wire.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      U = portrait ? Math.min(H / 100, W * 0.0125) : Math.min(H / 100, W * 0.0056); sc = U * (portrait ? 0.62 : 0.5);
       if (portrait) {
-        cx = Math.round(W - Math.max(26, W * 0.072));   // 폰: 오른쪽 가장자리를 따라 케이블이 올라옴
-        // 사진 크기를 위(상단 줄)와 아래(알림 버튼 + 글) 사이에 남는 높이에 맞춤
-        const btnEl = document.querySelector('.notify-big'), copyEl = document.querySelector('.copy');
-        const gap = Math.max(24, H * 0.026);
-        const room = copyEl.offsetTop - 12 - btnEl.offsetHeight - gap - H * 0.12;
-        const ph = Math.round(Math.max(120, Math.min(W * 0.88, H * 0.46, room)));
-        stage.style.setProperty('--ph', ph + 'px');
-        pb = Math.round(btnEl.offsetTop + 6);          // 플러그는 알림 버튼 옆에
+        const m = fitPortrait();
+        U = 4.8 * m; sc = U * 0.62;
+        const ox = (W - 390 * m) / 2;
+        cx = Math.round(ox + 390 * m - 28 * m);      // 기준 디자인의 오른쪽 가장자리를 따라 케이블이 올라옴
+        pb = Math.round(document.querySelector('.notify-big').offsetTop + 6 * m);      // 플러그는 알림 버튼 옆에
       } else {
-        stage.style.removeProperty('--ph');
+        ['--m', '--ox', '--free'].forEach(v => stage.style.removeProperty(v)); stage.classList.remove('short');
+        U = Math.min(H / 100, W * 0.0056); sc = U * 0.5;
         const pr = photo.getBoundingClientRect();
         const btn = document.querySelector('.notify-big').getBoundingClientRect();
         const copy = document.querySelector('.copy').getBoundingClientRect();
