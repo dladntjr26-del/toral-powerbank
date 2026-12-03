@@ -178,6 +178,7 @@
 
   /* 스펙 카드: 육각 프리즘처럼 도는 3D 캐러셀 */
   .prism{position:relative;margin-top:8px;--w:min(500px,80vw);--r:calc(var(--w) * .866 + 14px)}
+  .prism{overflow:hidden}
   .pr-stage{position:relative;height:340px;perspective:1900px;display:grid;place-items:center;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y;outline:0}
   .pr-stage.drag{cursor:grabbing}
   .pr-stage::after{content:"";position:absolute;left:50%;bottom:6px;width:calc(var(--w) * 1.15);height:26px;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(58,46,38,.22),rgba(58,46,38,0) 70%);filter:blur(4px);pointer-events:none}
@@ -408,7 +409,7 @@
 <div class="batt" id="batt" aria-hidden="true"><div class="body"><i class="fill"></i><b class="bolt">⚡</b></div><span class="nub"></span><em id="battPct">0%</em></div>
 <nav class="nav" id="nav">
   <div class="wrap">
-    <a href="#" class="logo"><img src="assets/toral-face.png" alt="토랄 얼굴">Toral</a>
+    <a href="#" class="logo"><img src="assets/toral-face-new.png" alt="토랄 얼굴">Toral</a>
     <ul>
       <li><a href="#story">토랄 이야기</a></li>
       <li><a href="#features">제품 특징</a></li>
@@ -452,10 +453,10 @@
     </div>
 
     <div class="stage reveal">
-      <div class="photo"><img src="assets/product.webp" alt="정장 차림 토끼 토랄 피규어 보조배터리. 왼쪽 귀에서 USB-C 케이블이 나오고 오른쪽 귀에 버튼 두 개가 있으며, 뒤에 창문형 패키지 박스가 놓여 있다"></div>
+      <div class="photo"><img src="assets/product-new.webp" alt="정장 차림 토끼 토랄 피규어 보조배터리. 넥타이 자리에 USB-C 케이블을 매고 있고, 뒤에 창문형 패키지 박스가 놓여 있다"></div>
       <div class="bubble hand" style="z-index:3">오늘도<br>수고했어…</div>
-      <div class="pin" style="left:-2%;bottom:24%"><b>C</b>귀에서 쏙, USB-C</div>
-      <div class="pin" style="right:-2%;bottom:12%"><b>●</b>코에 불 들어오면 충전 중</div>
+      <div class="pin" style="left:-2%;bottom:24%"><b>C</b>넥타이를 쏙, USB-C</div>
+      <div class="pin" style="right:-2%;bottom:12%"><b>%</b>등에 켜지는 잔량 표시</div>
     </div>
   </div>
 </header>
@@ -508,12 +509,12 @@
       <p>필기시험, 면접 대기, 카페 자소서까지. 하루 종일 밖에 있는 날을 기준으로 만들었어요.</p>
     </div>
     <div class="feat-photo">
-      <div class="photo reveal"><img src="assets/product.webp" alt="토랄 보조배터리 정면과 패키지" loading="lazy"></div>
+      <div class="photo reveal"><img src="assets/product-views.webp" alt="토랄 보조배터리 앞모습과 뒷모습. 앞에는 넥타이 케이블, 뒤에는 귀 뒤 버튼 두 개와 정장 등의 100% 잔량 표시가 있다" loading="lazy"></div>
       <div class="callouts reveal">
-        <div class="callout"><b class="n">1</b><div><h3>귀에서 나오는 USB-C 케이블</h3><p>케이블을 따로 챙길 필요 없어요. 축 처진 왼쪽 귀에서 쏙 꺼내 바로 연결.</p></div></div>
-        <div class="callout"><b class="n">2</b><div><h3>오렌지빛 코 LED</h3><p>충전 중엔 코에 따뜻한 불이 들어와요. 깜빡이면 토랄도 쉬어야 할 시간.</p></div></div>
-        <div class="callout"><b class="n">3</b><div><h3>🎙 녹음기 · ⏱ 타이머 버튼</h3><p>오른쪽 귀 버튼으로 면접 답변을 녹음해 다시 듣고, 타이머로 1분 자기소개 시간을 재요. 대기실에서 마지막 연습까지.</p></div></div>
-        <div class="callout"><b class="n">4</b><div><h3>보송한 정장 차림</h3><p>부드러운 플록 마감에 검정 정장과 넥타이. 책상 위에 두면 그냥 피규어예요.</p></div></div>
+        <div class="callout"><b class="n">1</b><div><h3>넥타이로 맨 USB-C 케이블</h3><p>케이블을 따로 챙길 필요 없어요. 넥타이를 쏙 빼서 바로 연결.</p></div></div>
+        <div class="callout"><b class="n">2</b><div><h3>정장 등의 잔량 LED</h3><p>남은 배터리가 등에서 숫자로 비쳐 나와요. 100%면 오늘도 출근 준비 완료.</p></div></div>
+        <div class="callout"><b class="n">3</b><div><h3>🎙 녹음기 · ⏱ 타이머 버튼</h3><p>귀 뒤 버튼으로 면접 답변을 녹음해 다시 듣고, 타이머로 1분 자기소개 시간을 재요. 대기실에서 마지막 연습까지.</p></div></div>
+        <div class="callout"><b class="n">4</b><div><h3>보송한 정장 차림</h3><p>부드러운 플록 마감에 검정 정장과 흰 셔츠. 책상 위에 두면 그냥 피규어예요.</p></div></div>
       </div>
     </div>
     <div class="prism reveal" id="prism" role="group" aria-roledescription="carousel" aria-label="제품 스펙">
@@ -523,7 +524,7 @@
         <div class="feat pr-face"><div class="tag">2 / 6</div><div class="num">20W</div><h3>PD 고속충전</h3><p>USB-C 고속충전으로 30분이면 50% 언저리. 지하철 두 정거장 사이에도.</p></div>
         <div class="feat pr-face"><div class="tag">3 / 6</div><div class="num">185g</div><h3>정장 주머니에 쏙</h3><p>가방이 무거운 날에도 부담 없는 무게. 자켓 안주머니에 들어가요.</p></div>
         <div class="feat pr-face"><div class="tag">4 / 6</div><div class="num">Gift</div><h3>창문형 선물 박스</h3><p>토랄 얼굴이 보이는 패키지 그대로. 합격 선물, 위로 선물로 딱.</p></div>
-        <div class="feat pr-face"><div class="tag">5 / 6</div><div class="num">REC</div><h3>내 목소리 다시 듣기</h3><p>오른쪽 귀 버튼으로 면접 답변을 녹음하고 바로 들어봐요. 말버릇 점검에 딱.</p></div>
+        <div class="feat pr-face"><div class="tag">5 / 6</div><div class="num">REC</div><h3>내 목소리 다시 듣기</h3><p>귀 뒤 버튼으로 면접 답변을 녹음하고 바로 들어봐요. 말버릇 점검에 딱.</p></div>
         <div class="feat pr-face"><div class="tag">6 / 6</div><div class="num">Timer</div><h3>1분 자기소개 타이머</h3><p>대기실에서 마지막 연습. 귀 버튼 하나로 시간을 재요.</p></div>
         </div>
       </div>
@@ -537,7 +538,7 @@
       <div>
         <span class="eyebrow">Toral Gauge</span>
         <h3>코 불빛으로<br>토랄의 마음 상태를 알려줘요</h3>
-        <p>남은 용량이 그냥 숫자가 아니라 오늘의 기분이에요. 코가 깜빡이기 시작하면, 폰도 당신도 잠깐 쉬었다 가요.</p>
+        <p>남은 용량이 그냥 숫자가 아니라 오늘의 기분이에요. 등의 숫자가 줄어들기 시작하면, 폰도 당신도 잠깐 쉬었다 가요.</p>
       </div>
       <div class="levels">
         <div class="level"><span>100% · 오늘 뭐든 해낼 기분</span><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
@@ -576,7 +577,7 @@
 <section class="shop" id="shop">
   <div class="wrap box">
     <div class="preview reveal" style="min-height:0;background:none">
-      <div class="photo" style="animation:none;width:100%"><img src="assets/product.webp" alt="토랄 보조배터리와 패키지 박스"></div>
+      <div class="photo" style="animation:none;width:100%"><img src="assets/product-new.webp" alt="토랄 보조배터리와 패키지 박스"></div>
     </div>
     <div class="reveal">
       <span class="eyebrow">크라우드펀딩 · 선착순 240명 얼리버드</span>
@@ -651,8 +652,9 @@
         <tr><th>출력</th><td>USB-C PD 최대 20W</td></tr>
         <tr><th>입력</th><td>USB-C 5V⎓3A / 9V⎓2A</td></tr>
         <tr><th>크기 · 무게</th><td>높이 약 13cm · 약 185g</td></tr>
-        <tr><th>케이블</th><td>USB-C 내장형 (왼쪽 귀)</td></tr>
-        <tr><th>버튼</th><td>오른쪽 귀: 🎙 녹음기 · ⏱ 타이머</td></tr>
+        <tr><th>케이블</th><td>USB-C 내장형 (넥타이)</td></tr>
+        <tr><th>버튼</th><td>한쪽 귀 뒤: 🎙 녹음기 · ⏱ 타이머</td></tr>
+        <tr><th>잔량 표시</th><td>정장 등 LED 숫자</td></tr>
         <tr><th>구성</th><td>본체, 창문형 패키지 박스, 응원 엽서<br><small style="color:var(--carrot-deep)">🎁 알림 신청 얼리버드: 보조배터리 꾸미기 스티커 추가</small></td></tr>
         <tr><th>인증</th><td>KC 전자파 · 전기용품 안전인증</td></tr>
         <tr><th>배송</th><td>2개 이상 무료배송 · 1개 3,000원</td></tr>
@@ -662,7 +664,7 @@
       <h3>자주 묻는 질문</h3>
       <details><summary>비행기에 들고 탈 수 있나요?</summary><p>네. 5,000mAh(18.5Wh)는 기내 반입 기준(100Wh 이하) 안이에요. 위탁 수하물로는 보낼 수 없으니 꼭 들고 타세요.</p></details>
       <details><summary>털(플록) 부분이 더러워지면요?</summary><p>마른 천이나 부드러운 솔로 살살 털어주세요. 물세척은 안 돼요. 토랄은 물을 싫어해요.</p></details>
-      <details><summary>귀 케이블이 끊어지면 어떡하죠?</summary><p>본체 옆에 USB-C 입력 포트가 따로 있어서 일반 케이블로도 쓸 수 있어요. 케이블 단선은 1년 무상 A/S 대상이에요.</p></details>
+      <details><summary>넥타이 케이블이 끊어지면 어떡하죠?</summary><p>본체 옆에 USB-C 입력 포트가 따로 있어서 일반 케이블로도 쓸 수 있어요. 케이블 단선은 1년 무상 A/S 대상이에요.</p></details>
       <details><summary>아이폰도 고속충전 되나요?</summary><p>USB-C PD를 지원하는 아이폰(8 이후 모델)은 C to Lightning 또는 C to C 케이블로 고속충전돼요.</p></details>
       <details><summary>스티커는 어떻게 받나요?</summary><p>오픈 알림을 신청하고 선착순 240명 안에 펀딩하시면, 토랄 보조배터리에 붙일 수 있는 꾸미기 스티커를 리워드와 함께 무료로 보내드려요.</p></details>
       <details><summary>펀딩 취소·환불은 어떻게 하나요?</summary><p>펀딩 기간 중에는 언제든 직접 취소할 수 있어요. 종료 후에는 결제가 진행되어 단순 변심 취소는 어렵고, 리워드에 불량이 있으면 수령 후 7일 안에 교환·환불해 드려요. 왕복 배송비는 저희가 부담합니다.</p></details>
@@ -679,7 +681,7 @@
     <p>선착순 240명 25,245원 · 알림 신청자는 23,983원</p>
     <a href="#shop" class="btn">펀딩 참여하기 →</a>
   </div>
-  <img class="rabbit" src="assets/product.webp" alt="" aria-hidden="true">
+  <img class="rabbit" src="assets/product-new.webp" alt="" aria-hidden="true">
 </section>
 
 <footer>
