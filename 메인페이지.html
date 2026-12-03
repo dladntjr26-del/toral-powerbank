@@ -397,6 +397,19 @@
     .fx-layer .shop .perks{font-size:11px;margin-top:8px;gap:4px 10px}
   }
 
+  /* 펀딩 버튼 옆 '완충하러 가기' */
+  .buy-row{display:flex;align-items:stretch;gap:10px}
+  .shop .buy-row .btn{flex:1;min-width:0}
+  .charge-go{flex:none;display:flex;align-items:center;gap:10px;padding:0 8px;border:0;background:none;color:#256616;font-family:inherit;font-weight:800;font-size:17px;line-height:1.2;letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
+  .charge-go:hover{color:#17470D}
+  .charge-go .ar{font-size:19px;animation:chargeNudge 1s ease-in-out infinite}
+  .charge-go .cell{position:relative;width:30px;height:16px;border:2px solid currentColor;border-radius:4px;padding:1.5px}
+  .charge-go .cell::after{content:"";position:absolute;right:-5px;top:3px;width:3px;height:6px;border-radius:0 2px 2px 0;background:currentColor}
+  .charge-go .cell i{display:block;height:100%;border-radius:1px;background:#5FB43C;animation:chargeFill 1.6s ease-in-out infinite}
+  @keyframes chargeNudge{50%{transform:translateX(-4px)}}
+  @keyframes chargeFill{0%,15%{width:60%}60%,100%{width:100%}}
+  @media (max-width:560px){.buy-row{gap:7px}.charge-go{gap:6px;padding:0 4px;font-size:14px}.charge-go .cell{width:20px;height:12px}.charge-go .cell::after{top:2px;height:4px}.charge-go .ar{font-size:15px}.fx-layer .shop .buy-row .btn{padding-left:8px;padding-right:8px}}
+
   /* ── 고정 화면 → 고정 화면: 스크롤해도 화면은 그대로, 내용만 바뀌며 넘어감 ── */
   .story,.features{position:relative;background:transparent;margin-top:calc(-1.5 * (100vh - 64px));pointer-events:none}
   .story{z-index:2}
@@ -886,7 +899,10 @@
 
       <div class="total"><span>총 펀딩 금액</span><b id="total">25,245원</b></div>
       <div class="breakdown" id="breakdown"></div>
-      <button class="btn btn-primary" id="buyBtn">🥕 펀딩 참여하기</button>
+      <div class="buy-row">
+        <button class="btn btn-primary" id="buyBtn">🥕 펀딩 참여하기</button>
+        <button type="button" class="charge-go" id="chargeGo"><span class="ar" aria-hidden="true">←</span><span class="cell" aria-hidden="true"><i></i></span>완충하러 가기</button>
+      </div>
       <div class="perks"><span>목표 금액 미달 시 결제되지 않아요</span><span>펀딩 종료 다음 날 결제</span><span>KC 인증 완료</span></div>
     </div>
   </div>
@@ -1067,6 +1083,7 @@
   document.getElementById('minus').onclick = () => { qty = Math.max(1, qty - 1); render(); };
   document.getElementById('plus').onclick = () => { qty = Math.min(20, qty + 1); render(); };
   render();
+  document.getElementById('chargeGo').onclick = () => document.getElementById('buyBtn').click();
   document.getElementById('buyBtn').onclick = () =>
     alert('펀딩 페이지 연결 전이에요. 와디즈·텀블벅 등 실제 펀딩 링크로 바꿔주세요.');
 
@@ -1170,7 +1187,7 @@
       const sh = document.getElementById('shop');
       const max = window.toralShopY ? window.toralShopY()
         : sh ? sh.getBoundingClientRect().top + scrollY - innerHeight * 0.3 : document.documentElement.scrollHeight - innerHeight;
-      const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0, pct = Math.round(p * 100);
+      const p = max > 0 ? Math.min(.99, Math.max(0, scrollY / max)) : 0, pct = Math.round(p * 100);   // 99%까지만, 완충은 펀딩으로
       b.style.setProperty('--p', p); t.textContent = pct >= 100 ? '완충!' : pct + '%'; b.classList.remove('low', 'mid', 'high', 'full'); b.classList.add(pct >= 100 ? 'full' : pct >= 60 ? 'high' : pct >= 15 ? 'mid' : 'low');
     };
     addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
