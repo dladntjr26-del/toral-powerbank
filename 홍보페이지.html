@@ -153,9 +153,9 @@
   body.leaving .stage{opacity:0;transform:scale(1.02);transition:opacity .45s ease,transform .45s ease}
 
   /* 세로 화면(휴대폰·태블릿): 가로 390 × 세로 760 기준 디자인 하나를 기기에 맞춰 통째로 확대·축소.
-     --m: 디자인 1칸의 실제 크기, --ox: 좌우 여백, --free: 남는 높이 (모두 실제 보이는 화면을 재서 JS가 넣음) */
+     --m: 디자인 1칸의 실제 크기, --ox: 좌우 여백 (JS가 넣음). 남는 높이는 CSS가 100%에서 바로 계산 */
   @media (max-aspect-ratio:1/1){
-    :root{--u:min(1vh,1vw);--m:min(.2564vw,.131vh);--ox:calc(50vw - var(--m)*195);--free:0px}
+    :root{--u:min(1vh,1vw);--m:min(.2564vw,.131vh);--ox:calc(50vw - var(--m)*195)}
     .top{top:calc(var(--m)*14);left:calc(var(--ox) + var(--m)*18);right:calc(var(--ox) + var(--m)*18);gap:calc(var(--m)*9)}
     .avatar{width:calc(var(--m)*40);height:calc(var(--m)*40);min-width:0;min-height:0}
     .who{white-space:nowrap}
@@ -165,15 +165,15 @@
     .logo{font-size:calc(var(--m)*20)}
     body.powered .who{padding:calc(var(--m)*5) calc(var(--m)*11);border-radius:calc(var(--m)*12)}
     body.powered .logo{padding:calc(var(--m)*5) calc(var(--m)*11);border-radius:calc(var(--m)*12)}
-    .photo{left:calc(var(--ox) + var(--m)*47);right:auto;top:calc(var(--free)*.4 + var(--m)*64);width:calc(var(--m)*296);height:calc(var(--m)*296);transform:none;border-radius:calc(var(--m)*24)}
+    .photo{left:calc(var(--ox) + var(--m)*47);right:auto;top:calc((max(0px, 100% - var(--m)*var(--d,760)))*.4 + var(--m)*64);width:calc(var(--m)*296);height:calc(var(--m)*296);transform:none;border-radius:calc(var(--m)*24)}
     @keyframes float{0%,100%{transform:rotate(-.6deg)}50%{transform:translateY(-1.2%) rotate(.8deg)}}
     .photo.cut{border-radius:0}
-    .bubble{right:calc(var(--ox) + var(--m)*30);top:calc(var(--free)*.4 + var(--m)*74);font-size:calc(var(--m)*18);padding:calc(var(--m)*7) calc(var(--m)*14);border-radius:calc(var(--m)*18)}
-    .notify-big{left:calc(var(--ox) + var(--m)*20);right:calc(var(--ox) + var(--m)*56);top:calc(var(--free)*.4 + var(--m)*386);justify-content:center;padding:calc(var(--m)*13) calc(var(--m)*10);border-radius:calc(var(--m)*18);gap:calc(var(--m)*10)}
+    .bubble{right:calc(var(--ox) + var(--m)*30);top:calc((max(0px, 100% - var(--m)*var(--d,760)))*.4 + var(--m)*74);font-size:calc(var(--m)*18);padding:calc(var(--m)*7) calc(var(--m)*14);border-radius:calc(var(--m)*18)}
+    .notify-big{left:calc(var(--ox) + var(--m)*20);right:calc(var(--ox) + var(--m)*56);top:auto;bottom:calc((max(0px, 100% - var(--m)*var(--d,760)))*.4 + var(--m)*34 + var(--copyh, var(--m)*262));justify-content:center;padding:calc(var(--m)*13) calc(var(--m)*10);border-radius:calc(var(--m)*18);gap:calc(var(--m)*10)}
     .notify-big .bell{font-size:calc(var(--m)*28)}
     .notify-big b{font-size:calc(var(--m)*19)}
     .notify-big small{margin-top:calc(var(--m)*3);font-size:calc(var(--m)*11);white-space:nowrap}
-    .copy{left:calc(var(--ox) + var(--m)*22);right:calc(var(--ox) + var(--m)*56);max-width:none;bottom:calc(var(--free)*.2 + var(--m)*14)}
+    .copy{left:calc(var(--ox) + var(--m)*22);right:calc(var(--ox) + var(--m)*56);max-width:none;bottom:calc((max(0px, 100% - var(--m)*var(--d,760)))*.2 + var(--m)*14)}
     .chip{font-size:calc(var(--m)*11.5);padding:calc(var(--m)*4) calc(var(--m)*14);margin-bottom:calc(var(--m)*8);line-height:1.4;border-radius:calc(var(--m)*18)}
     h1{font-size:calc(var(--m)*29);line-height:1.2}
     .lead{margin-top:calc(var(--m)*7);font-size:calc(var(--m)*13);line-height:1.55}
@@ -636,13 +636,14 @@
     function fitPortrait() {
       const short = H / W < 1.5, D = short ? 670 : 760;
       stage.classList.toggle('short', short);
-      const btn = document.querySelector('.notify-big'), copy = document.querySelector('.copy');
+      stage.style.setProperty('--d', D);
+      const btn = document.querySelector('.notify-big'), copy = document.querySelector('.copy'), pic = document.getElementById('photo');
       let m = Math.min(W / 390, H / D);
       for (let i = 0; i < 12; i++) {
         stage.style.setProperty('--m', m.toFixed(4) + 'px');
         stage.style.setProperty('--ox', ((W - 390 * m) / 2).toFixed(1) + 'px');
-        stage.style.setProperty('--free', Math.max(0, H - D * m).toFixed(1) + 'px');
-        if (copy.offsetTop - (btn.offsetTop + btn.offsetHeight) >= 10 * m) break;
+        stage.style.setProperty('--copyh', copy.offsetHeight + 'px');
+        if (btn.offsetTop - (pic.offsetTop + pic.offsetHeight) >= 14 * m) break;
         m *= 0.96;
       }
       return m;
@@ -650,8 +651,7 @@
 
     function layout() {
       portrait = mobile();
-      const r = stage.getBoundingClientRect();
-      W = r.width; H = r.height;
+      W = stage.offsetWidth; H = stage.offsetHeight;
       const dpr = Math.min(devicePixelRatio || 1, 1);   // 빛 효과라 1배로 충분
       cacheOK = false; asleep = false;
       net.width = Math.round(W * dpr); net.height = Math.round(H * dpr);
@@ -664,7 +664,7 @@
         cx = Math.round(ox + 390 * m - 28 * m);      // 기준 디자인의 오른쪽 가장자리를 따라 케이블이 올라옴
         pb = Math.round(document.querySelector('.notify-big').offsetTop + 6 * m);      // 플러그는 알림 버튼 옆에
       } else {
-        ['--m', '--ox', '--free'].forEach(v => stage.style.removeProperty(v)); stage.classList.remove('short');
+        ['--m', '--ox', '--d', '--copyh'].forEach(v => stage.style.removeProperty(v)); stage.classList.remove('short');
         U = Math.min(H / 100, W * 0.0056); sc = U * 0.5;
         const pr = photo.getBoundingClientRect();
         const btn = document.querySelector('.notify-big').getBoundingClientRect();
@@ -1017,6 +1017,15 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     addEventListener('load', layout);
     addEventListener('resize', layout);
+    // 아이폰 인앱 브라우저(카카오톡 등)는 툴바가 생겨 화면이 줄어도 resize를 알리지 않을 때가 있어, 크기를 직접 지켜봄
+    const copyBox = document.querySelector('.copy');
+    const sig = () => [stage.offsetWidth, stage.offsetHeight, copyBox.offsetWidth, copyBox.offsetHeight].join();
+    let seen = sig();
+    const watch = () => { if (sig() !== seen) { layout(); seen = sig(); } };
+    if (window.ResizeObserver) { const ro = new ResizeObserver(watch); ro.observe(stage); ro.observe(copyBox); }
+    if (window.visualViewport) visualViewport.addEventListener('resize', watch);
+    addEventListener('pageshow', () => setTimeout(watch, 50));
+    setInterval(watch, 300);
     requestAnimationFrame(tick);
     if (reduce) connect();
   })();
