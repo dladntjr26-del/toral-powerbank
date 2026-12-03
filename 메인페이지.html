@@ -735,6 +735,99 @@
     .final-cta p{margin:10px 0 0;font-size:15px}
     .batt-slot{height:92px;margin-top:16px}
   }
+  /* ── 휴대폰 가독성: 첫 화면 완성 단계와 펀딩 화면은 꼭 필요한 정보만 크게 ── */
+  .mo{display:none}
+  .notify-check i{font-style:normal}
+  @media (max-width:900px){
+    .pc{display:none !important}
+    .mo{display:inline}
+    /* 배터리도 충전, 가능성도 충전 */
+    .intro .marquee,.intro .stage .pin{display:none}
+    .intro .stage .photo.cut{width:clamp(140px,calc(var(--vhh) - 540px),min(84vw,34vh))}
+    .intro .hero h1{font-size:clamp(34px,10vw,50px);margin:6px 0 10px}
+    .intro .hero p.lead{font-size:16px;line-height:1.6;color:var(--ink-soft)}
+    .intro .price-chip{display:flex;flex-wrap:wrap;margin-top:14px;gap:6px 8px}
+    .intro .price-chip s{font-size:14px}
+    .intro .price-chip b{font-size:31px;line-height:1.15}
+    .intro .price-chip .tag{font-size:12px;padding:4px 8px}
+    .intro .notify-hint{display:table;font-size:14px;margin-top:8px}
+    .intro .hero .cta{flex-direction:column;align-items:stretch;margin-top:16px;gap:10px}
+    .intro .hero .cta .btn-primary{padding:16px;font-size:17px;justify-content:center;text-align:center}
+    .intro .hero .cta .btn-ghost{align-self:center;padding:0;border:0;background:none;box-shadow:none;font-size:14px;color:var(--ink-soft);text-decoration:underline;text-underline-offset:4px}
+    /* 펀딩 화면 */
+    body.atshop .batt:not(.center){opacity:0;visibility:hidden;pointer-events:none}
+    .fx-layer>.shop{grid-template-columns:78px minmax(0,1fr);gap:0 14px;align-content:start}
+    .fx-layer .shop .buy{display:contents}
+    .fx-layer .shop .buy>*{grid-column:1/-1;min-width:0}
+    .fx-layer .shop .preview{grid-column:1;grid-row:1;align-self:center;margin-bottom:12px;border-radius:18px}
+    .fx-layer .shop .preview .photo{border-radius:18px;overflow:hidden}
+    .fx-layer .shop .preview .photo img{width:78px;height:78px;object-fit:cover;object-position:68% 50%;border-radius:0}
+    .fx-layer .shop .buy>h2{grid-column:2;grid-row:1;align-self:center;margin:0 0 12px}
+    .fx-layer .shop .eyebrow,.fx-layer .shop .sub,.fx-layer .shop .buy>.opt-label,.fx-layer .shop .charge-go{display:none}
+    .fx-layer .shop h2{font-size:23px;line-height:1.3;word-break:keep-all}
+    .fx-layer .shop .tier{margin-bottom:6px}
+    .fx-layer .shop .reward-card{padding:14px 16px}
+    .fx-layer .shop .reward-card em{font-size:13px}
+    .fx-layer .shop .reward-card>b{font-size:30px;line-height:1.35}
+    .fx-layer .shop .reward-card>b s{font-size:15px}
+    .fx-layer .shop .reward-card>span{display:block;font-size:14px}
+    .fx-layer .shop .notify-check{align-items:center;margin-top:10px;padding:11px 12px}
+    .fx-layer .shop .notify-check input{width:20px;height:20px;margin:0;flex:none}
+    .fx-layer .shop .notify-check span{font-size:13px;line-height:1.5}
+    .fx-layer .shop .notify-check b{font-size:15px}
+    .fx-layer .shop .notify-check i{font-style:normal}
+    .fx-layer .shop .qty-row{padding:10px 0;margin-bottom:12px}
+    .fx-layer .shop .qty-row .opt-label{display:block;font-size:16px;line-height:1.35}
+    .fx-layer .shop .qty-row .opt-label span{display:block;font-size:12px;font-weight:500}
+    .fx-layer .shop .qty button{width:40px;height:40px}
+    .fx-layer .shop .total span{font-size:16px}
+    .fx-layer .shop .total b{font-size:32px}
+    .fx-layer .shop .breakdown{font-size:13px;margin:0 0 12px}
+    .fx-layer .shop .breakdown .mo{display:inline}
+    .fx-layer .shop .buy-row .btn{padding:16px;font-size:18px;justify-content:center}
+    .fx-layer .shop .perks{justify-content:center;font-size:12px;margin-top:10px;gap:2px 12px}
+  }
+  /* 폭이 좁은 휴대폰: 위 게이지를 두 줄로 늘리지 않음 */
+  @media (max-width:400px){
+    .intro:not([data-step="0"]):not([data-step="1"]) .fund-top .fund-status,.fund-top.mini:not(.xl) .fund-status{padding-left:14px;padding-right:14px}
+    .intro:not([data-step="0"]):not([data-step="1"]) .fund-top .fs-top,.fund-top.mini:not(.xl) .fs-top{flex-wrap:nowrap;gap:8px}
+    .intro:not([data-step="0"]):not([data-step="1"]) .fund-top .fs-top>b,.fund-top.mini:not(.xl) .fs-top>b{font-size:19px;white-space:nowrap}
+    .intro:not([data-step="0"]):not([data-step="1"]) .fund-top .fs-meta,.fund-top.mini:not(.xl) .fs-meta{width:auto;gap:8px;white-space:nowrap}
+  }
+  /* 화면이 짧은 휴대폰: 글자를 통째로 줄이지 않고 간격을 좁힘 */
+  @media (max-width:900px) and (max-height:700px){
+    .intro .hero .eyebrow{display:none}
+    .intro .hero h1{font-size:34px;margin:0 0 6px}
+    .intro .hero p.lead{font-size:14px;line-height:1.5}
+    .intro .price-chip{margin-top:8px}
+    .intro .price-chip b{font-size:28px}
+    .intro .notify-hint{margin-top:2px;font-size:13px}
+    .intro .hero .cta{margin-top:10px;gap:0}
+    .intro .hero .cta .btn-primary{padding:13px;font-size:16px}
+    .intro .hero .cta .btn-ghost{display:none}
+    .fx-layer .shop .preview{width:58px;margin-bottom:8px}
+    .fx-layer>.shop{grid-template-columns:58px minmax(0,1fr)}
+    .fx-layer .shop .preview .photo img{width:58px;height:58px;border-radius:14px}
+    .fx-layer .shop .buy>h2{font-size:20px;margin-bottom:8px}
+    .fx-layer .shop .reward-card{padding:9px 14px}
+    .fx-layer .shop .reward-card>b{font-size:25px}
+    .fx-layer .shop .notify-check{margin-top:6px;padding:7px 10px}
+    .fx-layer .shop .notify-check b{font-size:14px}
+    .fx-layer .shop .notify-check span{font-size:12px;line-height:1.4}
+    .fx-layer .shop .qty-row{padding:5px 0;margin-bottom:6px}
+    .fx-layer .shop .qty button{width:34px;height:34px}
+    .fx-layer .shop .total b{font-size:27px;line-height:1.3}
+    .fx-layer .shop .breakdown{font-size:12px;margin-bottom:6px}
+    .fx-layer .shop .buy-row .btn{padding:12px;font-size:16px}
+    .fx-layer .shop .perks{margin-top:7px;font-size:11px}
+    .fx-layer .shop .perks span:not(:first-child){display:none}
+  }
+  /* ── 터치 화면: 스크롤바 없이, 한 번 밀면 화면이 스스로 전환 ── */
+  html.deck{scroll-behavior:auto;scrollbar-width:none;overscroll-behavior:none;touch-action:pinch-zoom}
+  html.deck::-webkit-scrollbar,html.deck body::-webkit-scrollbar{display:none;width:0;height:0}
+  html.deck body{overscroll-behavior:none}
+  html.deck.zoomed{touch-action:auto}
+  html.deck .nav{background:rgb(251,245,234);-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>
 </head>
 <body>
@@ -778,12 +871,12 @@
       <h1>배터리도 충전,<br><em>가능성도 충전</em>.</h1>
       </div>
       <div class="hero-more">
-      <p class="lead">불합격 문자 받은 날에도, 자소서 열두 번째 고친 밤에도.<br>
-        취준생 토끼 토랄이 휴대폰도, 당신도 같이 채워 줄게요.</p>
+      <p class="lead"><span class="pc">불합격 문자 받은 날에도, 자소서 열두 번째 고친 밤에도.<br></span>
+        취준생 토끼 토랄이 휴대폰도, <br class="mo">당신도 같이 채워 줄게요.</p>
       <div class="price-chip">
         <s>29,700원</s><b>25,245원</b><span class="tag">선착순 240명 15%↓</span>
       </div>
-      <a href="#notify" class="notify-hint">🔔 알림 신청하면 <b>5% 더 + 스티커 증정</b>, 23,983원 →</a>
+      <a href="#notify" class="notify-hint">🔔 알림 신청하면 <span class="pc"><b>5% 더 + 스티커 증정</b>, 23,983원 →</span><span class="mo"><b>23,983원 + 스티커</b> →</span></a>
       <div class="cta">
         <a href="#shop" class="btn btn-primary">펀딩으로 토랄 데려가기 →</a>
         <a href="https://www.instagram.com/toral.official/" target="_blank" rel="noopener" class="btn btn-ghost">토랄이 누구예요?</a>
@@ -952,13 +1045,13 @@
           <em>얼리버드 · 선착순 240명</em>
           <b><span id="unitPrice">25,245원</span> <s>29,700원</s></b>
           <span><span id="rateLabel">15% 할인</span> <small class="left" id="leftCount">남은 수량 240 / 240</small></span>
-          <label class="notify-check"><input type="checkbox" id="notifyCheck"><span><b>🔔 오픈 알림을 신청했어요</b>얼리버드가에서 5% 추가 할인(23,983원) + 🎁 꾸미기 스티커 무료 증정</span></label>
+          <label class="notify-check"><input type="checkbox" id="notifyCheck"><span><b>🔔 오픈 알림을 신청했어요</b><i class="pc">얼리버드가에서 5% 추가 할인(23,983원) + 🎁 꾸미기 스티커 무료 증정</i><i class="mo">5% 추가 할인 + 🎁 스티커 증정</i></span></label>
         </div>
       </div>
 
 
       <div class="qty-row">
-        <div class="opt-label" style="margin:0">수량 <span>&nbsp;· 2개부터 친구 몫까지 무료배송</span></div>
+        <div class="opt-label" style="margin:0">수량 <span><span class="pc">&nbsp;· 2개부터 친구 몫까지 무료배송</span><span class="mo">2개부터 무료배송</span></span></div>
         <div class="qty">
           <button type="button" id="minus" aria-label="수량 줄이기">−</button>
           <output id="qty">1</output>
@@ -1174,8 +1267,9 @@
     tOut.textContent = won(unit * qty + ship);
     document.getElementById('unitPrice').textContent = won(unit);
     document.getElementById('rateLabel').textContent = tier === 2 ? '15% 할인 + 알림 신청 5% 추가' : '15% 할인';
-    document.getElementById('breakdown').textContent =
-      (tier === 2 ? `얼리버드 ${won(early)}에서 알림 신청 5% 추가 할인 → ${won(unit)}` : `얼리버드 ${won(unit)} (15% 할인)`) + ` × ${qty}개` + (tier === 2 ? ' + 🎁 스티커 증정' : '') + (ship ? ` + 배송비 ${won(ship)}` : ' · 무료배송');
+    const full = (tier === 2 ? `얼리버드 ${won(early)}에서 알림 신청 5% 추가 할인 → ${won(unit)}` : `얼리버드 ${won(unit)} (15% 할인)`) + ` × ${qty}개` + (tier === 2 ? ' + 🎁 스티커 증정' : '') + (ship ? ` + 배송비 ${won(ship)}` : ' · 무료배송');
+    const short = (ship ? `배송비 ${won(ship)} 포함` : '무료배송') + (tier === 2 ? ' · 🎁 스티커 증정' : '');
+    document.getElementById('breakdown').innerHTML = `<span class="pc">${full}</span><span class="mo">${short}</span>`;
   }
   document.getElementById('minus').onclick = () => { qty = Math.max(1, qty - 1); render(); };
   document.getElementById('plus').onclick = () => { qty = Math.min(20, qty + 1); render(); };
@@ -1401,7 +1495,8 @@
     const id = a.getAttribute('href').slice(1), t = id ? document.getElementById(id) : document.body;
     if (!t) return;
     e.preventDefault();
-    t.scrollIntoView({ behavior: 'smooth' });
+    if (window.toralJump) window.toralJump(id ? t.getBoundingClientRect().top + scrollY - 64 : 0);
+    else t.scrollIntoView({ behavior: 'smooth' });
   });
 
   // ── 첫 화면 3단계 스크롤 연출 ──
@@ -1651,6 +1746,7 @@
       const r = fx.getBoundingClientRect(), dist = Math.max(1, fx.offsetHeight - pin.offsetHeight);
       const p = (navH - r.top) / dist, next = p < at2 ? '1' : p < at3 ? '2' : p < at4 ? '3' : p < at5 ? '4' : p < at6 ? '5' : p < at7 ? '6' : p < at8 ? '7' : '8';
       fx.closest('.features').classList.toggle('live', r.top <= navH + 2);
+      document.body.classList.toggle('atshop', next === '8' && r.bottom > innerHeight * 0.6);
       document.body.classList.toggle('docked', p >= at8);          // 펀딩 화면부터 끝까지
       if (next !== step || force === true) { step = next; layout(); }
     }
@@ -1665,23 +1761,25 @@
     // 메뉴·버튼의 '제품 특징 / 가격 / 펀딩'은 고정 화면 안의 해당 단계로 이동
     const spot = { '#features': 155, '#notify': 520, '#shop': 625 };
     const yOf = units => fx.getBoundingClientRect().top + scrollY - navH + (fx.offsetHeight - pin.offsetHeight) * (units / SPAN);
-    window.toralGoShop = () => scrollTo({ top: yOf(spot['#shop']), behavior: 'smooth' });
+    const move = y => window.toralJump ? window.toralJump(y) : scrollTo({ top: y, behavior: 'smooth' });
+    window.toralGoShop = () => move(yOf(spot['#shop']));
     window.toralYOf = yOf;
     window.toralFullY = () => yOf(461);                     // 오른쪽 위 배터리가 99%가 되는 지점(가격 화면)
     Object.keys(spot).forEach(h => document.querySelectorAll(`a[href="${h}"]`).forEach(a => a.addEventListener('click', e => {
       e.preventDefault(); e.stopPropagation();
-      scrollTo({ top: yOf(spot[h]), behavior: 'smooth' });
+      move(yOf(spot[h]));
     })));
     if (spot[location.hash]) addEventListener('load', () => setTimeout(() => scrollTo({ top: yOf(spot[location.hash]), behavior: 'instant' }), 100));
   })();
 
-  // ── 터치 화면: 한 번 밀면 한 화면씩 (빠르게 휙 밀어도 여러 컷이 지나가지 않게) ──
+  // ── 터치 화면: 한 번 밀면 한 화면씩. 화면을 끌고 가지 않고, 자리를 바로 옮긴 뒤 화면 전환 효과로 이어 줌 ──
   (() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const navH = 64, intro = document.getElementById('intro'), pin = document.getElementById('introPin'), story = document.getElementById('storyScroll');
     if (!intro || !story || !window.toralYOf) return;
+    const root = document.documentElement;
     const top = el => el.getBoundingClientRect().top + scrollY;
-    const maxY = () => document.documentElement.scrollHeight - innerHeight;
+    const maxY = () => root.scrollHeight - innerHeight;
     // 멈춰 설 위치 목록: 첫 화면 → 방전의 순간들(제목, 컷 1·2·3) → 고정 화면 8단계 → 아래 구간
     function stops() {
       const list = [0];
@@ -1703,41 +1801,85 @@
       return list.map(y => Math.round(Math.min(Math.max(y, 0), maxY()))).sort((a, b) => a - b)
         .filter((y, i, a) => i === 0 || y - a[i - 1] > 24);
     }
-    let busy = false, raf = 0, timer = 0;
-    function glide(to) {
-      const from = scrollY, t0 = performance.now(), dur = 520;
+    const EASE = 'cubic-bezier(.22,.8,.24,1)', LOCK = 420;
+    const pins = [document.querySelector('.story-sticky'), document.getElementById('fxPin')];
+    const flow = [...document.querySelectorAll('.shop-more, .wall, #faq, .final-cta, footer')];
+    const features = document.getElementById('features');
+    let busy = false, queued = 0, anims = [];
+    const play = (el, frames, ms) => { if (el.animate) anims.push(el.animate(frames, { duration: ms, easing: EASE })); };
+    // 위치를 잴 때는 진행 중인 전환 효과를 먼저 끝냄(효과로 밀린 만큼 틀리게 재지 않도록)
+    const settle = () => { anims.forEach(an => an.cancel()); anims = []; };
+    function jump(to) {
+      settle();
+      to = Math.round(Math.min(Math.max(to, 0), maxY()));
+      const from = scrollY;
+      if (Math.abs(to - from) < 2) return false;
+      const before = pins.map(el => el.getBoundingClientRect().top);
+      const shown = pins.map(el => getComputedStyle(el).visibility === 'visible');
+      const normal = Math.max(from, to) > window.toralYOf(625) + 8;       // 고정 화면 아래의 일반 구간
+      scrollTo({ top: to, behavior: 'instant' });
+      dispatchEvent(new Event('scroll'));                                  // 단계 표시를 바로 갱신
+      if (normal) {
+        // 일반 구간: 새 화면이 아래(위)에서 한 번에 미끄러져 들어옴
+        const limit = innerHeight - navH, cut = v => Math.max(-limit, Math.min(limit, v));
+        const slide = (el, d) => play(el, [{ translate: '0 ' + cut(d) + 'px' }, { translate: '0 0' }], LOCK);
+        flow.forEach(el => slide(el, to - from));
+        slide(features, before[1] - pins[1].getBoundingClientRect().top);
+      } else {
+        // 고정 화면끼리: 사라지는 화면은 제자리에 둔 채 서서히 사라지게
+        pins.forEach((el, i) => {
+          const d = before[i] - el.getBoundingClientRect().top;
+          const leaving = shown[i] && !el.closest('section').classList.contains('live');
+          if (leaving && Math.abs(d) > 1) play(el, [{ translate: '0 ' + d + 'px' }, { translate: '0 ' + d + 'px' }], 460);
+        });
+      }
       busy = true;
-      const done = () => { cancelAnimationFrame(raf); clearTimeout(timer); scrollTo({ top: to, behavior: 'instant' }); busy = false; };
-      const frame = now => {
-        const k = Math.min(1, Math.max(0, now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        if (k >= 1) return done();
-        scrollTo({ top: from + (to - from) * e, behavior: 'instant' });
-        raf = requestAnimationFrame(frame);
-      };
-      raf = requestAnimationFrame(frame);
-      timer = setTimeout(done, dur + 120);
+      setTimeout(() => { settle(); busy = false; const q = queued; queued = 0; if (q) page(q); }, LOCK);
+      return true;
     }
     function page(dir) {
-      if (busy) return;
+      if (busy) { queued = dir; return; }                    // 전환 중에 민 것은 한 번까지 이어서 처리
+      settle();
       const list = stops(), y = scrollY;
       const to = dir > 0 ? list.find(v => v > y + 12) : [...list].reverse().find(v => v < y - 12);
-      if (to !== undefined) glide(to);
+      if (to !== undefined) jump(to);
     }
-    let sx = 0, sy = 0, axis = '', used = false;
-    const zoomed = () => window.visualViewport && visualViewport.width < document.documentElement.clientWidth * 0.95;     // 손가락으로 확대해서 볼 때는 자유롭게
+    if (matchMedia('(pointer: coarse)').matches) {
+      root.classList.add('deck');
+      window.toralJump = jump;
+    }
+    let sx = 0, sy = 0, dx = 0, dy = 0, t0 = 0, axis = 'free', used = false;
+    const zoomed = () => !!window.visualViewport && visualViewport.width < root.clientWidth * 0.95;     // 손가락으로 확대해서 볼 때는 자유롭게
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => root.classList.toggle('zoomed', zoomed()));
     addEventListener('touchstart', e => {
       axis = e.touches.length === 1 && !zoomed() ? '' : 'free';
-      used = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      used = false; dx = dy = 0; t0 = Date.now(); sx = e.touches[0].clientX; sy = e.touches[0].clientY;
     }, { passive: true });
     addEventListener('touchmove', e => {
       if (e.touches.length > 1) axis = 'free';
       if (axis === 'free') return;
-      const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
-      if (!axis) axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'free' : 'y';          // 좌우로 미는 건 토랄 돌려보기 등에 맡김
-      if (axis !== 'y') return;
-      if (e.cancelable) e.preventDefault();
-      if (!used && Math.abs(dy) > 28) { used = true; page(dy < 0 ? 1 : -1); }      // 한 번의 터치 = 한 화면
+      dx = e.touches[0].clientX - sx; dy = e.touches[0].clientY - sy;
+      if (e.cancelable && Math.abs(dy) >= Math.abs(dx)) e.preventDefault();       // 손가락을 따라 화면이 끌려가지 않게
+      if (!axis && Math.max(Math.abs(dx), Math.abs(dy)) > 8) axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'free' : 'y';   // 좌우로 미는 건 토랄 돌려보기 등에 맡김
+      if (axis === 'y' && !used && Math.abs(dy) > 24) { used = true; page(dy < 0 ? 1 : -1); }      // 한 번의 터치 = 한 화면
     }, { passive: false });
+    addEventListener('touchend', () => {                       // 짧고 빠르게 튕긴 것도 넘김
+      if (axis === 'y' && !used && Math.abs(dy) > 10 && Date.now() - t0 < 300) { used = true; page(dy < 0 ? 1 : -1); }
+    }, { passive: true });
+    // 화면 크기가 바뀌면 보던 화면 위치에 다시 맞춤
+    let at = 0, wait = 0;
+    addEventListener('scroll', () => {
+      if (!root.classList.contains('deck')) return;
+      clearTimeout(wait);
+      wait = setTimeout(() => { const l = stops(); at = l.reduce((best, v, i) => Math.abs(v - scrollY) < Math.abs(l[best] - scrollY) ? i : best, 0); }, LOCK + 200);
+    }, { passive: true });
+    let snap = 0;
+    addEventListener('resize', () => {
+      if (!root.classList.contains('deck') || zoomed() || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+      const keep = at;
+      clearTimeout(snap);
+      snap = setTimeout(() => { const l = stops(); scrollTo({ top: l[Math.min(keep, l.length - 1)], behavior: 'instant' }); }, 80);
+    });
   })();
 
   // 아이폰 인앱 브라우저처럼 resize 알림 없이 화면 크기가 바뀌는 경우: 직접 확인해서 배치를 다시 계산
