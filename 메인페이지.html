@@ -493,11 +493,11 @@
   .hero-title{width:fit-content;position:relative;z-index:2}
   .intro-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--ink-soft);white-space:nowrap;animation:hintBob 1.6s ease-in-out infinite;z-index:4}
   @keyframes hintBob{50%{margin-bottom:-6px}}
-  .intro.ready .fund-top{transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+  .intro.ready .fund-top{transition:top .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
   .intro.ready .hero-title{transition:transform .75s cubic-bezier(.2,.85,.2,1),opacity .45s ease}
   .intro.ready .hero-more{transition:transform .8s cubic-bezier(.2,.85,.2,1) .12s,opacity .55s ease .12s,visibility .9s}
   .intro.ready .stage{transition:transform .8s cubic-bezier(.2,.85,.2,1) .12s,opacity .55s ease .12s,visibility .9s}
-  .intro:not([data-step="0"]) .fund-top{opacity:0;transform:translateY(-130%);pointer-events:none}
+  .intro:not([data-step="0"]) .fund-top{top:8px;transform:none}
   .intro[data-step="0"] .hero-title{opacity:0;transform:translate(var(--tx,0px),calc(var(--ty,0px) + 70px)) scale(var(--ts,1.4))}
   .intro[data-step="1"] .hero-title{transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--ts,1.4))}
   .intro:not([data-step="2"]) .hero-more{opacity:0;transform:translateX(-70vw);visibility:hidden}
@@ -527,6 +527,26 @@
   .nointro .intro .hero{position:relative;padding:72px 0 96px}
   .nointro .intro-hint{display:none}
   .nointro .intro .marquee{position:static;transform:none;opacity:1}
+  /* ── 위에 남는 작은 펀딩 게이지 (첫 화면 + 펀딩 화면부터) ── */
+  .intro:not([data-step="0"]) .fund-top .fund-status,.fund-top.mini .fund-status{padding:9px 18px 8px;border-radius:14px}
+  .intro:not([data-step="0"]) .fund-top .fs-top>b,.fund-top.mini .fs-top>b{font-size:21px;line-height:1.3}
+  .intro:not([data-step="0"]) .fund-top .fs-back,.fund-top.mini .fs-back{font-size:12px}
+  .intro:not([data-step="0"]) .fund-top .fs-back b,.fund-top.mini .fs-back b{font-size:14px}
+  .intro:not([data-step="0"]) .fund-top #fsDday,.fund-top.mini .id-fsDday{font-size:12px;padding:2px 10px}
+  .intro:not([data-step="0"]) .fund-top .fs-bar,.fund-top.mini .fs-bar{height:8px;margin-top:5px}
+  .intro:not([data-step="0"]) .fund-top .fs-marks,.fund-top.mini .fs-marks{height:30px;margin-top:4px}
+  .intro:not([data-step="0"]) .fund-top .fs-mark,.fund-top.mini .fs-mark{line-height:1.2}
+  .intro:not([data-step="0"]) .fund-top .fs-mark small,.fund-top.mini .fs-mark small{font-size:11px}
+  .intro:not([data-step="0"]) .fund-top .fs-mark b,.fund-top.mini .fs-mark b{font-size:13px}
+  .fund-dock{position:fixed;left:0;right:0;top:64px;z-index:45;padding:8px 0;background:var(--cream);box-shadow:0 12px 22px -18px rgba(58,46,38,.55);transform:translateY(-100%);opacity:0;visibility:hidden;transition:transform .45s ease,opacity .3s ease,visibility .45s;pointer-events:none}
+  .fund-dock .fund-top{padding-top:0}
+  .fund-dock .id-fsDday{font-weight:700;background:var(--ink);color:var(--cream);border-radius:999px;white-space:nowrap}
+  body.docked .fund-dock{transform:none;opacity:1;visibility:visible}
+  .batt{transition:top .45s ease}
+  body.docked .batt,body.introtop .batt{top:calc(64px + var(--dock,108px) + 8px)}
+  .batt{transition:top .45s ease,opacity .3s ease}
+  @media (max-width:900px){body.introtop .batt{opacity:0}}
+
   .fund-status.top{margin:0;background:var(--paper);border:1px solid var(--line)}
   .rewards{flex-direction:column}
   .rewards label{align-items:flex-start;padding:16px 18px}
@@ -1110,7 +1130,7 @@
     function roulette() {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       cancelRoulette(); clearInterval(timer);
-      const TURNS = 4, DUR = 3400, OVER = 16, target = TURNS * 360, t0 = performance.now();
+      const TURNS = 1, DUR = 1700, OVER = 12, target = TURNS * 360, t0 = performance.now();
       box.classList.add('spinning'); ang = 0; render(false);
       spinTimer = setInterval(() => {
         const t = Math.min(1, (performance.now() - t0) / DUR);
@@ -1246,14 +1266,17 @@
       const W = pin.clientWidth, H = pin.clientHeight;
       const mq = pin.querySelector('.marquee'), hero = wrap.parentElement;
       hero.style.bottom = (mq ? mq.offsetHeight : 0) + 'px';       // 아래 흐르는 문구 띠 자리를 비움
-      const fit = Math.min(1, (hero.clientHeight - 16) / wrap.offsetHeight);
+      const gauge = pin.querySelector('.fund-top');
+      gauge.classList.add('mini'); const gh = gauge.offsetHeight + 8; gauge.classList.remove('mini');
+      hero.style.top = gh + 'px';                                    // 위에 남는 게이지 자리를 비움
+      const fit = Math.min(1, (hero.clientHeight - 8) / wrap.offsetHeight);
       wrap.style.setProperty('--fit', fit.toFixed(3));
       const [wx, wy] = offset(wrap), [tx, ty] = offset(title);
       const wcx = wx + wrap.offsetWidth / 2, wcy = wy + wrap.offsetHeight / 2;
       const cx = wcx + (tx + title.offsetWidth / 2 - wcx) * fit, cy = wcy + (ty + title.offsetHeight / 2 - wcy) * fit;
-      const big = Math.min(1.9, W * 0.9 / title.offsetWidth, H * 0.7 / title.offsetHeight);
+      const big = Math.min(1.9, W * 0.9 / title.offsetWidth, (H - gh) * 0.7 / title.offsetHeight);
       title.style.setProperty('--tx', ((W / 2 - cx) / fit).toFixed(1) + 'px');
-      title.style.setProperty('--ty', ((H / 2 - cy) / fit).toFixed(1) + 'px');
+      title.style.setProperty('--ty', ((gh + (H - gh) / 2 - cy) / fit).toFixed(1) + 'px');
       title.style.setProperty('--ts', (big / fit).toFixed(3));
     }
     function update() {
@@ -1261,6 +1284,7 @@
       const p = (64 - intro.getBoundingClientRect().top) / dist;
       const step = p < 0.07 ? '0' : p < 0.5 ? '1' : '2';
       if (intro.dataset.step !== step) intro.dataset.step = step;
+      document.body.classList.toggle('introtop', step !== '0' && document.getElementById('storyScroll').getBoundingClientRect().top > 66);   // 위에 남은 게이지와 배터리가 겹치지 않게
     }
     const all = () => { measure(); update(); };
     all();
@@ -1365,6 +1389,30 @@
     };
   }
 
+  // ── 펀딩 화면부터 상단에 남는 게이지 ──
+  const fundDock = (() => {
+    const src = document.getElementById('fundStatus');
+    const dock = document.createElement('div'); dock.className = 'fund-dock'; dock.setAttribute('aria-hidden', 'true');
+    const inner = document.createElement('div'); inner.className = 'wrap fund-top mini'; dock.appendChild(inner);
+    document.body.appendChild(dock);
+    function sync() {                                    // 첫 화면 게이지의 값을 그대로 복사
+      const c = src.cloneNode(true);
+      [c, ...c.querySelectorAll('[id]')].forEach(el => { if (el.id) { el.classList.add('id-' + el.id); el.removeAttribute('id'); } });
+      inner.replaceChildren(c);
+      const fill = c.querySelector('.id-fsBar'), box = c.querySelector('.id-fsRaisedBox'), goal = c.querySelector('.id-fsGoalBox'), bar = fill.parentElement;
+      const pct = parseFloat(document.getElementById('fsBar').style.width) || 0;
+      fill.style.transition = box.style.transition = 'none';
+      box.style.left = Math.min(Math.max(bar.clientWidth * pct / 100 - box.offsetWidth / 2, 0), Math.max(0, bar.clientWidth - goal.offsetWidth - box.offsetWidth - 12)) + 'px';
+      document.documentElement.style.setProperty('--dock', dock.offsetHeight + 'px');
+    }
+    sync(); setTimeout(sync, 600);
+    addEventListener('resize', sync); addEventListener('load', sync);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches)       // 고정 연출이 없을 때는 펀딩 구간부터
+      addEventListener('scroll', () => document.body.classList.toggle('docked', document.getElementById('shop').getBoundingClientRect().top <= innerHeight * 0.5), { passive: true });
+    return { height: () => dock.offsetHeight };
+  })();
+
   // ── 문구 크게 → 아래에 제목 → 문구는 위로 사라지고 제목 아래 토랄 돌려보기 (한 화면) ──
   (() => {
     const fx = document.getElementById('fx');
@@ -1387,7 +1435,10 @@
       const qw = q.offsetWidth, qh = q.offsetHeight;
       [[spec, '4'], [gl, '5'], [pl, '67'], [sl, '8']].forEach(([el, n]) => {
         el.classList.toggle('on', n.includes(step));
-        const c = el.firstElementChild; c.style.zoom = ''; if (c.offsetHeight > H - 24) c.style.zoom = ((H - 24) / c.offsetHeight).toFixed(3);
+        const under = el === sl ? fundDock.height() : 0;           // 펀딩 화면은 위의 게이지만큼 내림
+        el.style.top = under ? under + 'px' : '';
+        const room = H - under - (under ? 16 : 24);
+        const c = el.firstElementChild; c.style.zoom = ''; if (c.offsetHeight > room) c.style.zoom = (room / c.offsetHeight).toFixed(3);
       });
       writer.set(step === '5');
       price.measure(W, H);
@@ -1432,6 +1483,7 @@
       const r = fx.getBoundingClientRect(), dist = Math.max(1, fx.offsetHeight - pin.offsetHeight);
       const p = (navH - r.top) / dist, next = p < at2 ? '1' : p < at3 ? '2' : p < at4 ? '3' : p < at5 ? '4' : p < at6 ? '5' : p < at7 ? '6' : p < at8 ? '7' : '8';
       fx.closest('.features').classList.toggle('live', r.top <= navH + 2);
+      document.body.classList.toggle('docked', p >= at8);          // 펀딩 화면부터 끝까지
       if (next !== step || force === true) { step = next; layout(); }
     }
     const all = () => update(true);
