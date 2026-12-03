@@ -1427,10 +1427,10 @@
     });
   }
   turn(0, true);
-  setInterval(() => {                                   // 화면에 보일 때만 4.5초마다, 글을 쓰는 동안은 멈춤
+  setInterval(() => {                                   // 화면에 보일 때만 4.5초마다(마우스가 올라가 있어도 계속), 글을 쓰는 동안은 멈춤
     const r = notesEl.getBoundingClientRect();
     const watching = !document.hidden && r.top < innerHeight * 0.8 && r.bottom > innerHeight * 0.3;
-    if (!watching || document.activeElement === document.getElementById('noteInput') || notesEl.matches(':hover') && matchMedia('(hover: hover)').matches) since = Date.now();
+    if (!watching || document.activeElement === document.getElementById('noteInput')) since = Date.now();
     else if (!calm && Date.now() - since >= 4500) turn(page + 1);
   }, 300);
   document.getElementById('noteForm').addEventListener('submit', e => {
