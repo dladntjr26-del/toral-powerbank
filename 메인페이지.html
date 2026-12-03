@@ -223,7 +223,7 @@
 
   /* 오른쪽 위 고정 배터리 게이지(스크롤할수록 충전) */
   .batt{position:fixed;top:76px;right:16px;z-index:60;display:flex;align-items:center;gap:7px;padding:7px 11px 7px 9px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 26px -14px rgba(58,46,38,.5);--p:0;pointer-events:none}
-  .batt .body{position:relative;width:42px;height:21px;border:2px solid var(--ink);border-radius:6px;padding:2px;overflow:hidden}
+  .batt .body{display:block;position:relative;width:42px;height:21px;border:2px solid var(--ink);border-radius:6px;padding:2px;overflow:hidden}
   .batt .nub{width:3px;height:9px;margin-left:-6px;background:var(--ink);border-radius:0 2px 2px 0}
   .batt .fill{display:block;height:100%;width:calc(100% * var(--p));min-width:2px;border-radius:3px;background:linear-gradient(90deg,#E9965F,var(--carrot));position:relative;overflow:hidden;transition:width .12s linear,background .3s}
   .batt .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:battShine 2.2s ease-in-out infinite}
@@ -244,6 +244,13 @@
   .batt.full .fill::after{animation-duration:1.1s}
   .batt.full em{color:#2F9A14;text-shadow:0 0 12px rgba(111,203,76,.85)}
   @keyframes battPulse{50%{box-shadow:0 0 26px 6px rgba(111,203,76,.65),0 12px 26px -14px rgba(58,46,38,.5)}}
+  .batt{font-family:inherit;color:inherit}
+  .batt .go{display:none}
+  /* 99%가 되면 누를 수 있고, 아래에 '완충하러 가기' */
+  .batt.ready{display:grid;grid-template-columns:auto auto auto;justify-content:center;gap:5px 7px;pointer-events:auto;cursor:pointer}
+  .batt.ready .go{display:block;grid-column:1/-1;font-size:13px;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap;color:#256616}
+  .batt.ready:hover{background:#fff;border-color:#5FB43C}
+  @media (max-width:560px){.batt.ready .go{font-size:11px}}
   @media (max-width:560px){.batt{top:70px;right:10px;padding:5px 8px 5px 7px}.batt .body{width:34px;height:18px}.batt em{font-size:12px;min-width:32px}}
 
 
@@ -301,34 +308,50 @@
   .fx.static .spin{--vh:420px}
 
 
-  /* ── 4단계 스펙 카드 · 5단계 마음 게이지: 같은 고정 화면에서 전환 ── */
+  /* ── 4단계 스펙 카드 · 5단계 설문 결과: 같은 고정 화면에서 전환 ── */
   .fx-pin>.fx-layer{position:absolute;inset:0;display:grid;grid-template-columns:100%;align-content:center;justify-items:center;opacity:0;visibility:hidden;translate:0 70px}
   .fx.ready .fx-pin>.fx-layer{transition:opacity .45s ease,visibility .45s,translate .6s cubic-bezier(.2,.85,.2,1)}
   .fx-pin>.fx-layer.on{opacity:1;visibility:visible;translate:0 0}
   .fx-layer>*{width:min(1120px,100% - 40px);min-width:0}
-  .fx-layer>.gauge-demo{margin:0}
-  /* 게이지: 상자 → 글씨 쓰기 → 칸 차오름 */
-  .gauge-demo.anim{opacity:0;transform:translateY(34px) scale(.94);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.85,.2,1)}
-  .gauge-demo.anim.boxed{opacity:1;transform:none}
-  .gauge-demo.anim .ch{opacity:0}
-  .gauge-demo.anim .ch.w{opacity:1;transition:opacity .16s ease}
-  .gauge-demo.anim .ch.pen{position:relative}
-  .gauge-demo.anim .ch.pen::after{content:"";position:absolute;right:-3px;top:.12em;bottom:.12em;width:2px;border-radius:2px;background:var(--carrot)}
-  .gauge-demo.anim .level .bar i,.gauge-demo.anim .level .bar i.on{position:relative;overflow:hidden;background:rgba(255,255,255,.12)}
-  .gauge-demo.anim .bar i.on::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:var(--leaf)}
-  .gauge-demo.anim .bar.low i.on::after{background:var(--carrot)}
-  .gauge-demo.anim .bar.go i.on::after{width:100%;transition:width .24s linear}
-  .gauge-demo.anim .bar.go i:nth-child(2)::after{transition-delay:.24s}
-  .gauge-demo.anim .bar.go i:nth-child(3)::after{transition-delay:.48s}
-  .gauge-demo.anim .bar.go i:nth-child(4)::after{transition-delay:.72s}
   @media (max-width:900px){
     .fx-layer>*{width:calc(100% - 24px)}
-    .fx-layer>.gauge-demo{gap:22px;padding:28px 20px}
-    .fx-layer .gauge-demo h3{font-size:24px}
-    .fx-layer .gauge-demo p{font-size:14px}
-    .fx-layer .level{grid-template-columns:1fr;gap:6px;font-size:13px}
   }
   .fx.static .fx-pin>.fx-layer{position:static;opacity:1;visibility:visible;translate:none;margin:0 auto 40px}
+
+  .fx-layer>.survey{width:min(960px,100% - 40px)}
+  /* 설문 결과: 글씨를 써 내려가는 동안 숫자와 그래프가 함께 차오름 */
+  .survey{--hot:#FF5C0A;color:#141211;text-align:left}
+  .survey .sv-eye{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;letter-spacing:.08em}
+  .survey .sv-eye::before{content:"";width:28px;height:3px;border-radius:2px;background:var(--hot)}
+  .survey h3{font-family:inherit;font-weight:800;font-size:46px;line-height:1.25;letter-spacing:-.035em;margin:14px 0 16px;word-break:keep-all}
+  .survey .sv-note{display:inline-block;padding:7px 16px;border-radius:99px;background:#FBE0CF;color:#B8430A;font-size:14px;font-weight:600;word-break:keep-all}
+  .survey .sv-list{list-style:none;margin:28px 0 0;padding:0}
+  .survey .sv-row{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:center;padding:22px 0;border-top:1px solid #DDD3C4}
+  .survey .sv-num{font-size:78px;font-weight:800;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+  .survey .sv-num small{font-size:.38em;margin-left:3px;letter-spacing:0}
+  .survey .sv-text{font-size:18px;font-weight:600;line-height:1.55;word-break:keep-all}
+  .survey .sv-bar{height:8px;margin-top:14px;border-radius:99px;background:#D6D0C8;overflow:hidden}
+  .survey .sv-bar i{display:block;height:100%;width:var(--v);border-radius:99px;background:var(--hot)}
+  .survey.anim .ch{opacity:0}
+  .survey.anim .ch.w{opacity:1;transition:opacity .14s ease}
+  .survey.anim .ch.pen{position:relative}
+  .survey.anim .ch.pen::after{content:"";position:absolute;right:-3px;top:.12em;bottom:.12em;width:2px;border-radius:2px;background:var(--hot)}
+  .survey.anim .sv-note{opacity:0;transition:opacity .3s ease}
+  .survey.anim .sv-row{opacity:0;transform:translateY(16px);transition:opacity .3s ease,transform .45s cubic-bezier(.2,.85,.2,1)}
+  .survey.anim .sv-note.in,.survey.anim .sv-row.in{opacity:1;transform:none}
+  .survey.anim .sv-bar i{width:0}
+  .survey.anim .sv-row.in .sv-bar i{width:var(--v);transition:width .95s cubic-bezier(.25,.7,.3,1) .05s}
+  @media (max-width:900px){
+    .fx-layer>.survey{width:calc(100% - 36px)}
+    .survey .sv-eye{font-size:12px}
+    .survey h3{font-size:clamp(22px,6.6vw,38px);margin:10px 0 12px}
+    .survey .sv-note{font-size:12px;padding:6px 12px}
+    .survey .sv-list{margin-top:20px}
+    .survey .sv-row{grid-template-columns:92px minmax(0,1fr);gap:14px;padding:18px 0}
+    .survey .sv-num{font-size:44px}
+    .survey .sv-text{font-size:13.5px}
+    .survey .sv-bar{height:6px;margin-top:10px}
+  }
 
   /* ── 6단계 가격 문구 크게 · 7단계 정가 → 할인 카드 → 알림 버튼 ── */
   .fx-layer>.notify{position:relative;padding:0}
@@ -427,16 +450,6 @@
     .story:not(.live) .story-sticky>.wrap,.features:not(.live) .fx-pin>.story-quote{translate:none}
   }
 
-  .gauge-demo{margin-top:64px;background:var(--ink);color:var(--cream);border-radius:28px;padding:48px;display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}
-  .gauge-demo h3{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.35}
-  .gauge-demo p{color:#CDBFAE;margin-top:12px}
-  .levels{display:grid;gap:12px}
-  .level{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:center;font-size:15px}
-  .level .bar{display:flex;gap:6px}
-  .level .bar i{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.12)}
-  .level .bar i.on{background:var(--leaf)}
-  .level .bar.low i.on{background:var(--carrot)}
-  .level span{color:#CDBFAE}
 
   /* shop */
   .shop{background:var(--paper)}
@@ -653,13 +666,12 @@
   @media (max-width:900px){
     .nav ul{display:none}
     .hero{padding:40px 0 72px}
-    .hero .wrap,.shop .box,.two,.gauge-demo,.feat-photo{grid-template-columns:1fr}
+    .hero .wrap,.shop .box,.two,.feat-photo{grid-template-columns:1fr}
     .pin{font-size:12px}
     .stage{min-height:460px;order:-1}
     .panels{grid-template-columns:1fr;max-width:420px;margin:0 auto}
     .features .grid{grid-template-columns:1fr 1fr}
     .shop .preview{min-height:480px}
-    .gauge-demo{padding:32px 24px}
     .final-cta .rabbit{width:120px;opacity:.5}
     .wall .form{flex-direction:column}
     section{padding:80px 0}
@@ -678,7 +690,7 @@
 </head>
 <body>
 
-<div class="batt" id="batt" aria-hidden="true"><div class="body"><i class="fill"></i><b class="bolt">⚡</b></div><span class="nub"></span><em id="battPct">0%</em></div>
+<button type="button" class="batt" id="batt" disabled><span class="body" aria-hidden="true"><i class="fill"></i><b class="bolt">⚡</b></span><span class="nub" aria-hidden="true"></span><em id="battPct">0%</em><span class="go">완충하러 가기</span></button>
 <nav class="nav" id="nav">
   <div class="wrap">
     <a href="#" class="logo"><img src="assets/toral-face-new.png" alt="토랄 얼굴">Toral</a>
@@ -830,19 +842,25 @@
       <p class="pr-hint">좌우로 끌어서 돌려보세요</p>
     </div>
       </div>
-      <div class="fx-layer" id="fxGauge">
-    <div class="gauge-demo" id="gaugeDemo">
-      <div>
-        <span class="eyebrow">Toral Gauge</span>
-        <h3>등 불빛으로<br>토랄의 마음 상태를 알려줘요</h3>
-        <p>남은 용량이 그냥 숫자가 아니라 오늘의 기분이에요. 등의 숫자가 줄어들기 시작하면, 폰도 당신도 잠깐 쉬었다 가요.</p>
-      </div>
-      <div class="levels">
-        <div class="level"><span>100% · 오늘 뭐든 해낼 기분</span><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
-        <div class="level"><span>75% · 자소서 술술 써지는 중</span><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
-        <div class="level"><span>50% · 숨 고르며 면접 대기</span><div class="bar"><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
-        <div class="level"><span>25% · 잠깐 쉬어갈 타이밍</span><div class="bar low"><i class="on"></i><i></i><i></i><i></i></div></div>
-      </div>
+      <div class="fx-layer" id="fxSurvey">
+    <div class="survey" id="surveyDemo">
+      <span class="sv-eye">설문 결과</span>
+      <h3>설문 응답자 73%가 지금<br>취업 준비 중이라고 답했어요.</h3>
+      <span class="sv-note">토랄 굿즈 설문조사 결과를 바탕으로 제작했어요</span>
+      <ul class="sv-list">
+        <li class="sv-row" style="--v:78%">
+          <b class="sv-num"><span>78</span><small>%</small></b>
+          <div><p class="sv-text">면접준비, 이동, 인강 중 폰이 방전된 적 있다고 답했어요.</p><div class="sv-bar" aria-hidden="true"><i></i></div></div>
+        </li>
+        <li class="sv-row" style="--v:84%">
+          <b class="sv-num"><span>84</span><small>%</small></b>
+          <div><p class="sv-text">보조배터리에 타이머나 녹음기 기능이 있으면 좋겠다고 답했어요.<br>둘 다 필요하다는 답은 52%예요.</p><div class="sv-bar" aria-hidden="true"><i></i></div></div>
+        </li>
+        <li class="sv-row" style="--v:62%">
+          <b class="sv-num"><span>62</span><small>%</small></b>
+          <div><p class="sv-text">오브제로도 사용할 수 있는 특별한 디자인이었으면 좋겠다고 답했어요.</p><div class="sv-bar" aria-hidden="true"><i></i></div></div>
+        </li>
+      </ul>
     </div>
       </div>
       <div class="fx-layer" id="fxPrice">
@@ -980,7 +998,7 @@
     <p class="hand" style="font-size:30px;margin:0 0 8px">합격 소식보다 먼저 도착할게요</p>
     <h2>지친 하루 끝,<br>토랄 하나 충전해 두세요.</h2>
     <p>선착순 240명 25,245원 · 알림 신청자는 23,983원</p>
-    <a href="#shop" class="btn">펀딩 참여하기 →</a>
+    <a href="#shop" class="btn">완충하러 가기 →</a>
   </div>
   <img class="rabbit" src="assets/product-new.webp" alt="" aria-hidden="true">
 </section>
@@ -1183,14 +1201,15 @@
     const b = document.getElementById('batt'), t = document.getElementById('battPct');
     if (!b) return;
     const upd = () => {
-      // 펀딩(리워드 선택) 구간이 화면에 들어오면 100%가 되도록
-      const sh = document.getElementById('shop');
-      const max = window.toralShopY ? window.toralShopY()
-        : sh ? sh.getBoundingClientRect().top + scrollY - innerHeight * 0.3 : document.documentElement.scrollHeight - innerHeight;
-      const p = max > 0 ? Math.min(.99, Math.max(0, scrollY / max)) : 0, pct = Math.round(p * 100);   // 99%까지만, 완충은 펀딩으로
-      b.style.setProperty('--p', p); t.textContent = pct >= 100 ? '완충!' : pct + '%'; b.classList.remove('low', 'mid', 'high', 'full'); b.classList.add(pct >= 100 ? 'full' : pct >= 60 ? 'high' : pct >= 15 ? 'mid' : 'low');
+      // 가격 화면(정가 → 얼리버드)에 도착하면 99%
+      const pr = document.getElementById('notify');
+      const max = window.toralFullY ? window.toralFullY()
+        : pr ? pr.getBoundingClientRect().top + scrollY - innerHeight * 0.3 : document.documentElement.scrollHeight - innerHeight;
+      const p = max <= 0 ? 0 : scrollY >= max - 2 ? .99 : Math.max(0, scrollY / max) * .98, pct = Math.round(p * 100);   // 99%까지만, 완충은 펀딩으로
+      b.style.setProperty('--p', p); t.textContent = pct >= 100 ? '완충!' : pct + '%'; b.classList.toggle('ready', pct >= 99); b.disabled = pct < 99; b.classList.remove('low', 'mid', 'high', 'full'); b.classList.add(pct >= 100 ? 'full' : pct >= 60 ? 'high' : pct >= 15 ? 'mid' : 'low');
     };
     addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+    b.onclick = () => document.getElementById('buyBtn').click();       // '완충하러 가기' = 펀딩 참여
   })();
 
   // ── 스토리: 화면 고정 → 제목이 가운데 크게 → 위로 올라가며 한 컷씩 바로 등장 ──
@@ -1326,8 +1345,8 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
   })();
 
-  // ── 마음 게이지 연출: 상자가 먼저 뜨고, 글씨를 써 내려가며, 칸이 차오름 ──
-  function gaugeWriter(box) {
+  // ── 설문 결과 연출: 제목을 써 내려가며, 줄마다 숫자·그래프·설명이 동시에 채워짐 ──
+  function surveyWriter(box) {
     const wrapChars = el => {
       const out = [];
       const walk = node => [...node.childNodes].forEach(n => {
@@ -1340,46 +1359,57 @@
       walk(el);
       return out;
     };
-    const plan = [], bars = [];
-    let t = 550;                                   // 상자가 먼저 뜨는 시간
-    const write = (el, per, pause) => { wrapChars(el).forEach(c => { plan.push([t, c]); t += per; }); t += pause; };
-    write(box.querySelector('.eyebrow'), 30, 100);
-    write(box.querySelector('h3'), 60, 180);
-    write(box.querySelector('p'), 16, 200);
-    box.querySelectorAll('.level').forEach(l => {
-      write(l.querySelector('span'), 20, 0);
-      bars.push([t, l.querySelector('.bar')]); t += 260;
+    // 글 한 덩어리마다 펜 하나: 여러 줄이 동시에 써짐
+    const stream = (el, start, per) => ({ start, per, chars: wrapChars(el) });
+    const note = box.querySelector('.sv-note'), rows = [...box.querySelectorAll('.sv-row')];
+    const streams = [
+      stream(box.querySelector('.sv-eye'), 60, 30),
+      stream(box.querySelector('h3'), 120, 28),
+      stream(note, 420, 16)
+    ];
+    const items = rows.map((el, k) => {
+      const at = 380 + k * 240, num = el.querySelector('.sv-num span');
+      streams.push(stream(el.querySelector('.sv-text'), at + 80, 17));
+      return { el, at, num, goal: +num.textContent };
     });
-    const total = t + 100;
-    let on = false, timer = 0, pen = null;
+    const total = Math.max(...streams.map(q => q.start + q.per * q.chars.length), ...items.map(i => i.at + 1000)) + 100;
+    let on = false, raf = 0, timer = 0;
+    function stop() { clearInterval(raf); clearTimeout(timer); }
     function reset() {
-      clearInterval(timer); timer = 0; pen = null;
-      box.classList.remove('boxed');
-      plan.forEach(([, c]) => c.classList.remove('w', 'pen'));
-      bars.forEach(([, b]) => b.classList.remove('go'));
+      stop();
+      streams.forEach(q => { q.i = 0; q.chars.forEach(c => c.classList.remove('w', 'pen')); });
+      note.classList.remove('in');
+      items.forEach(i => { i.el.classList.remove('in'); i.num.textContent = 0; });
     }
     function play() {
       reset();
       const t0 = performance.now();
-      let ci = 0, bi = 0;
       void box.offsetWidth;
-      box.classList.add('boxed');
-      timer = setInterval(() => {
+      raf = setInterval(() => {
         const e = performance.now() - t0;
-        while (ci < plan.length && plan[ci][0] <= e) {
-          if (pen) pen.classList.remove('pen');
-          pen = plan[ci++][1]; pen.classList.add('w', 'pen');
-        }
-        while (bi < bars.length && bars[bi][0] <= e) bars[bi++][1].classList.add('go');
-        if (e > total) { clearInterval(timer); if (pen) pen.classList.remove('pen'); }
+        if (e >= 400) note.classList.add('in');
+        streams.forEach(q => {
+          while (q.i < q.chars.length && q.start + q.per * q.i <= e) {
+            if (q.i) q.chars[q.i - 1].classList.remove('pen');
+            q.chars[q.i++].classList.add('w', 'pen');
+          }
+          if (q.i === q.chars.length && e > q.start + q.per * q.i + 120) q.chars[q.i - 1].classList.remove('pen');
+        });
+        items.forEach(i => {
+          if (e < i.at) return;
+          i.el.classList.add('in');
+          const k = Math.min(1, (e - i.at) / 950);
+          i.num.textContent = Math.round(i.goal * (1 - Math.pow(1 - k, 3)));
+        });
+        if (e > total) clearInterval(raf);
       }, 16);
     }
     return {
       set(v) {
         if (v === on) return;
         on = v;
-        if (!box.classList.contains('anim')) box.classList.add('anim');
-        v ? play() : (clearInterval(timer), timer = setTimeout(reset, 450));   // 사라지는 동안은 그대로 둠
+        box.classList.add('anim');
+        if (v) play(); else { stop(); timer = setTimeout(reset, 450); }   // 사라지는 동안은 그대로 둠
       }
     };
   }
@@ -1452,8 +1482,8 @@
     const navH = 64, SPAN = 680, at8 = 570 / SPAN, at2 = 44 / SPAN, at3 = 110 / SPAN, at4 = 200 / SPAN, at5 = 290 / SPAN, at6 = 390 / SPAN, at7 = 460 / SPAN;
     const sl = document.getElementById('fxShop');
     const pl = document.getElementById('fxPrice'), price = priceShow(document.getElementById('notify'));
-    const spec = document.getElementById('fxSpec'), gl = document.getElementById('fxGauge');
-    const writer = gaugeWriter(document.getElementById('gaugeDemo'));
+    const spec = document.getElementById('fxSpec'), sv = document.getElementById('fxSurvey');
+    const writer = surveyWriter(document.getElementById('surveyDemo'));
     let step = '';
     const put = (el, y, s, o) => {
       el.style.transform = `translate(-50%, ${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
@@ -1463,7 +1493,7 @@
       const W = pin.clientWidth, H = pin.clientHeight, narrow = innerWidth <= 900;
       fx.dataset.step = step;
       const qw = q.offsetWidth, qh = q.offsetHeight;
-      [[spec, '4'], [gl, '5'], [pl, '67'], [sl, '8']].forEach(([el, n]) => {
+      [[spec, '4'], [sv, '5'], [pl, '67'], [sl, '8']].forEach(([el, n]) => {
         el.classList.toggle('on', n.includes(step));
         const under = el === sl ? fundDock.height() : 0;           // 펀딩 화면은 위의 게이지만큼 내림
         el.style.top = under ? under + 'px' : '';
@@ -1527,7 +1557,8 @@
     // 메뉴·버튼의 '제품 특징 / 가격 / 펀딩'은 고정 화면 안의 해당 단계로 이동
     const spot = { '#features': 155, '#notify': 520, '#shop': 625 };
     const yOf = units => fx.getBoundingClientRect().top + scrollY - navH + (fx.offsetHeight - pin.offsetHeight) * (units / SPAN);
-    window.toralShopY = () => yOf(570);                     // 오른쪽 위 배터리가 100%가 되는 지점
+    window.toralShopY = () => yOf(570);
+    window.toralFullY = () => yOf(461);                     // 오른쪽 위 배터리가 99%가 되는 지점(가격 화면)
     Object.keys(spot).forEach(h => document.querySelectorAll(`a[href="${h}"]`).forEach(a => a.addEventListener('click', e => {
       e.preventDefault(); e.stopPropagation();
       scrollTo({ top: yOf(spot[h]), behavior: 'smooth' });
