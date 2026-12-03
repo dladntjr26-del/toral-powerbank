@@ -485,7 +485,7 @@
   .fs-mark.goal{right:0;text-align:right}
   .fund-top{padding-top:24px}
   /* ── 첫 화면: 게이지 → 큰 헤드라인 → 완성 화면 (스크롤 3단계, 화면 고정) ── */
-  .intro{position:relative;height:calc(2.5 * (100vh - 64px) + 80vh)}
+  .intro{position:relative;height:calc(2.5 * (100vh - 64px) + 40vh)}
   .intro-pin{position:sticky;top:64px;height:calc(100vh - 64px);overflow:hidden}
   .intro .fund-top{position:absolute;left:0;right:0;top:46%;padding-top:0;z-index:3;transform:translateY(-50%)}
   .intro .hero{position:absolute;inset:0;padding:0;display:flex;flex-direction:column;justify-content:center;overflow:visible}
@@ -503,6 +503,14 @@
   .intro:not([data-step="2"]) .hero-more{opacity:0;transform:translateX(-70vw);visibility:hidden}
   .intro:not([data-step="2"]) .stage{opacity:0;transform:translateX(70vw);visibility:hidden}
   .intro[data-step="2"] .intro-hint{display:none}
+  /* 처음 들어올 때: 게이지가 위에서 내려오고 → 오픈 예정 문구 → 헤드라인 → 스크롤 안내 */
+  .intro.enter .fund-top{animation:enterDrop .95s cubic-bezier(.22,.9,.25,1.12) .2s both}
+  .intro.enter .hero-title .eyebrow{animation:enterRise .6s cubic-bezier(.2,.85,.2,1) 1.05s both}
+  .intro.enter .hero-title h1{animation:enterRise .8s cubic-bezier(.2,.85,.2,1) 1.4s both}
+  .intro.enter .intro-hint{animation:hintBob 1.6s ease-in-out 2.2s infinite,enterFade .6s ease 2.1s both}
+  @keyframes enterDrop{from{opacity:0;translate:0 calc(-100% - 24px)}}
+  @keyframes enterRise{from{opacity:0;translate:0 34px;filter:blur(6px)}}
+  @keyframes enterFade{from{opacity:0}}
   .intro .marquee{position:absolute;left:0;right:0;bottom:0;z-index:5}
   .intro.ready .marquee{transition:transform .7s cubic-bezier(.2,.85,.2,1) .2s,opacity .4s ease .2s}
   .intro:not([data-step="2"]) .marquee{transform:translateY(100%);opacity:0}
@@ -671,7 +679,7 @@
 </nav>
 
 <!-- HERO -->
-<div class="intro" id="intro" data-step="0">
+<div class="intro enter" id="intro" data-step="1">
 <div class="intro-pin" id="introPin">
 <div class="wrap fund-top">
     <div class="fund-status top" id="fundStatus">
@@ -1282,7 +1290,7 @@
     function update() {
       const dist = Math.max(1, intro.offsetHeight - pin.offsetHeight * 1.5);      // 다음 구간이 넘겨받는 지점까지를 1로 봄
       const p = (64 - intro.getBoundingClientRect().top) / dist;
-      const step = p < 0.07 ? '0' : p < 0.5 ? '1' : '2';
+      const step = p < 0.3 ? '1' : '2';                 // 처음부터 게이지 + 큰 헤드라인, 스크롤하면 완성 화면
       if (intro.dataset.step !== step) intro.dataset.step = step;
       document.body.classList.toggle('introtop', step !== '0' && document.getElementById('storyScroll').getBoundingClientRect().top > 66);   // 위에 남은 게이지와 배터리가 겹치지 않게
     }
@@ -1290,6 +1298,7 @@
     all();
     requestAnimationFrame(() => requestAnimationFrame(() => intro.classList.add('ready')));
     setTimeout(() => intro.classList.add('ready'), 300);
+    setTimeout(() => intro.classList.remove('enter'), 3200);       // 등장 연출은 들어올 때 한 번만
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', all);
     addEventListener('load', all);
