@@ -666,7 +666,8 @@
   .note-dots{display:flex;justify-content:center;gap:8px;margin-top:26px}
   .note-dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:var(--line);cursor:pointer;transition:width .25s,background .25s}
   .note-dots button.on{width:26px;background:var(--carrot)}
-  .notes .card{display:flex;flex-direction:column;justify-content:center;min-height:138px;word-break:keep-all}
+  .notes .card{display:flex;flex-direction:column;justify-content:center;min-height:138px;word-break:keep-all;overflow:hidden}
+  .notes .card .note-in span{display:block}
   .card{break-inside:avoid;background:#fff;border-radius:18px;padding:20px 22px;border:1px solid var(--line);font-size:26px;line-height:1.3;position:relative}
   .card:nth-child(3n+1){background:#FFF1DE;transform:rotate(-1.2deg)}
   .card:nth-child(3n+2){background:#F2F6E8;transform:rotate(.8deg)}
@@ -1394,10 +1395,12 @@
   const sets = () => [[...saved].reverse().concat(seed).slice(0, 6), ...more];
   const cards = Array.from({ length: 6 }, () => {
     const c = document.createElement('div'); c.className = 'card';
-    c.append(document.createElement('span'), document.createElement('small'));
+    const inner = document.createElement('div'); inner.className = 'note-in';     // 칸은 그대로, 이 안의 글씨만 움직임
+    inner.append(document.createElement('span'), document.createElement('small'));
+    c.appendChild(inner);
     notesEl.appendChild(c); return c;
   });
-  const fill = (c, [text, who]) => { c.firstChild.textContent = text; c.lastChild.textContent = '— ' + who; };
+  const fill = (c, [text, who]) => { const el = c.firstChild; el.firstChild.textContent = text; el.lastChild.textContent = '— ' + who; };
   let page = 0, since = Date.now(), swaps = [];
   const dots = [0, 1, 2].map(i => {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', (i + 1) + '번째 글귀 묶음');
@@ -1411,14 +1414,16 @@
     const list = sets()[page];
     cards.forEach((c, k) => {
       c.classList.remove('new');
+      if (c.firstChild.getAnimations) c.firstChild.getAnimations().forEach(an => an.cancel());
       if (instant || calm || !c.animate) return fill(c, list[k]);
-      // 왼쪽으로 빠지고, 새 글귀가 오른쪽에서 차례로 들어옴
-      c.animate([{ translate: '0 0', opacity: 1 }, { translate: '-70px 0', opacity: 0 }], { duration: 300, delay: k * 70, easing: 'ease-in', fill: 'forwards' });
+      // 칸 안에서 글씨만 왼쪽으로 빠지고, 새 글귀가 오른쪽에서 차례로 들어옴
+      const el = c.firstChild;
+      el.animate([{ translate: '0 0', opacity: 1 }, { translate: '-105% 0', opacity: 0 }], { duration: 340, delay: k * 70, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
       swaps.push(setTimeout(() => {
-        c.getAnimations().forEach(an => an.cancel());
+        el.getAnimations().forEach(an => an.cancel());
         fill(c, list[k]);
-        c.animate([{ translate: '70px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' });
-      }, 300 + k * 70));
+        el.animate([{ translate: '105% 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.2,.8,.25,1)' });
+      }, 340 + k * 70));
     });
   }
   turn(0, true);
