@@ -148,7 +148,7 @@
   .panel.final .img{display:grid;place-items:center;background:var(--butter)}
   .panel.final .img .mini{animation:none;transform:scale(.72) rotate(-4deg);flex-shrink:0}
   /* 스토리: 화면 고정 후 스크롤할 때마다 한 컷씩 */
-  .story-scroll{position:relative;height:calc(100vh - 64px + 150vh)}
+  .story-scroll{position:relative;height:calc(2.5 * (100vh - 64px) + 140vh)}
   .story-sticky{position:sticky;top:64px;height:calc(100vh - 64px);display:flex;align-items:center;padding-bottom:84px}
   .story-sticky .wrap{width:100%}
   .story-sticky .sec-head{margin-bottom:20px}
@@ -161,12 +161,22 @@
   .story-sticky .panel{container-type:inline-size}
   .story-sticky .panel .cap{padding:16px 16px 20px}
   .story-sticky .panel .cap p{font-size:min(16px,5.6cqw)}
+  /* 고정 화면 첫 단계: 제목만 화면 가운데에 크게 */
+  .story{padding-top:0}
+  .story-sticky{overflow:hidden}
+  .story-sticky .sec-head{position:relative;z-index:3}
+  .story-sticky .sec-head h2{width:fit-content;margin-left:auto;margin-right:auto}
+  .story-sticky .sec-head .eyebrow{transition:opacity .35s ease}
+  .story-scroll.ready .sec-head{transition:transform .75s cubic-bezier(.2,.85,.2,1)}
+  .story-scroll[data-title="big"] .sec-head{transform:translateY(var(--sy,0px)) scale(var(--ss,1.6))}
+  .story-scroll[data-title="big"] .sec-head .eyebrow{opacity:0}
+  .nopin .story{padding-top:80px}
   .nopin .story-scroll{height:auto}
   .nopin .story-sticky{position:static;height:auto;padding-bottom:0}
   .nopin .story-sticky .panel{opacity:1;transform:none;transition:none}
   @media (max-height:760px){.story-sticky .sec-head .eyebrow{display:none}.story-sticky .sec-head{margin-bottom:14px}}
   @media (max-width:900px){
-    .story-scroll{height:calc(100vh - 64px + 140px + 90vh)}
+    .story-scroll{height:calc(2.5 * (100vh - 64px) + 140vh)}
     .story-sticky .panels{display:grid;grid-template-columns:1fr;max-width:min(380px,max(220px,calc((100vh - 400px) * .8)))}
     .story-sticky .panel{grid-area:1/1}
   }
@@ -202,6 +212,8 @@
   .pr-btn:hover{background:var(--ink);color:var(--cream);transform:scale(1.06)}
   .pr-btn.prev{left:0}
   .pr-btn.next{right:0}
+  .prism.spinning .pr-face{transition:none;opacity:.8;filter:none}
+  .prism.spinning .pr-face.on{opacity:1}
   .pr-dots{display:flex;justify-content:center;gap:8px;margin-top:6px}
   .pr-dots button{width:9px;height:9px;border-radius:99px;border:0;padding:0;background:#E2D6C4;cursor:pointer;transition:width .3s,background .3s}
   .pr-dots button.on{width:26px;background:var(--carrot)}
@@ -256,6 +268,151 @@
   .spin-dots button.on{width:26px;background:var(--carrot)}
   .spin-hint{font-size:12px;color:var(--ink-soft)}
   @media (max-width:560px){.spin-btn{width:42px;height:42px}.spin-btn.prev{left:6px}.spin-btn.next{right:6px}}
+
+
+  /* ── 문구 → 제목 → 토랄 돌려보기: 화면 고정 3단계 ── */
+  .features{padding-top:0}
+  .fx{position:relative;height:calc(100vh - 64px + 680vh)}
+  .fx-pin{position:sticky;top:64px;height:calc(100vh - 64px);overflow:hidden}
+  .fx-pin>.story-quote,.fx-pin>.sec-head{position:absolute;left:50%;top:0;margin:0;width:max-content;max-width:94%;transform-origin:50% 0;text-align:center}
+  .fx-pin>.feat-photo{position:absolute;left:50%;top:0;margin:0;width:min(1120px,100% - 40px);transform-origin:50% 0;grid-template-columns:auto minmax(0,1fr);gap:48px;align-items:center}
+  .fx.ready .fx-pin>*{transition:transform .75s cubic-bezier(.2,.85,.2,1),opacity .45s ease,visibility .75s}
+  .fx .spin{width:calc(var(--vh,360px) * .936 + 128px);padding:12px 14px 12px}
+  .fx .spin-view{height:var(--vh,360px);width:calc(var(--vh,360px) * .936);margin:0 auto}
+  .fx .spin-foot{margin-top:6px;gap:7px}
+  .fx .spin-label{padding:4px 16px;font-size:13px}
+  .fx .spin-hint{display:none}
+  .fx .callouts{gap:20px}
+  @media (max-width:900px){
+    .fx-pin>.feat-photo{grid-template-columns:1fr;gap:12px;width:calc(100% - 24px)}
+    .fx .spin{width:min(100%,calc(var(--vh,280px) * .936 + 104px));margin:0 auto;border-radius:26px;padding:8px 8px 10px}
+    .fx .callouts{grid-template-columns:1fr 1fr;gap:10px 12px}
+    .fx .callout{grid-template-columns:24px 1fr;gap:8px;align-content:start}
+    .fx .callout b.n{width:24px;height:24px;font-size:12px}
+    .fx .callout h3{font-size:13px;line-height:1.35}
+    .fx .callout p{font-size:11px;line-height:1.45;margin-top:2px}
+    .fx .fx-pin>.sec-head h2{font-size:30px}
+    .fx .fx-pin>.sec-head p{font-size:13px;max-width:320px;margin-left:auto;margin-right:auto}
+    .fx[data-step="3"] .fx-pin>.sec-head p{display:none}
+  }
+  .fx.static{height:auto}
+  .fx.static .fx-pin{position:static;height:auto;overflow:visible;padding:80px 0 0}
+  .fx.static .fx-pin>*{position:static;transform:none;margin:0 auto 40px}
+  .fx.static .spin{--vh:420px}
+
+
+  /* ── 4단계 스펙 카드 · 5단계 마음 게이지: 같은 고정 화면에서 전환 ── */
+  .fx-pin>.fx-layer{position:absolute;inset:0;display:grid;grid-template-columns:100%;align-content:center;justify-items:center;opacity:0;visibility:hidden;translate:0 70px}
+  .fx.ready .fx-pin>.fx-layer{transition:opacity .45s ease,visibility .45s,translate .6s cubic-bezier(.2,.85,.2,1)}
+  .fx-pin>.fx-layer.on{opacity:1;visibility:visible;translate:0 0}
+  .fx-layer>*{width:min(1120px,100% - 40px);min-width:0}
+  .fx-layer>.gauge-demo{margin:0}
+  /* 게이지: 상자 → 글씨 쓰기 → 칸 차오름 */
+  .gauge-demo.anim{opacity:0;transform:translateY(34px) scale(.94);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.85,.2,1)}
+  .gauge-demo.anim.boxed{opacity:1;transform:none}
+  .gauge-demo.anim .ch{opacity:0}
+  .gauge-demo.anim .ch.w{opacity:1;transition:opacity .16s ease}
+  .gauge-demo.anim .ch.pen{position:relative}
+  .gauge-demo.anim .ch.pen::after{content:"";position:absolute;right:-3px;top:.12em;bottom:.12em;width:2px;border-radius:2px;background:var(--carrot)}
+  .gauge-demo.anim .level .bar i,.gauge-demo.anim .level .bar i.on{position:relative;overflow:hidden;background:rgba(255,255,255,.12)}
+  .gauge-demo.anim .bar i.on::after{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:var(--leaf)}
+  .gauge-demo.anim .bar.low i.on::after{background:var(--carrot)}
+  .gauge-demo.anim .bar.go i.on::after{width:100%;transition:width .24s linear}
+  .gauge-demo.anim .bar.go i:nth-child(2)::after{transition-delay:.24s}
+  .gauge-demo.anim .bar.go i:nth-child(3)::after{transition-delay:.48s}
+  .gauge-demo.anim .bar.go i:nth-child(4)::after{transition-delay:.72s}
+  @media (max-width:900px){
+    .fx-layer>*{width:calc(100% - 24px)}
+    .fx-layer>.gauge-demo{gap:22px;padding:28px 20px}
+    .fx-layer .gauge-demo h3{font-size:24px}
+    .fx-layer .gauge-demo p{font-size:14px}
+    .fx-layer .level{grid-template-columns:1fr;gap:6px;font-size:13px}
+  }
+  .fx.static .fx-pin>.fx-layer{position:static;opacity:1;visibility:visible;translate:none;margin:0 auto 40px}
+
+  /* ── 6단계 가격 문구 크게 · 7단계 정가 → 할인 카드 → 알림 버튼 ── */
+  .fx-layer>.notify{position:relative;padding:0}
+  .fx-layer .notify .sec-head{margin:0 auto 34px;position:relative;z-index:5}
+  .fx-layer .notify .sec-head h2{width:fit-content;margin-left:auto;margin-right:auto}
+  .fx-layer .notify .go{margin-top:20px}
+  .fx-layer .notify .step{padding-top:22px;padding-bottom:20px}
+  .fx-layer .notify .base{margin-top:12px;padding-top:12px}
+  .fx-layer .notify .ladder{position:relative}
+  .notify.anim .sec-head{transition:transform .75s cubic-bezier(.2,.85,.2,1)}
+  .notify.anim.big .sec-head{transform:translateY(var(--sy,0px)) scale(var(--ss,1.3))}
+  .notify.anim .step,.notify.anim .go{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s}
+  .notify.anim .step:not(.best){position:relative;z-index:1;transform:translateX(calc(-100vw))}
+  .notify.anim .step.best{z-index:2;transform:translate(calc(-100vw - 100%),-8px)}
+  .notify.anim .go{transform:translateY(46vh)}
+  .notify.anim.a1 .step:not(.best){opacity:1;visibility:visible;transform:translateX(var(--cx,0px));transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .2s}
+  .notify.anim.a2 .step:not(.best){transform:none;transition:transform .8s cubic-bezier(.5,0,.2,1) .35s,opacity .2s}
+  .notify.anim.a2 .step.best{opacity:1;visibility:visible;transform:translate(0,-8px);transition:transform 1.25s cubic-bezier(.3,.7,.2,1),opacity .2s}
+  .notify.anim.a3 .go{opacity:1;visibility:visible;transform:none;transition:transform .75s cubic-bezier(.2,.85,.2,1),opacity .35s}
+  @media (max-width:900px){
+    .fx-layer .notify .sec-head{margin-bottom:26px}
+    .fx-layer .notify .sec-head h2{font-size:28px}
+    .fx-layer .notify .sec-head p{font-size:13px;max-width:330px;margin-left:auto;margin-right:auto}
+    .fx-layer .notify .ladder{gap:22px 10px}
+    .fx-layer .notify .step{padding-left:10px;padding-right:10px}
+    .fx-layer .notify .step:not(.best) .p{font-size:22px}
+    .fx-layer .notify .step .d{font-size:12px}
+    .fx-layer .notify .go .btn{padding:14px 16px;font-size:14px}
+    .fx-layer .notify .go p{font-size:11px}
+  }
+
+  /* ── 8단계 펀딩 화면 ── */
+  .fx-layer>.shop{background:none;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .fx-layer>.shop>*{min-width:0}
+  .fx-layer .shop .preview{min-height:0}
+  .fx-layer .shop .preview .photo img{display:block;width:100%}
+  .fx-layer .shop .sub{margin:6px 0 18px}
+  .fx-layer .shop .tier{margin-bottom:18px}
+  .fx-layer .shop .qty-row{padding:14px 0;margin-bottom:16px}
+  .fx-layer .shop .total{margin-bottom:4px}
+  .fx-layer .shop .breakdown{margin-top:2px;margin-bottom:12px}
+  .fx-layer .shop .btn{padding:17px}
+  .shop-more{padding-top:56px}
+  .shop-more .timeline{margin-top:0}
+  @media (max-width:900px){
+    .fx-layer>.shop{grid-template-columns:1fr;gap:10px}
+    .fx-layer .shop .preview{min-height:0}
+    .fx-layer .shop .preview .photo{box-shadow:none}
+    .fx-layer .shop .preview .photo img{height:min(19vh,170px);object-fit:cover;object-position:50% 55%;border-radius:18px}
+    .fx-layer .shop .eyebrow{font-size:11px}
+    .fx-layer .shop h2{font-size:23px}
+    .fx-layer .shop .sub{font-size:12px;margin:2px 0 10px}
+    .fx-layer .shop .opt-label{margin-bottom:6px}
+    .fx-layer .shop .tier{margin-bottom:8px}
+    .fx-layer .shop .reward-card{padding:10px 14px}
+    .fx-layer .shop .notify-check{margin-top:8px;padding:8px 10px}
+    .fx-layer .shop .notify-check span{font-size:11px}
+    .fx-layer .shop .notify-check b{font-size:13px}
+    .fx-layer .shop .qty-row{padding:8px 0;margin-bottom:8px}
+    .fx-layer .shop .qty button{width:36px;height:36px}
+    .fx-layer .shop .qty-row .opt-label span{font-size:11px}
+    .fx-layer .shop .total{margin-bottom:0}
+    .fx-layer .shop .total b{font-size:24px}
+    .fx-layer .shop .breakdown{font-size:11px;margin-top:2px;margin-bottom:8px}
+    .fx-layer .shop .btn{padding:13px}
+    .fx-layer .shop .perks{font-size:11px;margin-top:8px;gap:4px 10px}
+  }
+
+  /* ── 고정 화면 → 고정 화면: 스크롤해도 화면은 그대로, 내용만 바뀌며 넘어감 ── */
+  .story,.features{position:relative;background:transparent;margin-top:calc(-1.5 * (100vh - 64px));pointer-events:none}
+  .story{z-index:2}
+  .features{z-index:3}
+  .story-sticky,.fx-pin{background:var(--paper);opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s}
+  .fx-pin{background:var(--cream)}
+  .story-sticky>.wrap,.fx-pin>.story-quote{transition:translate .6s cubic-bezier(.2,.85,.2,1)}
+  .story:not(.live) .story-sticky>.wrap,.features:not(.live) .fx-pin>.story-quote{translate:0 70px}
+  .fx.ready .fx-pin>.story-quote{transition:transform .75s cubic-bezier(.2,.85,.2,1),opacity .45s ease,visibility .75s,translate .6s cubic-bezier(.2,.85,.2,1)}
+  .story.live .story-sticky,.features.live .fx-pin{opacity:1;visibility:visible;pointer-events:auto}
+  .features>.wrap{pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){
+    .story,.features{margin-top:0;pointer-events:auto}
+    .story-sticky,.fx-pin{opacity:1;visibility:visible}
+    .story:not(.live) .story-sticky>.wrap,.features:not(.live) .fx-pin>.story-quote{translate:none}
+  }
 
   .gauge-demo{margin-top:64px;background:var(--ink);color:var(--cream);border-radius:28px;padding:48px;display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}
   .gauge-demo h3{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.35}
@@ -327,6 +484,49 @@
   .fs-mark.raised{left:0;transition:left 1s ease}
   .fs-mark.goal{right:0;text-align:right}
   .fund-top{padding-top:24px}
+  /* ── 첫 화면: 게이지 → 큰 헤드라인 → 완성 화면 (스크롤 3단계, 화면 고정) ── */
+  .intro{position:relative;height:calc(2.5 * (100vh - 64px) + 80vh)}
+  .intro-pin{position:sticky;top:64px;height:calc(100vh - 64px);overflow:hidden}
+  .intro .fund-top{position:absolute;left:0;right:0;top:46%;padding-top:0;z-index:3;transform:translateY(-50%)}
+  .intro .hero{position:absolute;inset:0;padding:0;display:flex;flex-direction:column;justify-content:center;overflow:visible}
+  .intro .hero>.wrap{transform:scale(var(--fit,1))}
+  .hero-title{width:fit-content;position:relative;z-index:2}
+  .intro-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--ink-soft);white-space:nowrap;animation:hintBob 1.6s ease-in-out infinite;z-index:4}
+  @keyframes hintBob{50%{margin-bottom:-6px}}
+  .intro.ready .fund-top{transition:opacity .45s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+  .intro.ready .hero-title{transition:transform .75s cubic-bezier(.2,.85,.2,1),opacity .45s ease}
+  .intro.ready .hero-more{transition:transform .8s cubic-bezier(.2,.85,.2,1) .12s,opacity .55s ease .12s,visibility .9s}
+  .intro.ready .stage{transition:transform .8s cubic-bezier(.2,.85,.2,1) .12s,opacity .55s ease .12s,visibility .9s}
+  .intro:not([data-step="0"]) .fund-top{opacity:0;transform:translateY(-130%);pointer-events:none}
+  .intro[data-step="0"] .hero-title{opacity:0;transform:translate(var(--tx,0px),calc(var(--ty,0px) + 70px)) scale(var(--ts,1.4))}
+  .intro[data-step="1"] .hero-title{transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--ts,1.4))}
+  .intro:not([data-step="2"]) .hero-more{opacity:0;transform:translateX(-70vw);visibility:hidden}
+  .intro:not([data-step="2"]) .stage{opacity:0;transform:translateX(70vw);visibility:hidden}
+  .intro[data-step="2"] .intro-hint{display:none}
+  .intro .marquee{position:absolute;left:0;right:0;bottom:0;z-index:5}
+  .intro.ready .marquee{transition:transform .7s cubic-bezier(.2,.85,.2,1) .2s,opacity .4s ease .2s}
+  .intro:not([data-step="2"]) .marquee{transform:translateY(100%);opacity:0}
+  @media (max-width:900px){
+    .intro .hero .wrap{gap:6px}
+    .intro .stage{min-height:0;order:-1}
+    .intro .stage::before{width:min(320px,80vw);height:min(320px,80vw)}
+    .intro .stage .photo.cut{width:min(84vw,33vh)}
+    .intro .stage .bubble{font-size:17px;top:4%}
+    .intro .stage .pin{font-size:11px}
+    .intro .hero h1{font-size:clamp(30px,8.8vw,46px);margin:6px 0 8px}
+    .intro .hero .eyebrow{font-size:12px}
+    .intro .hero p.lead{font-size:14px;line-height:1.55}
+    .intro .price-chip{margin-top:10px}
+    .intro .notify-hint{font-size:13px;margin-top:6px}
+    .intro .hero .cta{margin-top:14px;gap:8px}
+    .intro .hero .cta .btn{padding:12px 16px;font-size:14px}
+  }
+  .nointro .intro{height:auto}
+  .nointro .intro-pin{position:static;height:auto;overflow:visible}
+  .nointro .intro .fund-top{position:static;transform:none;padding-top:24px}
+  .nointro .intro .hero{position:relative;padding:72px 0 96px}
+  .nointro .intro-hint{display:none}
+  .nointro .intro .marquee{position:static;transform:none;opacity:1}
   .fund-status.top{margin:0;background:var(--paper);border:1px solid var(--line)}
   .rewards{flex-direction:column}
   .rewards label{align-items:flex-start;padding:16px 18px}
@@ -398,8 +598,8 @@
   footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 
   /* sticky buy */
-  .buybar{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);z-index:60;background:var(--ink);color:var(--cream);border-radius:999px;padding:10px 10px 10px 26px;display:flex;align-items:center;gap:22px;box-shadow:0 14px 40px rgba(0,0,0,.25);transition:transform .35s ease;width:max-content;max-width:calc(100% - 24px)}
-  .buybar.show{transform:translate(-50%,0)}
+  .buybar{position:fixed;right:20px;bottom:20px;transform:translateY(calc(100% + 44px));z-index:60;background:var(--ink);color:var(--cream);border-radius:999px;padding:10px 10px 10px 26px;display:flex;align-items:center;gap:22px;box-shadow:0 14px 40px rgba(0,0,0,.25);transition:transform .35s ease;width:max-content;max-width:calc(100% - 24px)}
+  .buybar.show{transform:none}
   .buybar b{font-size:17px}
   .buybar small{color:#CDBFAE;margin-left:8px}
   .buybar .btn{padding:12px 22px;box-shadow:none;background:#FFF8EE;color:var(--ink);border-radius:999px}
@@ -426,6 +626,7 @@
     .features .grid{grid-template-columns:1fr}
     .feat .num{white-space:nowrap}
     .buybar small{display:none}
+    .buybar{right:12px;bottom:12px;gap:14px;padding:8px 8px 8px 18px}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
@@ -450,7 +651,9 @@
 </nav>
 
 <!-- HERO -->
-<div class="wrap fund-top reveal">
+<div class="intro" id="intro" data-step="0">
+<div class="intro-pin" id="introPin">
+<div class="wrap fund-top">
     <div class="fund-status top" id="fundStatus">
       <div class="fs-top">
         <b id="fsRate">0%</b>
@@ -465,10 +668,13 @@
 </div>
 
 <header class="hero">
-  <div class="wrap">
-    <div class="reveal">
+  <div class="wrap" id="heroWrap">
+    <div class="hero-copy">
+      <div class="hero-title" id="heroTitle">
       <span class="eyebrow">토랄 보조배터리 · 크라우드펀딩 오픈 예정</span>
       <h1>배터리도 충전,<br><em>가능성도 충전</em>.</h1>
+      </div>
+      <div class="hero-more">
       <p class="lead">불합격 문자 받은 날에도, 자소서 열두 번째 고친 밤에도.<br>
         취준생 토끼 토랄이 휴대폰도, 당신도 같이 채워 줄게요.</p>
       <div class="price-chip">
@@ -479,9 +685,10 @@
         <a href="#shop" class="btn btn-primary">펀딩으로 토랄 데려가기 →</a>
         <a href="https://www.instagram.com/toral.official/" target="_blank" rel="noopener" class="btn btn-ghost">토랄이 누구예요?</a>
       </div>
+      </div>
     </div>
 
-    <div class="stage reveal">
+    <div class="stage">
       <div class="photo cut"><img src="assets/hero-cutout-v2.webp" alt="정장 차림 토끼 토랄 피규어 보조배터리. 넥타이 자리에 USB-C 케이블을 매고 있고, 뒤에 창문형 패키지 박스가 놓여 있다"></div>
       <div class="bubble hand" style="z-index:3">오늘도<br>수고했어…</div>
       <div class="pin" style="left:-2%;bottom:24%"><b>C</b>넥타이를 쏙, USB-C</div>
@@ -489,13 +696,17 @@
     </div>
   </div>
 </header>
-
+<div class="intro-hint" aria-hidden="true">아래로 스크롤 ↓</div>
 <div class="marquee" aria-hidden="true">
   <div>
     <span>서류 탈락 7번째</span><span class="dot">●</span><span>그래도 오늘 밥은 먹었다</span><span class="dot">●</span><span>귀하의 뛰어난 역량에도 불구하고…</span><span class="dot">●</span><span>배터리는 100%로 시작하자</span><span class="dot">●</span><span>면접장 가는 길에도 100%</span><span class="dot">●</span><span>토랄이 같이 갈게</span><span class="dot">●</span>
     <span>서류 탈락 7번째</span><span class="dot">●</span><span>그래도 오늘 밥은 먹었다</span><span class="dot">●</span><span>귀하의 뛰어난 역량에도 불구하고…</span><span class="dot">●</span><span>배터리는 100%로 시작하자</span><span class="dot">●</span><span>면접장 가는 길에도 100%</span><span class="dot">●</span><span>토랄이 같이 갈게</span><span class="dot">●</span>
   </div>
 </div>
+</div>
+</div>
+
+
 
 <!-- STORY -->
 <section class="story" id="story">
@@ -504,7 +715,7 @@
       <div class="wrap">
         <div class="sec-head">
           <span class="eyebrow">Toral's Story</span>
-          <h2>오늘도 취업을 위해<br>노력합니다.</h2>
+          <h2>취준중<br>방전의 순간들</h2>
           <p>귀가 축 처진 토끼, 토랄. 졸린 눈은 원래 그런 거고요.<br>그냥… 요즘 좀 많이 지쳤을 뿐이에요.</p>
         </div>
         <div class="panels">
@@ -524,21 +735,20 @@
       </div>
     </div>
   </div>
-  <div class="wrap">
-    <p class="story-quote hand reveal">합격은 아직이지만,<br><em>배터리만큼은 늘 100%로.</em></p>
-  </div>
 </section>
 
 <!-- FEATURES -->
 <section class="features" id="features">
-  <div class="wrap">
-    <div class="sec-head reveal">
+  <div class="fx" id="fx" data-step="1">
+    <div class="fx-pin" id="fxPin">
+      <p class="story-quote hand" id="fxQuote">합격은 아직이지만,<br><em>배터리만큼은 늘 100%로.</em></p>
+    <div class="sec-head" id="fxHead">
       <span class="eyebrow">What's inside</span>
       <h2>귀엽기만 한 게 아니라<br>면접 하루를 버티는 스펙</h2>
       <p>필기시험, 면접 대기, 카페 자소서까지. 하루 종일 밖에 있는 날을 기준으로 만들었어요.</p>
     </div>
-    <div class="feat-photo">
-      <div class="spin reveal" id="spin" tabindex="0" role="group" aria-label="토랄 보조배터리 돌려보기">
+    <div class="feat-photo" id="fxBody">
+      <div class="spin" id="spin" tabindex="0" role="group" aria-label="토랄 보조배터리 돌려보기">
         <div class="spin-view" id="spinView">
           <img class="on" src="assets/spin-1.webp" alt="토랄 앞모습. 넥타이 자리에 USB-C 케이블" data-label="앞모습" draggable="false">
           <img src="assets/spin-2.webp" alt="토랄 왼쪽 옆모습. 귀 뒤 버튼이 살짝 보임" data-label="왼쪽 옆모습" draggable="false">
@@ -553,14 +763,15 @@
           <span class="spin-hint">좌우 버튼이나 드래그로 돌려보세요</span>
         </div>
       </div>
-      <div class="callouts reveal">
+      <div class="callouts">
         <div class="callout"><b class="n">1</b><div><h3>넥타이로 맨 USB-C 케이블</h3><p>케이블을 따로 챙길 필요 없어요. 넥타이를 쏙 빼서 바로 연결.</p></div></div>
         <div class="callout"><b class="n">2</b><div><h3>정장 등의 잔량 LED</h3><p>남은 배터리가 등에서 숫자로 비쳐 나와요. 100%면 오늘도 출근 준비 완료.</p></div></div>
         <div class="callout"><b class="n">3</b><div><h3>🎙 녹음기 · ⏱ 타이머 버튼</h3><p>귀 뒤 버튼으로 면접 답변을 녹음해 다시 듣고, 타이머로 1분 자기소개 시간을 재요. 대기실에서 마지막 연습까지.</p></div></div>
         <div class="callout"><b class="n">4</b><div><h3>보송한 정장 차림</h3><p>부드러운 플록 마감에 검정 정장과 흰 셔츠. 책상 위에 두면 그냥 피규어예요.</p></div></div>
       </div>
     </div>
-    <div class="prism reveal" id="prism" role="group" aria-roledescription="carousel" aria-label="제품 스펙">
+      <div class="fx-layer" id="fxSpec">
+    <div class="prism" id="prism" role="group" aria-roledescription="carousel" aria-label="제품 스펙">
       <div class="pr-stage" id="prStage" tabindex="0">
         <div class="pr-ring" id="prRing">
         <div class="feat pr-face"><div class="tag">1 / 6</div><div class="num">5,000<small style="font-size:16px">mAh</small></div><h3>급할 때 한 번 완충</h3><p>스마트폰 약 1회 충전. 면접장 가는 길 3%를 100%로.</p></div>
@@ -576,11 +787,12 @@
       <div class="pr-dots" id="prDots"></div>
       <p class="pr-hint">좌우로 끌어서 돌려보세요</p>
     </div>
-
-    <div class="gauge-demo reveal">
+      </div>
+      <div class="fx-layer" id="fxGauge">
+    <div class="gauge-demo" id="gaugeDemo">
       <div>
         <span class="eyebrow">Toral Gauge</span>
-        <h3>코 불빛으로<br>토랄의 마음 상태를 알려줘요</h3>
+        <h3>등 불빛으로<br>토랄의 마음 상태를 알려줘요</h3>
         <p>남은 용량이 그냥 숫자가 아니라 오늘의 기분이에요. 등의 숫자가 줄어들기 시작하면, 폰도 당신도 잠깐 쉬었다 가요.</p>
       </div>
       <div class="levels">
@@ -590,18 +802,15 @@
         <div class="level"><span>25% · 잠깐 쉬어갈 타이밍</span><div class="bar low"><i class="on"></i><i></i><i></i><i></i></div></div>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- NOTIFY / PRICE LADDER -->
-<section class="notify" id="notify">
-  <div class="wrap">
-    <div class="sec-head reveal">
+      </div>
+      <div class="fx-layer" id="fxPrice">
+    <div class="notify" id="notify">
+    <div class="sec-head">
       <span class="eyebrow">Launch Price</span>
       <h2>먼저 와준 240명에게<br>토랄이 더 고마워해요</h2>
       <p>오픈 알림을 신청하고 선착순 안에 들면, 15% 할인에 5%를 더 얹어 드려요.</p>
     </div>
-    <div class="ladder reveal">
+    <div class="ladder">
       <div class="step"><small>정가</small><div class="p">29,700원</div><div class="d">펀딩 종료 후 판매가</div></div>
       <div class="step best"><span class="badge">선착순 240명 얼리버드</span>
         <div class="headline">15%에 추가로 <em>5%</em> 할인!</div>
@@ -609,20 +818,18 @@
         <div class="base"><small>15% 얼리버드 할인</small><div class="p">25,245원</div></div>
       </div>
     </div>
-    <div class="go reveal">
+    <div class="go">
       <button class="btn btn-primary" id="notifyBtn">🔔 알림 신청하고 5% 할인 + 스티커 받기</button>
       <p>알림 신청자 중에서도 선착순 240명 안에 펀딩하신 분께만 추가 할인과 스티커가 제공돼요.</p>
     </div>
-  </div>
-</section>
-
-<!-- SHOP -->
-<section class="shop" id="shop">
-  <div class="wrap box">
-    <div class="preview reveal" style="min-height:0;background:none">
+    </div>
+      </div>
+      <div class="fx-layer" id="fxShop">
+  <div class="wrap box shop" id="shop">
+    <div class="preview" style="min-height:0;background:none">
       <div class="photo" style="animation:none;width:100%"><img src="assets/product-new.webp" alt="토랄 보조배터리와 패키지 박스"></div>
     </div>
-    <div class="reveal">
+    <div class="buy">
       <span class="eyebrow">크라우드펀딩 · 선착순 240명 얼리버드</span>
       <h2>토랄 보조배터리 펀딩</h2>
       <p class="sub">면접룩 정장 토랄 · 5,000mAh · 녹음기 · 타이머 · 케이블 내장</p>
@@ -654,7 +861,13 @@
       <div class="perks"><span>목표 금액 미달 시 결제되지 않아요</span><span>펀딩 종료 다음 날 결제</span><span>KC 인증 완료</span></div>
     </div>
   </div>
+      </div>
+    </div>
+  </div>
+</section>
 
+<!-- SHOP -->
+<section class="shop shop-more">
   <div class="wrap">
     <div class="timeline reveal" aria-label="펀딩 일정">
       <div><small>펀딩 오픈</small><b id="tlStart">-</b></div>
@@ -745,10 +958,13 @@
   const hero = document.querySelector('.hero'), shop = document.getElementById('shop');
   addEventListener('scroll', () => {
     nav.classList.toggle('scrolled', scrollY > 8);
-    const pastHero = scrollY > hero.offsetHeight - 100;
+    const intro = document.getElementById('intro');
+    const pastHero = document.getElementById('storyScroll').getBoundingClientRect().top <= 66;
     const sr = shop.getBoundingClientRect();
     const atShop = sr.top < innerHeight && sr.bottom > 0;
-    buybar.classList.toggle('show', pastHero && !atShop);
+    const fxr = document.getElementById('fx').getBoundingClientRect();
+    const atFx = fxr.top <= 66 && fxr.bottom > innerHeight * 0.6;     // 고정 연출 중에는 숨김
+    buybar.classList.toggle('show', pastHero && !atShop && !atFx);
   }, {passive:true});
 
   // reveal on scroll
@@ -874,8 +1090,8 @@
     }
     function goTo(i) { let d = i - cur(); if (d > N / 2) d -= N; if (d < -N / 2) d += N; ang = (Math.round(ang / STEP) + d) * STEP; render(); }
     const step = n => { ang = (Math.round(ang / STEP) + n) * STEP; render(); };
-    function stop() { auto = false; clearInterval(timer); }
-    function start() { clearInterval(timer); if (!auto || matchMedia('(prefers-reduced-motion: reduce)').matches) return; timer = setInterval(() => { if (!dragging && inView) step(1); }, 4200); }
+    function stop() { cancelRoulette(); auto = false; clearInterval(timer); }
+    function start() { clearInterval(timer); if (!auto || matchMedia('(prefers-reduced-motion: reduce)').matches) return; timer = setInterval(() => { if (!dragging && inView && !(box.closest('.fx-layer') && !box.closest('.fx-layer').matches('.on, .static *'))) step(1); }, 4200); }
 
     document.getElementById('prPrev').onclick = () => { stop(); step(-1); };
     document.getElementById('prNext').onclick = () => { stop(); step(1); };
@@ -887,6 +1103,33 @@
     stage.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 20) { e.preventDefault(); stop(); step(e.deltaX > 0 ? 1 : -1); } }, { passive: false });
     new IntersectionObserver(es => { inView = es[0].isIntersecting; }, { threshold: 0.4 }).observe(box);
     render(false); start();
+
+    // 카드 화면이 나타나면 룰렛처럼 빠르게 돌다가 느려지며 첫 카드에서 멈춤
+    let spinTimer = 0;
+    function cancelRoulette() { if (!spinTimer) return; clearInterval(spinTimer); spinTimer = 0; box.classList.remove('spinning'); }
+    function roulette() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      cancelRoulette(); clearInterval(timer);
+      const TURNS = 4, DUR = 3400, OVER = 16, target = TURNS * 360, t0 = performance.now();
+      box.classList.add('spinning'); ang = 0; render(false);
+      spinTimer = setInterval(() => {
+        const t = Math.min(1, (performance.now() - t0) / DUR);
+        if (t < 0.86) ang = (target + OVER) * (1 - Math.pow(1 - t / 0.86, 3.2));       // 감속하며 살짝 지나침
+        else { const u = (t - 0.86) / 0.14; ang = target + OVER * (1 - u * u * (3 - 2 * u)); }  // 딸깍 하고 제자리로
+        render(false);
+        if (t >= 1) { cancelRoulette(); ang = 0; render(false); start(); }
+      }, 16);
+    }
+    const layer = box.closest('.fx-layer');
+    if (layer) {
+      let shown = false;
+      new MutationObserver(() => {
+        const now = layer.classList.contains('on');
+        if (now === shown) return;
+        shown = now;
+        if (now) roulette(); else { cancelRoulette(); render(false); start(); }
+      }).observe(layer, { attributes: true, attributeFilter: ['class'] });
+    }
   })();
 
   // ── 오른쪽 위 고정 배터리 게이지: 스크롤할수록 차오름 ──
@@ -896,25 +1139,44 @@
     const upd = () => {
       // 펀딩(리워드 선택) 구간이 화면에 들어오면 100%가 되도록
       const sh = document.getElementById('shop');
-      const max = sh ? sh.getBoundingClientRect().top + scrollY - innerHeight * 0.3 : document.documentElement.scrollHeight - innerHeight;
+      const max = window.toralShopY ? window.toralShopY()
+        : sh ? sh.getBoundingClientRect().top + scrollY - innerHeight * 0.3 : document.documentElement.scrollHeight - innerHeight;
       const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0, pct = Math.round(p * 100);
       b.style.setProperty('--p', p); t.textContent = pct >= 100 ? '완충!' : pct + '%'; b.classList.remove('low', 'mid', 'high', 'full'); b.classList.add(pct >= 100 ? 'full' : pct >= 60 ? 'high' : pct >= 15 ? 'mid' : 'low');
     };
     addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
   })();
 
-  // ── 스토리: 섹션이 화면에 고정된 채, 스크롤하면 한 컷씩 바로 등장 ──
+  // ── 스토리: 화면 고정 → 제목이 가운데 크게 → 위로 올라가며 한 컷씩 바로 등장 ──
   (() => {
     const sc = document.getElementById('storyScroll');
     if (!sc) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { document.body.classList.add('nopin'); return; }
-    const panels = [...sc.querySelectorAll('.panel')], navH = 64, at = [0.1, 0.4, 0.7];
-    const upd = () => {
-      const r = sc.getBoundingClientRect(), dist = Math.max(1, sc.offsetHeight - (innerHeight - navH));
-      const p = (navH - r.top) / dist, near = r.top < innerHeight * 0.6;
-      panels.forEach((el, k) => el.classList.toggle('show', near && p >= at[k]));
-    };
-    addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+    const sticky = sc.querySelector('.story-sticky'), head = sc.querySelector('.sec-head'), h2 = head.querySelector('h2');
+    const panels = [...sc.querySelectorAll('.panel')], navH = 64, titleUntil = 0.2, at = [0.3, 0.48, 0.66];
+    // 변형(transform)의 영향을 받지 않는 원래 위치
+    const topIn = el => { let y = 0; while (el && el !== sticky) { y += el.offsetTop; el = el.offsetParent; } return y; };
+    function measure() {
+      const W = sticky.clientWidth, H = sticky.clientHeight, headTop = topIn(head), h2cy = topIn(h2) + h2.offsetHeight / 2;
+      const big = Math.max(1, Math.min(1.9, W * 0.9 / h2.offsetWidth, H * 0.6 / h2.offsetHeight));
+      head.style.transformOrigin = '50% ' + (h2cy - headTop) + 'px';
+      sc.style.setProperty('--sy', (H / 2 - h2cy).toFixed(1) + 'px');
+      sc.style.setProperty('--ss', big.toFixed(3));
+    }
+    function upd() {
+      const r = sc.getBoundingClientRect(), dist = Math.max(1, sc.offsetHeight - (innerHeight - navH) * 1.5);
+      const p = (navH - r.top) / dist;
+      sc.closest('.story').classList.toggle('live', r.top <= navH + 2);
+      sc.dataset.title = p < titleUntil ? 'big' : 'top';
+      panels.forEach((el, k) => el.classList.toggle('show', p >= at[k]));
+    }
+    const all = () => { measure(); upd(); };
+    all();
+    setTimeout(() => sc.classList.add('ready'), 300);
+    addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', all);
+    addEventListener('load', all);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
   })();
 
   // ── 토랄 돌려보기: 좌우 버튼 · 드래그 · 키보드 ──
@@ -923,9 +1185,10 @@
     if (!box) return;
     const view = document.getElementById('spinView'), imgs = [...view.querySelectorAll('img')], label = document.getElementById('spinLabel'), dotsEl = document.getElementById('spinDots');
     const N = imgs.length;
-    let cur = 0, sx = null;
+    let cur = 0, sx = null, since = Date.now();
     const dots = imgs.map((im, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', im.dataset.label); b.onclick = () => show(i, i > cur ? 1 : -1); dotsEl.appendChild(b); return b; });
     function show(i, dir) {
+      since = Date.now();                       // 직접 넘긴 뒤에도 온전히 2.5초를 다시 기다림
       i = ((i % N) + N) % N;
       if (i !== cur) {
         imgs[cur].className = '';
@@ -948,6 +1211,17 @@
     const end = () => { sx = null; view.classList.remove('drag'); };
     view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
     show(0, 1);
+    // 2.5초마다 자동으로 돌아감: 토랄이 화면에 보일 때만, 끌고 있는 동안은 멈춤
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const fx = box.closest('.fx');
+      setInterval(() => {
+        const r = box.getBoundingClientRect();
+        const visible = !document.hidden && r.bottom > 0 && r.top < innerHeight
+          && (!fx || (fx.dataset.step === '3' && fx.closest('.features').classList.contains('live')));
+        if (!visible || sx !== null) since = Date.now();
+        else if (Date.now() - since >= 2500) show(cur + 1, 1);
+      }, 250);
+    }
   })();
 
   // ── 페이지 안 메뉴 이동은 방문 기록에 남기지 않음: 뒤로가기 한 번이면 홍보페이지로 ──
@@ -959,6 +1233,225 @@
     e.preventDefault();
     t.scrollIntoView({ behavior: 'smooth' });
   });
+
+  // ── 첫 화면 3단계 스크롤 연출 ──
+  (() => {
+    const intro = document.getElementById('intro');
+    if (!intro) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { document.body.classList.add('nointro'); intro.dataset.step = '2'; return; }
+    const pin = document.getElementById('introPin'), wrap = document.getElementById('heroWrap'), title = document.getElementById('heroTitle');
+    // 변형(transform)의 영향을 받지 않는 원래 위치
+    const offset = el => { let x = 0, y = 0; while (el && el !== pin) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return [x, y]; };
+    function measure() {
+      const W = pin.clientWidth, H = pin.clientHeight;
+      const mq = pin.querySelector('.marquee'), hero = wrap.parentElement;
+      hero.style.bottom = (mq ? mq.offsetHeight : 0) + 'px';       // 아래 흐르는 문구 띠 자리를 비움
+      const fit = Math.min(1, (hero.clientHeight - 16) / wrap.offsetHeight);
+      wrap.style.setProperty('--fit', fit.toFixed(3));
+      const [wx, wy] = offset(wrap), [tx, ty] = offset(title);
+      const wcx = wx + wrap.offsetWidth / 2, wcy = wy + wrap.offsetHeight / 2;
+      const cx = wcx + (tx + title.offsetWidth / 2 - wcx) * fit, cy = wcy + (ty + title.offsetHeight / 2 - wcy) * fit;
+      const big = Math.min(1.9, W * 0.9 / title.offsetWidth, H * 0.7 / title.offsetHeight);
+      title.style.setProperty('--tx', ((W / 2 - cx) / fit).toFixed(1) + 'px');
+      title.style.setProperty('--ty', ((H / 2 - cy) / fit).toFixed(1) + 'px');
+      title.style.setProperty('--ts', (big / fit).toFixed(3));
+    }
+    function update() {
+      const dist = Math.max(1, intro.offsetHeight - pin.offsetHeight * 1.5);      // 다음 구간이 넘겨받는 지점까지를 1로 봄
+      const p = (64 - intro.getBoundingClientRect().top) / dist;
+      const step = p < 0.07 ? '0' : p < 0.5 ? '1' : '2';
+      if (intro.dataset.step !== step) intro.dataset.step = step;
+    }
+    const all = () => { measure(); update(); };
+    all();
+    requestAnimationFrame(() => requestAnimationFrame(() => intro.classList.add('ready')));
+    setTimeout(() => intro.classList.add('ready'), 300);
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', all);
+    addEventListener('load', all);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+  })();
+
+  // ── 마음 게이지 연출: 상자가 먼저 뜨고, 글씨를 써 내려가며, 칸이 차오름 ──
+  function gaugeWriter(box) {
+    const wrapChars = el => {
+      const out = [];
+      const walk = node => [...node.childNodes].forEach(n => {
+        if (n.nodeType === 3) {
+          const f = document.createDocumentFragment();
+          [...n.textContent].forEach(c => { const sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = c; f.appendChild(sp); if (c.trim()) out.push(sp); });
+          n.replaceWith(f);
+        } else if (n.nodeType === 1) walk(n);
+      });
+      walk(el);
+      return out;
+    };
+    const plan = [], bars = [];
+    let t = 550;                                   // 상자가 먼저 뜨는 시간
+    const write = (el, per, pause) => { wrapChars(el).forEach(c => { plan.push([t, c]); t += per; }); t += pause; };
+    write(box.querySelector('.eyebrow'), 30, 100);
+    write(box.querySelector('h3'), 60, 180);
+    write(box.querySelector('p'), 16, 200);
+    box.querySelectorAll('.level').forEach(l => {
+      write(l.querySelector('span'), 20, 0);
+      bars.push([t, l.querySelector('.bar')]); t += 260;
+    });
+    const total = t + 100;
+    let on = false, timer = 0, pen = null;
+    function reset() {
+      clearInterval(timer); timer = 0; pen = null;
+      box.classList.remove('boxed');
+      plan.forEach(([, c]) => c.classList.remove('w', 'pen'));
+      bars.forEach(([, b]) => b.classList.remove('go'));
+    }
+    function play() {
+      reset();
+      const t0 = performance.now();
+      let ci = 0, bi = 0;
+      void box.offsetWidth;
+      box.classList.add('boxed');
+      timer = setInterval(() => {
+        const e = performance.now() - t0;
+        while (ci < plan.length && plan[ci][0] <= e) {
+          if (pen) pen.classList.remove('pen');
+          pen = plan[ci++][1]; pen.classList.add('w', 'pen');
+        }
+        while (bi < bars.length && bars[bi][0] <= e) bars[bi++][1].classList.add('go');
+        if (e > total) { clearInterval(timer); if (pen) pen.classList.remove('pen'); }
+      }, 16);
+    }
+    return {
+      set(v) {
+        if (v === on) return;
+        on = v;
+        if (!box.classList.contains('anim')) box.classList.add('anim');
+        v ? play() : (clearInterval(timer), timer = setTimeout(reset, 450));   // 사라지는 동안은 그대로 둠
+      }
+    };
+  }
+
+  // ── 가격 화면 연출: 문구 크게 → 위로 → 정가가 가운데로 → 할인 카드가 지나쳐 오른쪽으로 → 버튼이 아래에서 ──
+  function priceShow(box) {
+    const head = box.querySelector('.sec-head'), h2 = head.querySelector('h2');
+    const ladder = box.querySelector('.ladder'), reg = ladder.querySelector('.step:not(.best)');
+    let state = '', timers = [];
+    box.classList.add('anim', 'big');
+    const clear = () => { timers.forEach(clearTimeout); timers = []; };
+    const at = (ms, cls) => timers.push(setTimeout(() => box.classList.add(cls), ms));
+    return {
+      measure(W, H) {
+        const z = parseFloat(box.style.zoom) || 1;
+        // 문구를 화면 한가운데에 크게 둘 때의 이동량과 배율
+        const sy = box.offsetHeight / 2 - (head.offsetTop + head.offsetHeight / 2);
+        const sc = Math.max(1, Math.min(1.55, W / z * 0.92 / Math.max(h2.offsetWidth, head.querySelector('p').offsetWidth), H / z * 0.6 / head.offsetHeight));
+        box.style.setProperty('--sy', sy.toFixed(1) + 'px');
+        box.style.setProperty('--ss', sc.toFixed(3));
+        box.style.setProperty('--cx', (ladder.offsetWidth / 2 - (reg.offsetLeft + reg.offsetWidth / 2)).toFixed(1) + 'px');
+      },
+      set(step) {                                  // '6' 문구만, '7' 가격 공개
+        const next = step === '7' ? 'cards' : step === '6' ? 'title' : 'off';
+        if (next === state) return;
+        const prev = state; state = next;
+        if (next === 'off') {                      // 사라지는 동안은 그대로 두고 나중에 초기화
+          clear(); timers.push(setTimeout(() => { box.classList.remove('a1', 'a2', 'a3'); box.classList.add('big'); }, 450));
+          return;
+        }
+        clear();
+        if (next === 'title') { box.classList.remove('a1', 'a2', 'a3'); box.classList.add('big'); return; }
+        box.classList.remove('big', 'a1', 'a2', 'a3');
+        const lead = prev === 'title' ? 0 : 150;
+        at(lead + 450, 'a1'); at(lead + 1600, 'a2'); at(lead + 2900, 'a3');
+      }
+    };
+  }
+
+  // ── 문구 크게 → 아래에 제목 → 문구는 위로 사라지고 제목 아래 토랄 돌려보기 (한 화면) ──
+  (() => {
+    const fx = document.getElementById('fx');
+    if (!fx) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fx.classList.add('static'); return; }
+    const pin = document.getElementById('fxPin'), q = document.getElementById('fxQuote'), head = document.getElementById('fxHead'), body = document.getElementById('fxBody');
+    const navH = 64, SPAN = 680, at8 = 570 / SPAN, at2 = 44 / SPAN, at3 = 110 / SPAN, at4 = 200 / SPAN, at5 = 290 / SPAN, at6 = 390 / SPAN, at7 = 460 / SPAN;
+    const sl = document.getElementById('fxShop');
+    const pl = document.getElementById('fxPrice'), price = priceShow(document.getElementById('notify'));
+    const spec = document.getElementById('fxSpec'), gl = document.getElementById('fxGauge');
+    const writer = gaugeWriter(document.getElementById('gaugeDemo'));
+    let step = '';
+    const put = (el, y, s, o) => {
+      el.style.transform = `translate(-50%, ${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
+      el.style.opacity = o; el.style.visibility = o ? 'visible' : 'hidden';
+    };
+    function layout() {
+      const W = pin.clientWidth, H = pin.clientHeight, narrow = innerWidth <= 900;
+      fx.dataset.step = step;
+      const qw = q.offsetWidth, qh = q.offsetHeight;
+      [[spec, '4'], [gl, '5'], [pl, '67'], [sl, '8']].forEach(([el, n]) => {
+        el.classList.toggle('on', n.includes(step));
+        const c = el.firstElementChild; c.style.zoom = ''; if (c.offsetHeight > H - 24) c.style.zoom = ((H - 24) / c.offsetHeight).toFixed(3);
+      });
+      writer.set(step === '5');
+      price.measure(W, H);
+      price.set(step);
+      if ('45678'.includes(step)) {
+        put(q, -qh * 1.4 - 40, 1, 0); put(head, -head.offsetHeight - 40, 0.76, 0); put(body, -body.offsetHeight - 40, 1, 0);
+        return;
+      }
+      if (step === '3') {
+        const hs = narrow ? 0.7 : (H < 700 ? 0.66 : 0.76), top = 12;
+        const bodyTop = top + head.offsetHeight * hs + (narrow ? 8 : 14), avail = H - bodyTop - 12;
+        // 남는 높이에 맞춰 토랄 크기를 정함
+        let vh;
+        if (narrow) {
+          vh = 200; fx.style.setProperty('--vh', vh + 'px');
+          const other = body.offsetHeight - vh;
+          vh = Math.max(150, Math.min(avail - other, (W - 130) / 0.936));
+        } else vh = Math.max(200, Math.min(avail - 84, 560, (W * 0.5 - 128) / 0.936));
+        fx.style.setProperty('--vh', Math.floor(vh) + 'px');
+        const bs = Math.min(1, avail / body.offsetHeight);
+        put(q, -qh * 1.4 - 40, 1, 0);
+        put(head, top, hs, 1);
+        put(body, bodyTop + Math.max(0, (avail - body.offsetHeight * bs) / 2), bs, 1);
+        return;
+      }
+      if (step === '1') {
+        const s = Math.max(1, Math.min(2, W * 0.9 / qw, H * 0.55 / qh));
+        put(q, (H - qh * s) / 2, s, 1);
+        put(head, H * 0.82, 0.9, 0);
+      } else {
+        const gap = narrow ? 24 : 34;
+        let s = Math.min(1.3, W * 0.9 / qw), hs = Math.min(1.05, W * 0.94 / head.offsetWidth);
+        const k = Math.min(1, (H - 40) / (qh * s + gap + head.offsetHeight * hs));
+        s *= k; hs *= k;
+        const y = (H - (qh * s + gap + head.offsetHeight * hs)) / 2;
+        put(q, y, s, 1);
+        put(head, y + qh * s + gap, hs, 1);
+      }
+      put(body, H + 40, 1, 0);
+    }
+    function update(force) {
+      const r = fx.getBoundingClientRect(), dist = Math.max(1, fx.offsetHeight - pin.offsetHeight);
+      const p = (navH - r.top) / dist, next = p < at2 ? '1' : p < at3 ? '2' : p < at4 ? '3' : p < at5 ? '4' : p < at6 ? '5' : p < at7 ? '6' : p < at8 ? '7' : '8';
+      fx.closest('.features').classList.toggle('live', r.top <= navH + 2);
+      if (next !== step || force === true) { step = next; layout(); }
+    }
+    const all = () => update(true);
+    all();
+    setTimeout(() => fx.classList.add('ready'), 300);
+    addEventListener('scroll', () => update(), { passive: true });
+    addEventListener('resize', all);
+    addEventListener('load', all);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+    // 메뉴의 '제품 특징'은 토랄 돌려보기가 보이는 위치로 이동
+    // 메뉴·버튼의 '제품 특징 / 가격 / 펀딩'은 고정 화면 안의 해당 단계로 이동
+    const spot = { '#features': 155, '#notify': 520, '#shop': 625 };
+    const yOf = units => fx.getBoundingClientRect().top + scrollY - navH + (fx.offsetHeight - pin.offsetHeight) * (units / SPAN);
+    window.toralShopY = () => yOf(570);                     // 오른쪽 위 배터리가 100%가 되는 지점
+    Object.keys(spot).forEach(h => document.querySelectorAll(`a[href="${h}"]`).forEach(a => a.addEventListener('click', e => {
+      e.preventDefault(); e.stopPropagation();
+      scrollTo({ top: yOf(spot[h]), behavior: 'smooth' });
+    })));
+    if (spot[location.hash]) addEventListener('load', () => setTimeout(() => scrollTo({ top: yOf(spot[location.hash]), behavior: 'instant' }), 100));
+  })();
 </script>
 </body>
 </html>
