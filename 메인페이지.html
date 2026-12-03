@@ -385,7 +385,7 @@
   .notify.anim .go{transform:translateY(46vh)}
   .notify.anim.a1 .step:not(.best){opacity:1;visibility:visible;transform:translateX(var(--cx,0px));transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .2s}
   .notify.anim.a2 .step:not(.best){transform:none;transition:transform .8s cubic-bezier(.5,0,.2,1) .35s,opacity .2s}
-  .notify.anim.a2 .step.best{opacity:1;visibility:visible;transform:translate(0,-8px);transition:transform 1.25s cubic-bezier(.3,.7,.2,1),opacity .2s}
+  .notify.anim.a2 .step.best{opacity:1;visibility:visible;transform:translate(0,-8px);transition:transform 1.1s cubic-bezier(.3,.7,.2,1),opacity .2s}
   .notify.anim.a3 .go{opacity:1;visibility:visible;transform:none;transition:transform .75s cubic-bezier(.2,.85,.2,1),opacity .35s}
   @media (max-width:900px){
     .fx-layer .notify .sec-head{margin-bottom:26px}
@@ -1552,7 +1552,7 @@
         if (next === 'title') { box.classList.remove('a1', 'a2', 'a3'); box.classList.add('big'); return; }
         box.classList.remove('big', 'a1', 'a2', 'a3');
         const lead = prev === 'title' ? 0 : 150;
-        at(lead + 450, 'a1'); at(lead + 1600, 'a2'); at(lead + 2900, 'a3');
+        at(lead + 350, 'a1'); at(lead + 1200, 'a2'); at(lead + 2350, 'a3');
       }
     };
   }
