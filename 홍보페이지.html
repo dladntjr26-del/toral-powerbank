@@ -132,6 +132,10 @@
   .port-glow{position:absolute;left:var(--cx,50%);top:var(--pb,60%);width:calc(var(--u)*24);height:calc(var(--u)*24);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,191,56,.9),rgba(255,158,24,.35) 38%,rgba(255,158,24,0) 68%);opacity:0;pointer-events:none;transition:opacity .12s}
   @media (max-aspect-ratio:1/1){.pull-hint{left:auto;right:calc(100% - var(--cx,50%) + var(--u)*6);text-align:right}}
 
+  /* 누끼 이미지: 카드 틀 없이 띄움 */
+  .photo.cut{border-radius:0;overflow:visible;box-shadow:none}
+  .photo.cut img{object-fit:contain;filter:drop-shadow(0 26px 28px rgba(20,10,0,.55))}
+
   /* 하트 & 이동 효과 */
   .pop{position:absolute;left:50%;top:50%;width:22%;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none;filter:drop-shadow(0 6px 16px rgba(0,0,0,.3))}
   .pop.show{animation:pop .9s ease}
@@ -178,8 +182,8 @@
     <span class="logo">Toral</span>
   </header>
 
-  <div class="photo in" id="photo" title="눌러서 펀딩 자세히 보기">
-    <img src="assets/product-new.webp" alt="정장 차림 토끼 토랄 피규어 보조배터리와 패키지 박스" draggable="false">
+  <div class="photo cut in" id="photo" title="눌러서 펀딩 자세히 보기">
+    <img src="assets/hero-cutout.webp" alt="정장 차림 토끼 토랄 피규어 보조배터리와 패키지 박스" draggable="false">
     <svg class="pop" id="pop" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
   </div>
   <div class="charge" id="charge" aria-hidden="true">
