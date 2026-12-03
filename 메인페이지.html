@@ -158,6 +158,9 @@
   .story-sticky .panel{opacity:0;transform:translateY(46px) scale(.9);transition:opacity .18s ease-out,transform .34s cubic-bezier(.2,1.25,.3,1);will-change:transform,opacity}
   .story-sticky .panel.show{opacity:1;transform:none}
   .story-sticky .panel:hover{box-shadow:0 18px 40px -24px rgba(58,46,38,.35)}
+  .story-sticky .panel{container-type:inline-size}
+  .story-sticky .panel .cap{padding:16px 16px 20px}
+  .story-sticky .panel .cap p{font-size:min(16px,5.6cqw)}
   .nopin .story-scroll{height:auto}
   .nopin .story-sticky{position:static;height:auto;padding-bottom:0}
   .nopin .story-sticky .panel{opacity:1;transform:none;transition:none}
@@ -507,7 +510,7 @@
         <div class="panels">
           <article class="panel">
             <div class="img"><img src="assets/story-phone.jpg" style="object-position:50% 42%" alt="책상 위에서 배터리가 거의 바닥난 휴대폰 그림" loading="lazy"></div>
-          <div class="cap"><small>#1 방전된 하루</small><p>자소서 쓰다 보니 어느새 배터리 1%.<br>폰도 마음도 깜빡깜빡해요.</p></div>
+          <div class="cap"><small>#1 방전된 하루</small><p>자소서 쓰다 보니 배터리 1%.<br>폰도 마음도 깜빡깜빡해요.</p></div>
           </article>
           <article class="panel">
             <div class="img"><img src="assets/story-recorder.jpg" style="object-position:50% 53%" alt="책상 위에서 녹음 중인 녹음기 그림" loading="lazy"></div>
