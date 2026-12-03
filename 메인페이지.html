@@ -1048,9 +1048,7 @@
     earlyCount: 240,           // 얼리버드(15%) 인원
     earlyPrice: 25245,         // 얼리버드가
     listPrice: 29700,          // 정가 (얼리버드 마감 후)
-    raised: 26280045,                // 모인 금액(원) — 이 숫자로 달성률 계산
-    backers: 110,                // 참여 서포터 수
-    earlyLeft: 130,            // 얼리버드 남은 수량
+    raised: 5806350,                 // 모인 금액(원) — 이 숫자로 달성률·서포터 수·얼리버드 남은 수량 계산
     start: '2026-12-15',       // 펀딩 오픈일
     end: '2027-01-14',         // 펀딩 종료일
     ship: '2027년 2월 초',      // 리워드 발송 예정
@@ -1066,7 +1064,11 @@
     const days = t => Math.ceil((t - today) / 864e5);
     document.getElementById('fsRate').textContent = rate + '% 달성';
     document.getElementById('fsRaised').textContent = won(FUND.raised);
-    document.getElementById('fsBackers').textContent = FUND.backers.toLocaleString('ko-KR') + '명';
+    // 서포터 수: 1인 1개 기준, 앞의 240명은 얼리버드가 · 그 뒤는 정가
+    const earlyTotal = FUND.earlyCount * FUND.earlyPrice;
+    const backers = FUND.raised <= earlyTotal ? Math.round(FUND.raised / FUND.earlyPrice)
+      : FUND.earlyCount + Math.round((FUND.raised - earlyTotal) / FUND.listPrice);
+    document.getElementById('fsBackers').textContent = backers.toLocaleString('ko-KR') + '명';
     document.getElementById('fsGoal').textContent = won(goal);
     document.getElementById('fsDday').textContent =
       today < start ? `오픈 D-${days(start)}` : today <= end ? `마감 D-${days(end)}` : '펀딩 종료';
@@ -1078,7 +1080,7 @@
     };
     setTimeout(() => { document.getElementById('fsBar').style.width = fillPct + '%'; placeRaised(); }, 300);
     addEventListener('resize', placeRaised);
-    document.getElementById('leftCount').textContent = `남은 수량 ${FUND.earlyLeft} / 240`;
+    document.getElementById('leftCount').textContent = `남은 수량 ${Math.max(0, FUND.earlyCount - backers)} / ${FUND.earlyCount}`;
     document.getElementById('tlStart').textContent = md(start);
     document.getElementById('tlEnd').textContent = md(end);
     document.getElementById('tlPay').textContent = md(pay);

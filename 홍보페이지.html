@@ -133,7 +133,7 @@
   .wire,.wire .hit{touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
   html,body{overscroll-behavior:none}
   .port-glow{position:absolute;left:var(--cx,50%);top:var(--pb,60%);width:calc(var(--u)*24);height:calc(var(--u)*24);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,191,56,.9),rgba(255,158,24,.35) 38%,rgba(255,158,24,0) 68%);opacity:0;pointer-events:none;transition:opacity .12s}
-  @media (max-aspect-ratio:1/1){.pull-hint{left:auto;right:calc(100% - var(--cx,50%) + var(--u)*6);text-align:right}}
+  @media (max-aspect-ratio:1/1){.pull-hint{left:auto;right:calc(100% - var(--cx,50%) + var(--u)*6);top:calc(var(--pb,60%) - var(--u)*4 - 16px);font-size:max(15px,calc(var(--u)*3.6));text-align:right}}
 
   /* 누끼 이미지: 카드 틀 없이 띄움 */
   .photo.cut{border-radius:0;overflow:visible;box-shadow:none}
@@ -153,22 +153,53 @@
 
   /* 좁은 화면(태블릿 세로 등): 사진 위 · 글 아래로 */
   @media (max-aspect-ratio:1/1){
-    :root{--u:min(1vh,1vw)}
-    .photo{right:50%;top:12vh;transform:translateX(50%);height:auto;width:min(88vw,46vh);border-radius:24px}
+    :root{--u:min(1vh,1vw);--gut:max(48px,14vw)}   /* gut: 오른쪽 케이블 자리 */
+    .photo{right:50%;top:12vh;transform:translateX(50%);height:auto;width:var(--ph,min(88vw,46vh));border-radius:24px}
     @keyframes float{0%,100%{transform:translateX(50%) rotate(-.6deg)}50%{transform:translateX(50%) translateY(-1.6vh) rotate(.8deg)}}
-    .bubble{top:calc(12vh + 14px);right:calc(50% - min(44vw,23vh) + 12px);font-size:min(5vw,22px)}
-    .copy{left:6vw;right:6vw;max-width:none;bottom:3vh}
+    .bubble{top:calc(12vh + 14px);right:calc(50% - var(--ph,min(88vw,46vh)) / 2 + 12px);font-size:min(5vw,22px)}
+    .copy{left:6vw;right:var(--gut);max-width:none;bottom:3vh}
     .cta{margin-top:calc(var(--u)*4)}
     .lead{font-size:15px}
     .chip{font-size:12px;padding:5px 14px;margin-bottom:8px;line-height:1.4}
     .top{top:2.4vh;left:5vw;right:5vw}
     h1{font-size:calc(var(--u)*6.4)}
-    .notify-big{left:6vw;right:6vw;top:calc(12vh + min(88vw,46vh) + 3vh);justify-content:center;padding:14px 18px;border-radius:18px;gap:12px}
+    .notify-big{left:6vw;right:var(--gut);top:calc(12vh + var(--ph,min(88vw,46vh)) + max(24px,2.6vh));justify-content:center;padding:14px 14px;border-radius:18px;gap:10px}
     .notify-big .bell{font-size:30px}
     .notify-big b{font-size:max(18px,5.2vw)}
     .notify-big small{font-size:12px}
   }
   @media (max-aspect-ratio:1/1) and (max-height:720px){.lead,.cta-note{display:none}.notify-big{padding:10px 16px}.notify-big .bell{font-size:26px}}
+  /* 아주 좁은 폰 */
+  @media (max-aspect-ratio:1/1) and (max-width:380px){
+    .top{left:12px;right:12px;gap:8px}
+    .who b{font-size:14px}.who small{font-size:11px}
+    .follow{margin-left:0;font-size:12px;padding:6px 10px}
+    .logo{font-size:18px}
+    body.powered .who,body.powered .logo{padding-left:9px;padding-right:9px}
+    .notify-big{left:16px;padding:10px 10px;gap:8px}
+    .notify-big .bell{font-size:22px}
+    .notify-big b{font-size:17px}
+    .notify-big small{font-size:10.5px}
+    .copy{left:16px}
+  }
+  /* 폰 가로 화면 */
+  @media (min-aspect-ratio:1/1) and (max-height:500px){
+    .top{top:8px;left:16px;right:16px}
+    .avatar{width:34px;height:34px;min-width:34px;min-height:34px}
+    .who b{font-size:13px}.who small{font-size:10.5px}
+    .follow{font-size:12px;padding:5px 11px}
+    .logo{font-size:18px}
+    .bubble{top:56px;font-size:max(14px,calc(var(--u)*3.4));padding:5px 12px}
+    .notify-big{left:16px;top:60px;padding:8px 14px;gap:10px;border-radius:14px}
+    .notify-big .bell{font-size:22px}
+    .notify-big b{font-size:16px}
+    .notify-big small{margin-top:2px;font-size:10.5px}
+    .copy{left:16px;bottom:10px}
+    .chip{font-size:10.5px;padding:3px 12px;margin-bottom:6px;line-height:1.35}
+    h1{font-size:min(8vh,5vw)}
+    .lead,.cta-note{display:none}
+    .cta{margin-top:10px;padding:8px 14px;font-size:13px;gap:20px}
+  }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -486,16 +517,34 @@
       return ln.pts[ln.pts.length - 1];
     }
     function stair(x, y, bias, rand, maxSeg, stem = U * 3) {
+      return netSeed % 2 ? stairV(x, y, bias, rand, maxSeg, stem) : stairBox(x, y, bias, rand, maxSeg, stem);
+    }
+    function stairV(x, y, bias, rand, maxSeg, stem) {                 // 대각선(V자)으로 뻗는 배선
       const pts = [[x, y]]; let px = x, py = y;
       const sg = Math.sign(bias) || 1;
       for (let i = 0; i < maxSeg; i++) {
         const r = rand(), ab = Math.min(1, Math.abs(bias)), len = U * (6 + rand() * 18);
         let dx = 0, dyy = 0;
-        if (i === 0) dyy = -stem;
+        if (i === 0) dyy = -(stem || len);
         else if (i === 1 && ab > 0.1) { dx = sg * len * 0.85; dyy = -len * 0.85; }
         else if (r < 0.06 + 0.3 * (1 - ab)) dyy = -len;
         else if (r < 0.86 - 0.22 * ab) { const same = rand() < 0.6 + 0.36 * ab; const s2 = same ? sg : -sg; dx = s2 * len * 0.85; dyy = -len * 0.85; }
         else dx = sg * len * 0.9;
+        px += dx; py += dyy; pts.push([px, py]);
+        if (px < -30 || px > W + 30 || py < -30) break;
+      }
+      return pts;
+    }
+    function stairBox(x, y, bias, rand, maxSeg, stem) {               // 가로·세로(직각)로만 뻗는 배선
+      const pts = [[x, y]]; let px = x, py = y;
+      const sg = Math.sign(bias) || 1, ab = Math.min(1, Math.abs(bias));
+      for (let i = 0; i < maxSeg; i++) {
+        let dx = 0, dyy = 0;
+        if (i === 0) dyy = -stem;
+        else if (i % 2) {                                              // 가로
+          if (ab < 0.18) dx = (rand() < 0.5 ? -1 : 1) * U * (3 + rand() * 8);
+          else dx = (i > 1 && rand() < 0.16 ? -sg : sg) * U * (i === 1 ? 5 + ab * (10 + rand() * 20) : 4 + rand() * (8 + ab * 20));
+        } else dyy = -U * (4 + rand() * (ab < 0.18 ? 18 : 12));          // 세로
         px += dx; py += dyy; pts.push([px, py]);
         if (px < -30 || px > W + 30 || py < -30) break;
       }
@@ -526,15 +575,16 @@
       return out;
     }
 
+    let netSeed = Math.floor(Math.random() * 4294967296);      // 꽂을 때마다 새로 뽑는 회로 모양
     function build() {
-      const rand = rng(20261202);
-      lines = []; nodes = []; dots = []; chips = []; pulses = [];
+      const rand = rng(netSeed), trunk = rng(20261202);         // trunk: 꽂는 곳 앞의 좁은 길은 항상 같게
+      lines = []; nodes = []; dots = []; chips = []; pulses = []; doneLines = [];
       const rootY = pb - 2, M = clamp(Math.round(W / 150), 6, 9);
       for (let m = 0; m < M; m++) {
-        const bias = (portrait ? -1.15 + 1.05 * (m + 0.5) / M : (-1 + 2 * (m + 0.5) / M) * 1.18) + (rand() - 0.5) * 0.16;
+        const bias = (portrait ? -1.15 + 1.05 * (m + 0.5) / M : (-1 + 2 * (m + 0.5) / M) * 1.18) + (rand() - 0.5) * 0.42;
         const x0 = cx + (m - (M - 1) / 2) * Math.max(5, U * 0.8);
         const inner = 1 - Math.abs(m - (M - 1) / 2) / ((M - 1) / 2 || 1);
-        const pts = clean(stair(x0, rootY, bias, rand, 16, U * (7 + inner * 20 + rand() * 3)));
+        const pts = clean(stair(x0, rootY, bias, rand, 20, U * (7 + inner * 20 + trunk() * 3)));
         const start = Math.abs(m - (M - 1) / 2) * U * 0.8;
         const core = mk(pts, start, 2.3, 'core');
         lines.push(core);
@@ -552,7 +602,7 @@
         for (let j = 0; j < nTrib && core.pts.length > 4; j++) {
           const vi = 2 + Math.floor(rand() * (core.pts.length - 3)), v = core.pts[vi];
           const tb = (rand() < 0.5 ? -1 : 1) * (0.5 + rand() * 0.5);
-          const tp = clean(stair(v[0], v[1], tb, rand, 4 + Math.floor(rand() * 5)));
+          const tp = clean(stair(v[0], v[1], tb, rand, 4 + Math.floor(rand() * 5), 0));
           if (tp.length < 2) continue;
           const tr = mk(tp, start + core.cum[vi], 1.4, 'trib');
           lines.push(tr);
@@ -577,7 +627,6 @@
         const bx = rand() * W, by = rand() * (pb - U * 8), n = 3 + Math.floor(rand() * 3);
         for (let i = 0; i < n; i++) { const x = bx + (i % 3) * U * 1.1, y = by + Math.floor(i / 3) * U * 1.1; dots.push({ x, y, d: Math.hypot(x - cx, y - pb), r: 1.1, a: 0.8, ph: rand() * 6 }); }
       }
-      // (작은 네모 부품은 사용하지 않음)
       Rmax = Math.max(...lines.map(l => l.startAt + l.total)) + 20;
     }
 
@@ -592,9 +641,16 @@
       wire.setAttribute('viewBox', `0 0 ${W} ${H}`);
       U = portrait ? Math.min(H / 100, W * 0.0125) : Math.min(H / 100, W * 0.0056); sc = U * (portrait ? 0.62 : 0.5);
       if (portrait) {
-        cx = Math.round(W - Math.max(30, W * 0.08));   // 폰: 오른쪽 가장자리를 따라 케이블이 올라옴
-        pb = Math.round(H * 0.56);
+        cx = Math.round(W - Math.max(26, W * 0.072));   // 폰: 오른쪽 가장자리를 따라 케이블이 올라옴
+        // 사진 크기를 위(상단 줄)와 아래(알림 버튼 + 글) 사이에 남는 높이에 맞춤
+        const btnEl = document.querySelector('.notify-big'), copyEl = document.querySelector('.copy');
+        const gap = Math.max(24, H * 0.026);
+        const room = copyEl.offsetTop - 12 - btnEl.offsetHeight - gap - H * 0.12;
+        const ph = Math.round(Math.max(120, Math.min(W * 0.88, H * 0.46, room)));
+        stage.style.setProperty('--ph', ph + 'px');
+        pb = Math.round(btnEl.offsetTop + 6);          // 플러그는 알림 버튼 옆에
       } else {
+        stage.style.removeProperty('--ph');
         const pr = photo.getBoundingClientRect();
         const btn = document.querySelector('.notify-big').getBoundingClientRect();
         const copy = document.querySelector('.copy').getBoundingClientRect();
@@ -607,7 +663,7 @@
       hole.setAttribute('x', cx - wm * 0.72); hole.setAttribute('width', wm * 1.44); hole.setAttribute('y', -50); hole.setAttribute('height', pb + 56);
       gh.setAttribute('y1', pb - 1); gh.setAttribute('y2', pb + 5);
       drawPlug(); build();
-      const key = W + 'x' + H; if (key !== ropeKey) { ropeKey = key; initRope(); }
+      const key = W + 'x' + H + ':' + cx + ':' + pb; if (key !== ropeKey) { ropeKey = key; initRope(); }
       if (connected) { t0 = performance.now() - 20000; if (reduce) frame(performance.now()); else ensureLoop(); }
     }
 
@@ -829,6 +885,7 @@
     const cameBack = ((performance.getEntriesByType('navigation')[0] || {}).type) === 'back_forward';
     function onInsert() {
       setPowered(true);
+      netSeed = Math.floor(Math.random() * 4294967296); build();
       cacheOK = false; netOn = true; cutT = 0; lvl = 1; target = 1; t0 = performance.now(); pulses = []; parts = []; rings = [];
       if (cameBack && !touched) t0 = performance.now() - 20000;
       else { burst('plug'); wire.classList.add('zap'); setTimeout(() => wire.classList.remove('zap'), 420); }
