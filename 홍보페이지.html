@@ -25,7 +25,7 @@
   .stage{position:fixed;inset:0;overflow:hidden}
 
   /* 배경: 같은 사진을 크게 흐리게 깔아 장면을 화면 전체로 확장 */
-  .bg{position:absolute;inset:-8%;background:url(assets/product-new.webp) center/cover;filter:blur(40px) saturate(1.1);transform:scale(1.1)}
+  .bg{position:absolute;inset:-8%;background:url(assets/bg-blur.jpg) center/cover;transform:scale(1.1)}
   .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 45%,rgba(251,245,234,.15),rgba(251,245,234,.55) 70%)}
   .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(30,22,16,.75),rgba(30,22,16,0) 62%),linear-gradient(to right,rgba(30,22,16,.35),rgba(30,22,16,0) 55%);pointer-events:none}
 
@@ -50,7 +50,7 @@
 
   /* 왼쪽 아래: 게시물 위 글씨처럼 */
   .copy{position:absolute;left:calc(var(--u)*7);bottom:calc(var(--u)*5);z-index:2;max-width:calc(100% - var(--u)*76 - var(--u)*20)}
-  .chip{display:inline-block;font-size:max(13px,calc(var(--u)*2.1));font-weight:700;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.4);padding:calc(var(--u)*1) calc(var(--u)*2);border-radius:999px;margin-bottom:calc(var(--u)*2.8)}
+  .chip{display:inline-block;font-size:max(13px,calc(var(--u)*2.1));font-weight:700;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);padding:calc(var(--u)*1) calc(var(--u)*2);border-radius:999px;margin-bottom:calc(var(--u)*2.8)}
   h1{font-family:var(--display);font-weight:800;font-size:calc(var(--u)*9.6);line-height:1.18;letter-spacing:-.03em;text-shadow:0 2px 24px rgba(0,0,0,.25)}
   h1 em{font-style:normal;color:var(--peach)}
   .lead{margin-top:calc(var(--u)*2.6);font-size:max(15px,calc(var(--u)*2.7));line-height:1.6;opacity:.92}
@@ -72,7 +72,7 @@
   @keyframes swing{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(14deg)}76%{transform:rotate(-12deg)}84%{transform:rotate(8deg)}92%{transform:rotate(-4deg)}}
 
   /* 알림 신청 창 */
-  .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(30,22,16,.55);backdrop-filter:blur(6px);animation:fadeIn .25s ease both}
+  .modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(30,22,16,.68);animation:fadeIn .25s ease both}
   .modal[hidden]{display:none}
   @keyframes fadeIn{from{opacity:0}}
   .sheet{position:relative;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#FFFBF4;color:var(--brown);border-radius:24px;padding:30px 26px 26px;box-shadow:0 40px 90px -30px rgba(0,0,0,.6);animation:sheetIn .35s cubic-bezier(.2,.9,.3,1.2) both}
@@ -112,15 +112,16 @@
   /* 회로가 켜져 배경이 어두워지면 상단 글씨가 또렷하게 보이도록 */
   .who,.logo{transition:background .5s,padding .5s,box-shadow .5s}
   body.powered .top{color:#fff}
-  body.powered .who{background:rgba(30,18,6,.55);padding:6px 14px;border-radius:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  body.powered .who{background:rgba(30,18,6,.68);padding:6px 14px;border-radius:12px}
   body.powered .who small{opacity:.88}
-  body.powered .logo{background:rgba(30,18,6,.55);padding:5px 14px;border-radius:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  body.powered .logo{background:rgba(30,18,6,.68);padding:5px 14px;border-radius:12px}
   body.powered .follow{background:rgba(30,18,6,.65)}
   /* 충전선 → 꽂힘(보이는 소켓 없음) → 전자회로 같은 파란 네트워크 */
   #net{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
   .charge{position:absolute;inset:0;z-index:1;pointer-events:none}
-  .wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 5px 6px rgba(0,0,0,.32));transition:filter .5s}
-  .wire.zap{filter:drop-shadow(0 0 14px rgba(255,174,38,.95)) drop-shadow(0 5px 6px rgba(0,0,0,.32));transition:filter .08s}
+  .wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .photo,.bubble{will-change:transform}
+  .wire.zap{filter:drop-shadow(0 0 14px rgba(255,174,38,.95))}
   .wire .hit{pointer-events:none;fill:transparent;stroke:transparent}
   .charge.ready .wire .hit{pointer-events:all;cursor:grab}
   .wire.grab .hit{cursor:grabbing}
@@ -212,6 +213,7 @@
         </mask>
       </defs>
       <g mask="url(#wMask)">
+        <path id="tubeS" fill="none" stroke="rgba(0,0,0,.2)" stroke-linecap="round" transform="translate(1 5)"/>
         <path id="tube1" fill="none" stroke="#c3c3bf" stroke-linecap="round"/>
         <path id="tube2" fill="none" stroke="#e8e8e5" stroke-linecap="round"/>
         <path id="tube3" fill="none" stroke="#ffffff" stroke-linecap="round" opacity=".3"/>
@@ -273,6 +275,8 @@
 
 <script>
   const leave = (to = '메인페이지.html') => { document.body.classList.add('leaving'); setTimeout(() => location.href = to, 420); };
+  // 뒤로가기로 돌아오면(캐시에서 복원) 사라지던 상태를 반드시 해제
+  addEventListener('pageshow', () => document.body.classList.remove('leaving'));
   document.getElementById('go').addEventListener('click', e => { e.preventDefault(); leave(); });
   addEventListener('keydown', e => { if (e.key === 'Enter' && modal.hidden && !/INPUT|BUTTON|A/.test(e.target.tagName)) leave(); });
 
@@ -325,7 +329,7 @@
   (() => {
     const stage = document.querySelector('.stage'), net = document.getElementById('net'), charge = document.getElementById('charge');
     const wire = document.getElementById('wire'), plugG = document.getElementById('plugG'), hint = document.getElementById('pullHint'), photo = document.getElementById('photo');
-    const tube = [1, 2, 3].map(i => document.getElementById('tube' + i)), hitPath = document.getElementById('hitPath');
+    const tube = [1, 2, 3].map(i => document.getElementById('tube' + i)), hitPath = document.getElementById('hitPath'), tubeS = document.getElementById('tubeS');
     const ctx = net.getContext('2d');
     const portGlow = document.getElementById('portGlow');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -450,6 +454,7 @@
         pts.push([rx[i] - ty * off, ry[i] + tx * off]);
       }
       const path = smoothPath(pts);
+      tubeS.setAttribute('d', path); tubeS.setAttribute('stroke-width', d * 1.1);
       tube[0].setAttribute('d', path); tube[0].setAttribute('stroke-width', d);
       tube[1].setAttribute('d', path); tube[1].setAttribute('stroke-width', d * 0.72);
       tube[2].setAttribute('d', path); tube[2].setAttribute('stroke-width', d * 0.2); tube[2].setAttribute('transform', `translate(${(-d * 0.15).toFixed(1)} 0)`);
@@ -578,7 +583,8 @@
       portrait = mobile();
       const r = stage.getBoundingClientRect();
       W = r.width; H = r.height;
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const dpr = Math.min(devicePixelRatio || 1, 1);   // 빛 효과라 1배로 충분
+      cacheOK = false; asleep = false;
       net.width = Math.round(W * dpr); net.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       wire.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -619,10 +625,28 @@
       }
       ctx.stroke();
     }
+    const glow = document.createElement('canvas'); glow.width = glow.height = 96;
+    (() => { const x = glow.getContext('2d'), g = x.createRadialGradient(48, 48, 0, 48, 48, 48);
+      g.addColorStop(0, 'rgba(205,234,255,1)'); g.addColorStop(0.3, 'rgba(255,166,31,.55)'); g.addColorStop(1, 'rgba(255,136,14,0)');
+      x.fillStyle = g; x.fillRect(0, 0, 96, 96); })();
     function bloom(x, y, R, a) {
-      const g = ctx.createRadialGradient(x, y, 0, x, y, R);
-      g.addColorStop(0, 'rgba(205,234,255,' + a + ')'); g.addColorStop(0.3, 'rgba(255,166,31,' + (a * 0.55) + ')'); g.addColorStop(1, 'rgba(255,136,14,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+      if (a <= 0 || R <= 0) return;
+      const prev = ctx.globalAlpha; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(glow, x - R, y - R, R * 2, R * 2); ctx.globalAlpha = prev;
+    }
+    // 다 퍼진 회로는 한 번만 그려 저장해 두고 재사용
+    const cache = document.createElement('canvas'), cctx = cache.getContext('2d');
+    let cacheOK = false, doneLines = [], lastDraw = 0;
+    function drawPulses(ts) {
+      if (ts - lastPulse > 150 && doneLines.length && pulses.length < 14) { lastPulse = ts; pulses.push({ ln: doneLines[Math.floor(Math.random() * doneLines.length)], s: ts }); }
+      pulses = pulses.filter(p => (ts - p.s) / 1000 * 520 < p.ln.total + 40);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(255,236,200,.75)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      for (const p of pulses) {
+        const d = (ts - p.s) / 1000 * 520, q = pointAt(p.ln, d), q2 = pointAt(p.ln, d - 38);
+        ctx.beginPath(); ctx.moveTo(q2[0], q2[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+        bloom(q[0], q[1], U * 2, 0.9);
+      }
+      ctx.globalCompositeOperation = 'source-over';
     }
 
     function burst(kind) {
@@ -646,6 +670,12 @@
 
     function frame(ts) {
       raf = 0;
+      const steady = !reduce && netOn && !cutT && pullDy === 0 && ts - t0 > 2600 && ts - flashT > 2000 && !rings.length && !parts.length && Math.max(0, (ts - t0) / 1000) * W * 0.55 >= Rmax * 1.02;
+      if (steady && cacheOK) {
+        if (ts - lastDraw >= 31) { lastDraw = ts; ctx.clearRect(0, 0, W, H); ctx.drawImage(cache, 0, 0, W, H); drawPulses(ts); }
+        raf = requestAnimationFrame(frame); return;
+      }
+      const SB = steady || reduce ? 1 : 0;       // 퍼지는 동안에는 무거운 그림자 효과를 생략
       const dt = Math.min(0.05, Math.max(0, (ts - (lastTs || ts)) / 1000)); lastTs = ts;
       ctx.clearRect(0, 0, W, H);
       // 뽑힌 곳(꽂히는 지점)에서부터 바깥으로 번져 나가는 '꺼짐' 파동
@@ -695,13 +725,13 @@
           if (cutT && from > 0 && ln.kind !== 'comp') fronts.push(pointAt(ln, from));
           if (!cutT) { if (len >= ln.total) { if (ln.kind !== 'comp') done.push(ln); } else if (ln.kind !== 'comp') heads.push(pointAt(ln, len)); }
           if (ln.kind === 'core') {
-            ctx.shadowColor = '#FF9815'; ctx.shadowBlur = 16; ctx.strokeStyle = 'rgba(255,152,24,' + (0.5 * flick) + ')'; ctx.lineWidth = ln.w + 3; strokeLine(ln, len, from);
-            ctx.shadowBlur = 8; ctx.strokeStyle = 'rgba(255,183,44,' + (Math.min(1, 0.95 * boost) * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len, from);
+            ctx.shadowColor = '#FF9815'; ctx.shadowBlur = 16 * SB; ctx.strokeStyle = 'rgba(255,152,24,' + (0.5 * flick) + ')'; ctx.lineWidth = ln.w + 3; strokeLine(ln, len, from);
+            ctx.shadowBlur = 8 * SB; ctx.strokeStyle = 'rgba(255,183,44,' + (Math.min(1, 0.95 * boost) * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len, from);
             ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(235,247,255,' + (0.85 * flick) + ')'; ctx.lineWidth = ln.w * 0.38; strokeLine(ln, len, from);
           } else if (ln.kind === 'trib') {
-            ctx.shadowColor = '#FF9815'; ctx.shadowBlur = 8; ctx.strokeStyle = 'rgba(255,179,42,' + (0.72 * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len, from);
+            ctx.shadowColor = '#FF9815'; ctx.shadowBlur = 8 * SB; ctx.strokeStyle = 'rgba(255,179,42,' + (0.72 * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len, from);
           } else {
-            ctx.shadowColor = '#FF9815'; ctx.shadowBlur = 4; ctx.strokeStyle = 'rgba(255,172,37,' + (0.42 * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len, from);
+            ctx.shadowColor = '#FF9815'; ctx.shadowBlur = 4 * SB; ctx.strokeStyle = 'rgba(255,172,37,' + (0.42 * flick) + ')'; ctx.lineWidth = ln.w; strokeLine(ln, len, from);
           }
         }
         ctx.shadowBlur = 0;
@@ -726,6 +756,8 @@
         for (const h of fronts) { bloom(h[0], h[1], U * 2.4, 0.75); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(h[0], h[1], 2.4, 0, Math.PI * 2); ctx.fill(); }
         ctx.globalCompositeOperation = 'source-over';
 
+        if (steady) { cache.width = net.width; cache.height = net.height; cctx.drawImage(net, 0, 0); cacheOK = true; doneLines = done; }
+
         // 선을 따라 흐르는 빛
         if (!reduce) {
           if (cutT) pulses.length = 0;
@@ -736,7 +768,7 @@
           ctx.globalCompositeOperation = 'lighter';
           for (const p of pulses) {
             const d = (ts - p.s) / 1000 * 520, q = pointAt(p.ln, d), q2 = pointAt(p.ln, d - 38);
-            ctx.shadowColor = '#FFB22B'; ctx.shadowBlur = 14; ctx.strokeStyle = 'rgba(210,236,255,.7)'; ctx.lineWidth = 2.2;
+            ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(210,236,255,.7)'; ctx.lineWidth = 2.2;
             ctx.beginPath(); ctx.moveTo(q2[0], q2[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
             ctx.shadowBlur = 0; bloom(q[0], q[1], U * 1.5, 0.8);
           }
@@ -792,11 +824,12 @@
     }
     let poweredTimer = 0;
     function setPowered(on) { clearTimeout(poweredTimer); if (on) document.body.classList.add('powered'); else poweredTimer = setTimeout(() => document.body.classList.remove('powered'), 1500); }
+    const cameBack = ((performance.getEntriesByType('navigation')[0] || {}).type) === 'back_forward';
     function onInsert() {
       setPowered(true);
-      netOn = true; cutT = 0; lvl = 1; target = 1; t0 = performance.now(); pulses = []; parts = []; rings = [];
-      burst('plug');
-      wire.classList.add('zap'); setTimeout(() => wire.classList.remove('zap'), 420);
+      cacheOK = false; netOn = true; cutT = 0; lvl = 1; target = 1; t0 = performance.now(); pulses = []; parts = []; rings = [];
+      if (cameBack && !touched) t0 = performance.now() - 20000;
+      else { burst('plug'); wire.classList.add('zap'); setTimeout(() => wire.classList.remove('zap'), 420); }
       if (!raf) raf = requestAnimationFrame(frame);
     }
     function unplug() {
@@ -815,12 +848,13 @@
       dragging = false; drag = null; wire.classList.remove('grab');
     }
 
+    let asleep = false, calm = 0, lx = [], ly = [];
     function tick(ts) {
       requestAnimationFrame(tick);
       if (!W) return;
       const tn = tgtNeck();
       if (mode === 'rising') {
-        if (!riseT0) riseT0 = ts + 900;
+        if (!riseT0) riseT0 = cameBack ? ts - 2900 : ts + 900;
         const el = ts - riseT0, g = L();
         if (el < 0) { plug.x = cx + W * 0.02; plug.y = H + g.o + g.b + 30; }
         else {
@@ -843,8 +877,19 @@
           const q = i / (NP - 1);
           rx[i] = ox[i] = plug.x + (tail.x - plug.x) * q; ry[i] = oy[i] = plug.y + (tail.y - plug.y) * q;
         }
-      } else stepRope();
+      }
+      const still = mode === 'inserted' && !dragging && pullDy === 0;
+      if (!still) asleep = false;
+      if (asleep) return;
+      if (mode !== 'rising') stepRope();
       renderRope(ts);
+      if (still) {
+        let mv = 0;
+        for (let i = 0; i < NP; i++) mv = Math.max(mv, Math.abs(rx[i] - (lx[i] ?? 1e9)) + Math.abs(ry[i] - (ly[i] ?? 1e9)));
+        lx = rx.slice(); ly = ry.slice();
+        calm = mv < 0.06 ? calm + 1 : 0;
+        if (calm > 30) { asleep = true; calm = 0; }
+      } else calm = 0;
       if (portGlow) {
         const t2 = tgtNeck(), d2 = Math.hypot(plug.x - t2.x, plug.y - t2.y);
         portGlow.style.opacity = (mode === 'free' && dragging) ? clamp(1 - d2 / (L().m * 7), 0, 1) * 0.85 : 0;
