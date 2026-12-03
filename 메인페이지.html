@@ -840,6 +840,36 @@
   .noti-pop .close{display:block;width:100%;margin-top:4px;padding:10px;border:0;background:none;font:inherit;font-size:14px;color:var(--ink-soft);cursor:pointer}
   @keyframes popFade{from{opacity:0}}
   @keyframes popUp{from{opacity:0;translate:0 30px;scale:.94}}
+  /* ── 휴대폰: 제품 돌려보기는 이미지만 크게 ── */
+  .story-dots,.story-arrow{display:none}
+  @media (max-width:900px){
+    .fx .callouts{display:none}
+    .fx .fx-pin>.feat-photo{gap:0}
+    .fx .spin{width:100%;padding:8px 6px 14px}
+    .fx .spin-btn.prev{left:4px}
+    .fx .spin-btn.next{right:4px}
+
+    /* ── 방전의 순간들: 옆으로 넘기는 카드뉴스, 양옆 컷은 비스듬히 ── */
+    body:not(.nopin) .story-sticky .panels{max-width:clamp(220px,calc((var(--vhh) - 470px) * .9),292px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+    body:not(.nopin) .story-sticky .panel .img{height:clamp(150px,calc(var(--vhh) - 460px),370px)}
+    body:not(.nopin) .story-sticky .panel img{pointer-events:none;-webkit-user-drag:none}
+    body:not(.nopin) .story-sticky .panel{z-index:calc(3 - var(--ap,0));transform-origin:50% 80%;
+      transform:translate(calc(var(--pos,0) * 87%),calc(46px + var(--ap,0) * 14px)) rotate(calc(var(--pos,0) * 8deg)) scale(calc(.9 - var(--ap,0) * .1));
+      transition:transform .45s cubic-bezier(.22,.8,.24,1),opacity .25s ease,filter .35s ease}
+    body:not(.nopin) .story-sticky .panel.show{opacity:1;transform:translate(calc(var(--pos,0) * 87%),calc(var(--ap,0) * 14px)) rotate(calc(var(--pos,0) * 8deg)) scale(calc(1 - var(--ap,0) * .12))}
+    body:not(.nopin) .story-sticky .panel.side{filter:brightness(.93) saturate(.9);cursor:pointer}
+    body:not(.nopin) .story-dots{display:block;margin-top:14px;text-align:center;opacity:0;transition:opacity .25s ease}
+    body:not(.nopin) .story-dots.show{opacity:1}
+    .story-dots button{width:8px;height:8px;margin:0 4px;padding:0;border:0;border-radius:99px;background:var(--line);transition:width .25s,background .25s}
+    .story-dots button.on{width:24px;background:var(--carrot)}
+    .story-deck{position:relative}
+    body:not(.nopin) .story-arrow{display:grid;place-items:center;position:absolute;top:calc(100% - 3px);z-index:6;width:60px;height:56px;padding:0;border:0;background:none;color:var(--carrot);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s;-webkit-tap-highlight-color:transparent}
+    .story-arrow.prev{left:18px}
+    .story-arrow.next{right:18px}
+    .story-arrow svg{width:50px;height:50px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+    body:not(.nopin) .story-arrow.show{opacity:1;visibility:visible;animation:arrowBlink 1.7s ease-in-out infinite}
+    @keyframes arrowBlink{0%,100%{opacity:1}50%{opacity:.12}}
+  }
 </style>
 </head>
 <body>
@@ -926,6 +956,7 @@
           <h2>취준중<br>방전의 순간들</h2>
           <p>귀가 축 처진 토끼, 토랄. 졸린 눈은 원래 그런 거고요.<br>그냥… 요즘 좀 많이 지쳤을 뿐이에요.</p>
         </div>
+        <div class="story-deck">
         <div class="panels">
           <article class="panel">
             <div class="img"><img src="assets/story-devices.webp" style="object-position:50% 12%" alt="책상 위에서 배터리가 거의 바닥난 휴대폰과 태블릿, 노트북 그림" loading="lazy"></div>
@@ -940,6 +971,10 @@
             <div class="cap"><small>#3 그래도 내일</small><p>폰도 나도 0%였던 하루 끝에,<br>일단 둘 다 충전부터 하기로 했어요.</p></div>
           </article>
         </div>
+          <button type="button" class="story-arrow prev" aria-label="이전 컷"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
+          <button type="button" class="story-arrow next" aria-label="다음 컷"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+        </div>
+        <div class="story-dots" id="storyDots"><div class="row"></div></div>
       </div>
     </div>
   </div>
@@ -1460,6 +1495,9 @@
     const panels = [...sc.querySelectorAll('.panel')], navH = 64, titleUntil = 0.2, at = [0.3, 0.48, 0.66];
     // 변형(transform)의 영향을 받지 않는 원래 위치
     const topIn = el => { let y = 0; while (el && el !== sticky) { y += el.offsetTop; el = el.offsetParent; } return y; };
+    const phone = matchMedia('(max-width:900px)'), dots = document.getElementById('storyDots'), dotRow = dots.querySelector('.row');
+    const arrows = [...sc.querySelectorAll('.story-arrow')];
+    let cur = 0;
     function measure() {
       const W = sticky.clientWidth, H = sticky.clientHeight, headTop = topIn(head), h2cy = topIn(h2) + h2.offsetHeight / 2;
       const big = Math.max(1, Math.min(1.9, W * 0.9 / h2.offsetWidth, H * 0.6 / h2.offsetHeight));
@@ -1472,8 +1510,45 @@
       const p = (navH - r.top) / dist;
       sc.closest('.story').classList.toggle('live', r.top <= navH + 2);
       sc.dataset.title = p < titleUntil ? 'big' : 'top';
-      panels.forEach((el, k) => el.classList.toggle('show', p >= at[k]));
+      const shown = p >= at[0];
+      panels.forEach((el, k) => el.classList.toggle('show', phone.matches ? shown : p >= at[k]));     // 휴대폰은 세 장이 한 번에 놓임
+      dots.classList.toggle('show', shown);
+      arrows.forEach(b => b.classList.toggle('show', shown));
+      if (p < titleUntil && cur) go(0);                  // 제목으로 돌아가면 첫 컷부터
     }
+    // 휴대폰: 옆으로 밀거나 옆 컷·점을 눌러 넘기는 카드뉴스
+    function go(n) {
+      const N = panels.length, half = Math.floor(N / 2);
+      cur = ((n % N) + N) % N;                                     // 끝에서 처음으로 계속 이어짐
+      panels.forEach((el, k) => {
+        const pos = ((k - cur + half + N) % N) - half;             // 가운데 0, 왼쪽 -1, 오른쪽 1
+        const old = el.style.getPropertyValue('--pos');
+        const around = old !== '' && Math.abs(pos - Number(old)) > 1;   // 한쪽 끝에서 반대쪽으로 돌아가는 컷
+        if (around) el.style.transition = 'none';                  // 가운데를 가로지르지 않고 반대편에서 나타남
+        el.style.setProperty('--pos', pos); el.style.setProperty('--ap', Math.abs(pos));
+        el.classList.toggle('side', pos !== 0);
+        if (around) {
+          void el.offsetWidth; el.style.transition = '';
+          if (el.animate && el.classList.contains('show')) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+        }
+      });
+      [...dotRow.children].forEach((d, k) => d.classList.toggle('on', k === cur));
+    }
+    panels.forEach((el, k) => {
+      const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', (k + 1) + '번째 컷'); d.onclick = () => go(k); dotRow.appendChild(d);
+    });
+    arrows.forEach(b => b.onclick = () => go(cur + (b.classList.contains('prev') ? -1 : 1)));
+    const deck = sc.querySelector('.panels');
+    let px = null, py = 0, swiped = false;
+    deck.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; swiped = false; });
+    addEventListener('pointermove', e => {
+      if (px === null || !phone.matches) return;
+      const dx = e.clientX - px, dy = e.clientY - py;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) { go(cur + (dx < 0 ? 1 : -1)); px = null; swiped = true; }
+    });
+    ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { px = null; }));
+    panels.forEach((el, k) => el.addEventListener('click', () => { if (phone.matches && !swiped && k !== cur) go(k); }));
+    go(0);
     const all = () => { measure(); upd(); };
     all();
     setTimeout(() => sc.classList.add('ready'), 300);
@@ -1769,7 +1844,7 @@
         if (narrow) {
           vh = 200; fx.style.setProperty('--vh', vh + 'px');
           const other = body.offsetHeight - vh;
-          vh = Math.max(150, Math.min(avail - other, (W - 130) / 0.936));
+          vh = Math.max(150, Math.min(avail - other, (W - 48) / 0.936));     // 설명 없이 폭을 거의 꽉 채움
         } else vh = Math.max(200, Math.min(avail - 84, 560, (W * 0.5 - 128) / 0.936));
         fx.style.setProperty('--vh', Math.floor(vh) + 'px');
         const bs = Math.min(1, avail / body.offsetHeight);
@@ -1841,7 +1916,7 @@
       const list = [0];
       list.push(top(intro) - navH + Math.max(12, (intro.offsetHeight - pin.offsetHeight * 1.5) * 0.6));
       const sd = story.offsetHeight - (innerHeight - navH) * 1.5;
-      [0.1, 0.39, 0.57, 0.78].forEach(p => list.push(top(story) - navH + sd * p));
+      (matchMedia('(max-width:900px)').matches ? [0.1, 0.57] : [0.1, 0.39, 0.57, 0.78]).forEach(p => list.push(top(story) - navH + sd * p));
       [12, 77, 155, 245, 340, 425, 515, 625].forEach(u => list.push(window.toralYOf(u)));
       const end = freeY(), view = innerHeight - navH - dockH();
       const more = document.querySelector('.shop-more'), first = top(more) - navH - dockH(), last = first + more.offsetHeight - view;
