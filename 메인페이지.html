@@ -493,22 +493,23 @@
   .hero-title{width:fit-content;position:relative;z-index:2}
   .intro-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--ink-soft);white-space:nowrap;animation:hintBob 1.6s ease-in-out infinite;z-index:4}
   @keyframes hintBob{50%{margin-bottom:-6px}}
-  .intro.ready .fund-top{transition:top .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+  .intro.ready .fund-top{transition:top .9s cubic-bezier(.65,0,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
   .intro.ready .hero-title{transition:transform .75s cubic-bezier(.2,.85,.2,1),opacity .45s ease}
   .intro.ready .hero-more{transition:transform .8s cubic-bezier(.2,.85,.2,1) .12s,opacity .55s ease .12s,visibility .9s}
   .intro.ready .stage{transition:transform .8s cubic-bezier(.2,.85,.2,1) .12s,opacity .55s ease .12s,visibility .9s}
   .intro:not([data-step="0"]) .fund-top{top:8px;transform:none}
+  .intro[data-step="1"] .fund-top{top:var(--glow,calc(100% - 160px))}     /* 첫 화면에서는 헤드라인 아래, 스크롤하면 맨 위로 */
   .intro[data-step="0"] .hero-title{opacity:0;transform:translate(var(--tx,0px),calc(var(--ty,0px) + 70px)) scale(var(--ts,1.4))}
   .intro[data-step="1"] .hero-title{transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--ts,1.4))}
   .intro:not([data-step="2"]) .hero-more{opacity:0;transform:translateX(-70vw);visibility:hidden}
   .intro:not([data-step="2"]) .stage{opacity:0;transform:translateX(70vw);visibility:hidden}
   .intro[data-step="2"] .intro-hint{display:none}
   /* 처음 들어올 때: 게이지가 위에서 내려오고 → 오픈 예정 문구 → 헤드라인 → 스크롤 안내 */
-  .intro.enter .fund-top{animation:enterDrop .95s cubic-bezier(.22,.9,.25,1.12) .2s both}
+  .intro.enter .fund-top{animation:enterDrop 1.1s cubic-bezier(.25,.85,.25,1.08) .15s both}
   .intro.enter .hero-title .eyebrow{animation:enterRise .6s cubic-bezier(.2,.85,.2,1) 1.05s both}
   .intro.enter .hero-title h1{animation:enterRise .8s cubic-bezier(.2,.85,.2,1) 1.4s both}
   .intro.enter .intro-hint{animation:hintBob 1.6s ease-in-out 2.2s infinite,enterFade .6s ease 2.1s both}
-  @keyframes enterDrop{from{opacity:0;translate:0 calc(-100% - 24px)}}
+  @keyframes enterDrop{from{opacity:0;translate:0 calc(-1 * var(--glow,300px) - 100%)}}
   @keyframes enterRise{from{opacity:0;translate:0 34px;filter:blur(6px)}}
   @keyframes enterFade{from{opacity:0}}
   .intro .marquee{position:absolute;left:0;right:0;bottom:0;z-index:5}
@@ -1282,9 +1283,11 @@
       const [wx, wy] = offset(wrap), [tx, ty] = offset(title);
       const wcx = wx + wrap.offsetWidth / 2, wcy = wy + wrap.offsetHeight / 2;
       const cx = wcx + (tx + title.offsetWidth / 2 - wcx) * fit, cy = wcy + (ty + title.offsetHeight / 2 - wcy) * fit;
-      const big = Math.min(1.9, W * 0.9 / title.offsetWidth, (H - gh) * 0.7 / title.offsetHeight);
+      const low = Math.max(gh, H - (gh - 8) - 60);                   // 첫 화면 게이지 위치(아래 스크롤 안내 위)
+      intro.style.setProperty('--glow', low + 'px');
+      const big = Math.min(1.9, W * 0.9 / title.offsetWidth, low * 0.72 / title.offsetHeight);
       title.style.setProperty('--tx', ((W / 2 - cx) / fit).toFixed(1) + 'px');
-      title.style.setProperty('--ty', ((gh + (H - gh) / 2 - cy) / fit).toFixed(1) + 'px');
+      title.style.setProperty('--ty', ((low / 2 + 6 - cy) / fit).toFixed(1) + 'px');  // 게이지 위 공간의 가운데
       title.style.setProperty('--ts', (big / fit).toFixed(3));
     }
     function update() {
@@ -1292,7 +1295,7 @@
       const p = (64 - intro.getBoundingClientRect().top) / dist;
       const step = p < 0.3 ? '1' : '2';                 // 처음부터 게이지 + 큰 헤드라인, 스크롤하면 완성 화면
       if (intro.dataset.step !== step) intro.dataset.step = step;
-      document.body.classList.toggle('introtop', step !== '0' && document.getElementById('storyScroll').getBoundingClientRect().top > 66);   // 위에 남은 게이지와 배터리가 겹치지 않게
+      document.body.classList.toggle('introtop', step === '2' && document.getElementById('storyScroll').getBoundingClientRect().top > 66);   // 위에 남은 게이지와 배터리가 겹치지 않게
     }
     const all = () => { measure(); update(); };
     all();
