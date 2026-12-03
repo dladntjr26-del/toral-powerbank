@@ -1209,7 +1209,10 @@
       b.style.setProperty('--p', p); t.textContent = pct >= 100 ? '완충!' : pct + '%'; b.classList.toggle('ready', pct >= 99); b.disabled = pct < 99; b.classList.remove('low', 'mid', 'high', 'full'); b.classList.add(pct >= 100 ? 'full' : pct >= 60 ? 'high' : pct >= 15 ? 'mid' : 'low');
     };
     addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
-    b.onclick = () => document.getElementById('buyBtn').click();       // '완충하러 가기' = 펀딩 참여
+    b.onclick = () => {                                               // '완충하러 가기' = 펀딩 화면으로 이동
+      b.blur();
+      if (window.toralGoShop) window.toralGoShop(); else document.getElementById('shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
   })();
 
   // ── 스토리: 화면 고정 → 제목이 가운데 크게 → 위로 올라가며 한 컷씩 바로 등장 ──
@@ -1557,7 +1560,7 @@
     // 메뉴·버튼의 '제품 특징 / 가격 / 펀딩'은 고정 화면 안의 해당 단계로 이동
     const spot = { '#features': 155, '#notify': 520, '#shop': 625 };
     const yOf = units => fx.getBoundingClientRect().top + scrollY - navH + (fx.offsetHeight - pin.offsetHeight) * (units / SPAN);
-    window.toralShopY = () => yOf(570);
+    window.toralGoShop = () => scrollTo({ top: yOf(spot['#shop']), behavior: 'smooth' });
     window.toralFullY = () => yOf(461);                     // 오른쪽 위 배터리가 99%가 되는 지점(가격 화면)
     Object.keys(spot).forEach(h => document.querySelectorAll(`a[href="${h}"]`).forEach(a => a.addEventListener('click', e => {
       e.preventDefault(); e.stopPropagation();
