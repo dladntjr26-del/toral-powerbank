@@ -944,11 +944,21 @@
 </header>
 <div class="intro-hint" aria-hidden="true">아래로 스크롤 ↓</div>
 <div class="marquee" aria-hidden="true">
-  <div>
-    <span>서류 탈락 7번째</span><span class="dot">●</span><span>그래도 오늘 밥은 먹었다</span><span class="dot">●</span><span>귀하의 뛰어난 역량에도 불구하고…</span><span class="dot">●</span><span>배터리는 100%로 시작하자</span><span class="dot">●</span><span>면접장 가는 길에도 100%</span><span class="dot">●</span><span>토랄이 같이 갈게</span><span class="dot">●</span>
-    <span>서류 탈락 7번째</span><span class="dot">●</span><span>그래도 오늘 밥은 먹었다</span><span class="dot">●</span><span>귀하의 뛰어난 역량에도 불구하고…</span><span class="dot">●</span><span>배터리는 100%로 시작하자</span><span class="dot">●</span><span>면접장 가는 길에도 100%</span><span class="dot">●</span><span>토랄이 같이 갈게</span><span class="dot">●</span>
-  </div>
+  <div id="mqTrack"><span>서류 탈락 7번째</span><span class="dot">●</span><span>그래도 오늘 밥은 먹었다</span><span class="dot">●</span><span>귀하의 뛰어난 역량에도 불구하고…</span><span class="dot">●</span><span>배터리는 100%로 시작하자</span><span class="dot">●</span><span>면접장 가는 길에도 100%</span><span class="dot">●</span><span>토랄이 같이 갈게</span><span class="dot">●</span><span>끊임없이 도전하는 녀석, 토랄</span><span class="dot">●</span><span>토랄은 토끼, 취준 정도는 가뿐히 뛰어넘지</span><span class="dot">●</span><span>우리들의 취준 메이트 토랄</span><span class="dot">●</span><span>충전도 기록도 타이머도, 하나면 끝</span><span class="dot">●</span><span>작지만 하루를 끝까지 지켜 줘요</span><span class="dot">●</span><span>타이머와 녹음기가 달린 보조배터리</span><span class="dot">●</span><span>배터리, 타이머, 녹음기를 하나로</span><span class="dot">●</span><span>취준생 가방에 하나쯤</span><span class="dot">●</span><span>쓸모 있는 귀여움</span><span class="dot">●</span><span>서류 탈락 7번째</span><span class="dot">●</span><span>그래도 오늘 밥은 먹었다</span><span class="dot">●</span><span>귀하의 뛰어난 역량에도 불구하고…</span><span class="dot">●</span><span>배터리는 100%로 시작하자</span><span class="dot">●</span><span>면접장 가는 길에도 100%</span><span class="dot">●</span><span>토랄이 같이 갈게</span><span class="dot">●</span><span>끊임없이 도전하는 녀석, 토랄</span><span class="dot">●</span><span>토랄은 토끼, 취준 정도는 가뿐히 뛰어넘지</span><span class="dot">●</span><span>우리들의 취준 메이트 토랄</span><span class="dot">●</span><span>충전도 기록도 타이머도, 하나면 끝</span><span class="dot">●</span><span>작지만 하루를 끝까지 지켜 줘요</span><span class="dot">●</span><span>타이머와 녹음기가 달린 보조배터리</span><span class="dot">●</span><span>배터리, 타이머, 녹음기를 하나로</span><span class="dot">●</span><span>취준생 가방에 하나쯤</span><span class="dot">●</span><span>쓸모 있는 귀여움</span><span class="dot">●</span></div>
 </div>
+<script>
+  // 흐르는 문구 띠: 열 때마다 순서를 섞음 (같은 묶음을 두 번 이어 붙여 끊김 없이 반복)
+  (() => {
+    const track = document.getElementById('mqTrack'), all = [...track.querySelectorAll('span:not(.dot)')].map(e => e.textContent);
+    const list = all.slice(0, all.length / 2);
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    const half = list.map(t => '<span>' + t + '</span><span class="dot">●</span>').join('');
+    track.innerHTML = half + half;
+    const pace = () => { const w = track.scrollWidth / 2; if (w) track.style.animationDuration = (w / 47).toFixed(1) + 's'; };   // 문구가 늘어도 흐르는 속도는 그대로
+    pace();
+    addEventListener('load', pace);
+  })();
+</script>
 </div>
 </div>
 
