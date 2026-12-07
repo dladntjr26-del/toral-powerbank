@@ -388,6 +388,14 @@
   .notify.anim.a2 .step:not(.best){transform:none;transition:transform .8s cubic-bezier(.5,0,.2,1) .35s,opacity .2s}
   .notify.anim.a2 .step.best{opacity:1;visibility:visible;transform:translate(0,-8px);transition:transform 1.1s cubic-bezier(.3,.7,.2,1),opacity .2s}
   .notify.anim.a3 .go{opacity:1;visibility:visible;transform:none;transition:transform .75s cubic-bezier(.2,.85,.2,1),opacity .35s}
+  .cable-fx{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;opacity:0;transition:opacity .2s ease}
+  .cable-fx.on{opacity:1}
+  .step.best.charged{animation:charge 1.1s ease-out}
+  .step.best.charged .bonus strong{animation:chargeNum 1.8s ease-out}
+  @keyframes charge{0%{box-shadow:0 20px 40px -20px rgba(0,0,0,.4),0 0 0 0 rgba(255,179,107,.65)}100%{box-shadow:0 20px 40px -20px rgba(0,0,0,.4),0 0 0 26px rgba(255,179,107,0)}}
+  @keyframes chargeNum{0%,70%{color:#FFC98A;text-shadow:0 0 22px rgba(255,179,107,.55)}100%{color:#fff;text-shadow:0 0 0 rgba(255,179,107,0)}}
+  .step.best .bonus strong{font-variant-numeric:tabular-nums}
+  @media (max-width:900px){.notify.anim .ladder{padding-right:76px}}
   @media (max-width:900px){
     .notify.anim .sec-head{transition-duration:.5s}
     .notify.anim.a1 .step:not(.best){transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .15s}
@@ -1636,12 +1644,16 @@
     const N = imgs.length;
     let cur = 0, sx = null, since = Date.now();
     const dots = imgs.map((im, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', im.dataset.label); b.onclick = () => show(i, i > cur ? 1 : -1); dotsEl.appendChild(b); return b; });
-    function show(i, dir) {
+    let roll = 0, rolled = false, seenAt = 0;
+    const stopRoll = () => { clearTimeout(roll); roll = 0; };
+    function show(i, dir, ms) {
+      if (ms === undefined) stopRoll();         // 직접 넘기면 처음 연출은 멈춤
       since = Date.now();                       // 직접 넘긴 뒤에도 온전히 2.5초를 다시 기다림
       i = ((i % N) + N) % N;
       if (i !== cur) {
         imgs[cur].className = '';
         void imgs[i].offsetWidth;
+        imgs[i].style.animationDuration = ms ? Math.max(0.07, Math.min(0.5, ms / 1000 * 0.85)) + 's' : '';
         imgs[i].className = 'on ' + (dir > 0 ? 'from-r' : 'from-l');
         cur = i;
       }
@@ -1660,6 +1672,20 @@
     const end = () => { sx = null; view.classList.remove('drag'); };
     view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
     show(0, 1);
+    // 화면에 나타날 때마다: 두 바퀴를 빠르게 돌다가 점점 느려지며 앞모습에서 멈춤
+    function startRoll() {
+      rolled = true;
+      const steps = N * 2;
+      let k = 0;
+      const next = () => {
+        if (k >= steps) { roll = 0; since = Date.now(); return; }
+        const wait = 60 + Math.pow(k / (steps - 1), 2.2) * 540;      // 60ms → 600ms
+        k++;
+        show(cur + 1, 1, wait);
+        roll = setTimeout(next, wait);
+      };
+      next();
+    }
     // 2.5초마다 자동으로 돌아감: 토랄이 화면에 보일 때만, 끌고 있는 동안은 멈춤
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const fx = box.closest('.fx');
@@ -1667,9 +1693,14 @@
         const r = box.getBoundingClientRect();
         const visible = !document.hidden && r.bottom > 0 && r.top < innerHeight
           && (!fx || (fx.dataset.step === '3' && fx.closest('.features').classList.contains('live')));
-        if (!visible || sx !== null) since = Date.now();
-        else if (Date.now() - since >= 2500) show(cur + 1, 1);
-      }, 250);
+        if (!visible) {                                   // 화면을 벗어나면 앞모습으로 되돌려 두고, 다시 오면 처음부터 돌아감
+          since = Date.now(); seenAt = 0;
+          if (rolled) { rolled = false; stopRoll(); if (cur !== 0) show(0, 1, 1); }
+        }
+        else if (sx !== null) { since = Date.now(); seenAt = 0; }
+        else if (!rolled) { seenAt = seenAt || Date.now(); if (Date.now() - seenAt >= 120) startRoll(); }   // 나타나자마자 거의 바로 시작
+        else if (!roll && Date.now() - since >= 2500) show(cur + 1, 1);
+      }, 60);
     }
   })();
 
@@ -1812,10 +1843,142 @@
   }
 
   // ── 가격 화면 연출: 문구 크게 → 위로 → 정가가 가운데로 → 할인 카드가 지나쳐 오른쪽으로 → 버튼이 아래에서 ──
+  // ── 할인 카드가 도착하면 오른쪽에서 충전선이 들어와 꽂히고, 가격이 정가에서 할인가로 내려감 ──
+  function cableFx(pin, box) {
+    const img = new Image(); img.src = 'assets/cable.webp';
+    const cv = document.createElement('canvas'); cv.className = 'cable-fx'; cv.setAttribute('aria-hidden', 'true'); pin.appendChild(cv);
+    const g = cv.getContext('2d'), card = box.querySelector('.step.best'), num = card.querySelector('.bonus strong');
+    const FULL = 29700, SALE = 23983, fmt = v => Math.round(v).toLocaleString('en-US') + '원';
+    const IW = 116, CX = 58, RIG = 383, SH = 13.325, SN = 16, TIP = 58;      // 이미지(절반 크기) 기준: 폭, 중심, 고정 구간, 조각 높이, 반복 수, 금속 팁 길이
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const e3 = u => 1 - Math.pow(1 - u, 3), eio = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    let raf = 0, wait = 0, t0 = 0, last = 0, W = 0, H = 0, ready = false, plugged = 0, dropAt = 0, node = [], prv = [];
+    let s = .5, d = 6.5, N = 80, L = 520, T1 = .95, HOLD = .2, T2 = .17, mouthX = 0, sy = 0, up = 60, ay = 30, done = false;
+    num.textContent = fmt(FULL);
+    function measure() {
+      const cr = cv.getBoundingClientRect(), cd = card.getBoundingClientRect();
+      if (!cr.width || !cd.width) return false;
+      const w = Math.round(cr.width * dpr), h = Math.round(cr.height * dpr);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      W = cr.width; H = cr.height; mouthX = cd.right - cr.left; sy = cd.top - cr.top + cd.height * .5;
+      return true;
+    }
+    // 케이블 무늬를 이음새 없이 길게 이어 붙인 띠: 반복 구간 끝을 서서히 섞어서 연결
+    let strip = null, lastE = null;
+    function buildStrip(h) {
+      const U = SH * SN, F = 22, c = document.createElement('canvas'); c.width = IW; c.height = Math.ceil(h);
+      const x = c.getContext('2d'), t = document.createElement('canvas'); t.width = IW; t.height = F;
+      const tx = t.getContext('2d');
+      for (let y = 0; y < c.height; y += U) {
+        x.drawImage(img, 0, RIG + U, IW, F, 0, y, IW, F);                       // 앞 구간의 이어지는 무늬
+        tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, IW, F); tx.drawImage(img, 0, RIG, IW, F, 0, 0, IW, F);
+        const gr = tx.createLinearGradient(0, 0, 0, F); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+        tx.globalCompositeOperation = 'destination-in'; tx.fillStyle = gr; tx.fillRect(0, 0, IW, F);
+        x.drawImage(t, 0, y);                                                     // 이번 구간의 시작을 서서히 덮음
+        x.drawImage(img, 0, RIG + F, IW, U - F, 0, y + F, IW, U - F);
+      }
+      return c;
+    }
+    function init() {
+      const phone = matchMedia('(max-width:900px)').matches;
+      s = phone ? .22 : .5; d = SH * s; T1 = phone ? .75 : .95; up = 120 * s; ay = 60 * s;
+      const tipB = mouthX - TIP * s, efx = tipB + RIG * s;
+      N = Math.ceil((W - efx + 260) / d / .985); L = N * d;
+      const e0x = W + 30 + RIG * s, e0y = sy + up;
+      strip = buildStrip((N + 2) * SH + 12); lastE = null;
+      node = []; prv = [];
+      for (let i = 0; i <= N; i++) { node.push({ x: e0x + i * d, y: e0y }); prv.push({ x: e0x + i * d, y: e0y }); }
+    }
+    // 머리(팁) 위치: 오른쪽 밖 → 앞에서 멈춤 → 짧게 쑥 밀어 넣음
+    function tipAt(t) {
+      const tipB = mouthX - TIP * s, tipA = tipB + 46 * (s / .5 + .25), x0 = W + 30;
+      if (t < T1) { const e = e3(t / T1); return { x: x0 + (tipA - x0) * e, y: sy + up * (1 - e) }; }
+      if (t < T1 + HOLD) return { x: tipA, y: sy };
+      const u = Math.min(1, (t - T1 - HOLD) / T2); return { x: tipA + (tipB - tipA) * u * u, y: sy };
+    }
+    function sim(dt, tip) {
+      const E = { x: tip.x + RIG * s, y: tip.y }, A = { x: E.x + L * .985, y: tip.y + ay };
+      if (lastE) { const mx = E.x - lastE.x, my = E.y - lastE.y;          // 머리가 움직인 만큼 케이블 전체를 함께 옮김(접힘 방지)
+        for (let i = 0; i <= N; i++) { node[i].x += mx; node[i].y += my; prv[i].x += mx; prv[i].y += my; } }
+      lastE = { x: E.x, y: E.y };
+      const sub = 3, h = dt / sub, gr = 520 * (s / .5), damp = .985;
+      for (let k = 0; k < sub; k++) {
+        for (let i = 5; i < N; i++) {
+          const p = node[i], q = prv[i], vx = (p.x - q.x) * damp, vy = (p.y - q.y) * damp;
+          q.x = p.x; q.y = p.y; p.x += vx; p.y += vy + gr * h * h;
+        }
+        const pin = () => { for (let j = 0; j < 5; j++) { node[j].x = E.x + j * d; node[j].y = E.y; prv[j].x = node[j].x; prv[j].y = E.y; }  node[N].x = A.x; node[N].y = A.y; prv[N].x = A.x; prv[N].y = A.y; };
+        pin();
+        for (let it = 0; it < 10; it++) {
+          for (let i = 0; i < N; i++) {                      // 길이 유지
+            const a = node[i], b = node[i + 1], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1e-6, df = (dd - d) / dd;
+            const wa = i < 5 ? 0 : 1, wb = i + 1 > N - 1 || i + 1 < 5 ? 0 : 1, ws = wa + wb; if (!ws) continue;
+            a.x += dx * df * wa / ws; a.y += dy * df * wa / ws; b.x -= dx * df * wb / ws; b.y -= dy * df * wb / ws;
+          }
+          for (let i = 1; i < N; i++) {                      // 뻣뻣함: 이웃 둘이 일직선이 되도록 당김
+            const a = node[i - 1], b = node[i + 1], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1e-6, df = (dd - 2 * d * .998) / dd * .8;
+            const wa = i - 1 < 5 ? 0 : 1, wb = i + 1 > N - 1 ? 0 : 1, ws = wa + wb; if (!ws) continue;
+            a.x += dx * df * wa / ws; a.y += dy * df * wa / ws; b.x -= dx * df * wb / ws; b.y -= dy * df * wb / ws;
+          }
+          pin();
+        }
+      }
+    }
+    function draw(now, tip) {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      const pw = 106 * s;
+      g.save(); g.beginPath(); g.rect(mouthX, 0, W - mouthX, H); g.clip();
+      // 급하게 꺾인 곳이 없도록 그리는 경로만 부드럽게 다듬음
+      const rp = node.map(p => ({ x: p.x, y: p.y }));
+      for (let pass = 0; pass < 12; pass++) for (let i = 3; i < N; i++) { rp[i].x = rp[i].x * .5 + (rp[i - 1].x + rp[i + 1].x) * .25; rp[i].y = rp[i].y * .5 + (rp[i - 1].y + rp[i + 1].y) * .25; }
+      // 그림자
+      g.save(); g.translate(0, 9 * (s / .5)); g.strokeStyle = 'rgba(40,25,10,.2)'; g.lineWidth = 50 * s; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(rp[0].x, rp[0].y); for (let i = 1; i <= N; i += 2) g.lineTo(rp[i].x, rp[i].y); g.stroke(); g.restore();
+      // 케이블 조각
+      for (let i = N - 1; i >= 0; i--) {
+        const a = rp[i], b = rp[i + 1]; if (a.x > W + 40 && b.x > W + 40) continue;
+        g.save(); g.translate(a.x, a.y); g.rotate(Math.atan2(b.y - a.y, b.x - a.x)); g.transform(0, -s, s, 0, 0, 0);
+        g.drawImage(strip, 0, i * SH, IW, SH + 8, -CX, 0, IW, SH + 8);
+        g.restore();
+      }
+      // 플러그
+      g.save(); g.shadowColor = 'rgba(30,18,8,.35)'; g.shadowBlur = 12 * (s / .5); g.shadowOffsetY = 8 * (s / .5);
+      g.translate(tip.x, tip.y); g.transform(0, -s, s, 0, 0, 0); g.drawImage(img, 0, 0, IW, RIG, -CX, 0, IW, RIG); g.restore();
+      g.restore();
+      // 꽂히는 순간 반짝임
+      if (plugged) { const a = Math.max(0, 1 - (now - plugged) / 550); if (a > 0) { g.globalCompositeOperation = 'lighter'; const r = 70 * (s / .5 + .4) * (1.2 - a * .5), q = g.createRadialGradient(mouthX + 4, sy, 0, mouthX + 4, sy, r); q.addColorStop(0, 'rgba(255,236,190,' + (.8 * a) + ')'); q.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = q; g.fillRect(mouthX - r, sy - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over'; } }
+    }
+    function frame(now) {
+      raf = requestAnimationFrame(frame);
+      if (!measure()) return;
+      const t = (now - t0) / 1000, dt = Math.min(.034, (now - last) / 1000); last = now;
+      if (!node.length) init();
+      const tip = tipAt(t); sim(dt, tip);
+      if (!plugged && t >= T1 + HOLD + T2) { plugged = now; dropAt = now + 120; card.classList.add('charged'); }
+      if (plugged && now >= dropAt) {                       // 정가 → 할인가로 내려감
+        const u = Math.min(1, (now - dropAt) / 1600); num.textContent = fmt(FULL + (SALE - FULL) * eio(u));
+        if (u >= 1) done = true;
+      }
+      draw(now, tip);
+      if (done && now - plugged > 3200) { cancelAnimationFrame(raf); raf = 0; }
+    }
+    function stop() { cancelAnimationFrame(raf); raf = 0; clearTimeout(wait); }
+    function reset() { lastE = null; stop(); cv.classList.remove('on'); card.classList.remove('charged'); num.textContent = fmt(FULL); node = []; plugged = 0; done = false; }
+    return {
+      play(delay) {
+        reset();
+        if (!img.complete || !img.naturalWidth) { num.textContent = fmt(SALE); return; }     // 이미지가 없으면 바로 할인가
+        wait = setTimeout(() => { cv.classList.add('on'); t0 = last = performance.now(); raf = requestAnimationFrame(frame); }, delay);
+      },
+      stop, reset, hide() { cv.style.transition = 'none'; cv.classList.remove('on'); void cv.offsetWidth; cv.style.transition = ''; }
+    };
+  }
+
   function priceShow(box) {
     const head = box.querySelector('.sec-head'), h2 = head.querySelector('h2');
     const ladder = box.querySelector('.ladder'), reg = ladder.querySelector('.step:not(.best)');
     let state = '', timers = [];
+    const cable = cableFx(document.getElementById('fxPrice'), box);
     box.classList.add('anim', 'big');
     const clear = () => { timers.forEach(clearTimeout); timers = []; };
     const at = (ms, cls) => timers.push(setTimeout(() => box.classList.add(cls), ms));
@@ -1834,16 +1997,17 @@
         if (next === state) return;
         const prev = state; state = next;
         if (next === 'off') {                      // 사라지는 동안은 그대로 두고 나중에 초기화
-          clear(); timers.push(setTimeout(() => { box.classList.remove('a1', 'a2', 'a3'); box.classList.add('big'); }, 450));
+          clear(); cable.stop(); timers.push(setTimeout(() => { box.classList.remove('a1', 'a2', 'a3'); box.classList.add('big'); cable.reset(); }, 450));
           return;
         }
         clear();
-        if (next === 'title') { box.classList.remove('a1', 'a2', 'a3'); box.classList.add('big'); return; }
+        if (next === 'title') { box.classList.remove('a1', 'a2', 'a3'); box.classList.add('big'); cable.stop(); cable.hide(); timers.push(setTimeout(() => cable.reset(), 300)); return; }
         box.classList.remove('big', 'a1', 'a2', 'a3');
         const phone = matchMedia('(max-width:900px)').matches;      // 휴대폰은 기다림 없이 빠르게
         const lead = prev === 'title' ? 0 : phone ? 60 : 150;
         const [t1, t2, t3] = phone ? [80, 420, 880] : [350, 1200, 2350];
         at(lead + t1, 'a1'); at(lead + t2, 'a2'); at(lead + t3, 'a3');
+        cable.play(lead + t2 + (phone ? 450 : 950));
       }
     };
   }

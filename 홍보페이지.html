@@ -124,7 +124,9 @@
   .charge{position:absolute;inset:0;z-index:1;pointer-events:none}
   .wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
   .photo,.bubble{will-change:transform}
-  .wire.zap{filter:drop-shadow(0 0 14px rgba(255,174,38,.95))}
+  .wire.zap,.cable-cv.zap{filter:drop-shadow(0 0 14px rgba(255,174,38,.95))}
+  .cable-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #tubeS,#tube1,#tube2,#tube3{display:none}
   .wire .hit{pointer-events:none;fill:transparent;stroke:transparent}
   .charge.ready .wire .hit{pointer-events:all;cursor:grab}
   .wire.grab .hit{cursor:grabbing}
@@ -224,6 +226,7 @@
   </div>
   <div class="charge" id="charge" aria-hidden="true">
     <div class="port-glow" id="portGlow"></div>
+    <canvas class="cable-cv" id="cableCv"></canvas>
     <svg class="wire" id="wire" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0">
@@ -260,7 +263,7 @@
   </div>
   <div class="bubble in">오늘도 수고했어…</div>
 
-  <a class="notify-big in" href="메인페이지.html#notify" data-go="메인페이지.html#notify">
+  <a class="notify-big in" href="index.html#notify" data-go="index.html#notify">
     <span class="bell" aria-hidden="true">🔔</span>
     <span><b>오픈 알림 신청하기</b><small>선착순 240명 · 5% 추가 할인 + 꾸미기 스티커</small></span>
   </a>
@@ -269,7 +272,7 @@
     <span class="chip"><b class="chip-name">토랄 보조배터리</b><span>🔋 5,000mAh · 녹음기 · 타이머</span></span>
     <h1>배터리도 충전,<br><em>가능성도 충전.</em></h1>
     <p class="lead">취준생 토끼 토랄이 휴대폰도, 당신의 하루도 채워 줄게요.</p>
-    <a class="cta" href="메인페이지.html" id="go">
+    <a class="cta" href="index.html" id="go">
       <span>펀딩 자세히 보기</span>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
     </a>
@@ -303,13 +306,13 @@
       <h2>신청 완료!</h2>
       <p class="m-lead">펀딩이 열리면 <b id="doneNum"></b> 번호로<br>가장 먼저 알려드릴게요.</p>
       <span class="gift">🎁 선착순 안에 들면 5% 추가 할인 + 스티커</span>
-      <a href="메인페이지.html" id="doneGo">메인페이지 구경하기</a>
+      <a href="index.html" id="doneGo">메인페이지 구경하기</a>
     </div>
   </div>
 </div>
 
 <script>
-  const leave = (to = '메인페이지.html') => { document.body.classList.add('leaving'); setTimeout(() => location.href = to, 420); };
+  const leave = (to = 'index.html') => { document.body.classList.add('leaving'); setTimeout(() => location.href = to, 420); };
   // 뒤로가기로 돌아오면(캐시에서 복원) 사라지던 상태를 반드시 해제
   addEventListener('pageshow', () => document.body.classList.remove('leaving'));
   document.getElementById('go').addEventListener('click', e => { e.preventDefault(); leave(); });
@@ -358,7 +361,7 @@
     document.getElementById('doneNum').textContent = entry.phone;
     document.getElementById('mForm').hidden = true; document.getElementById('mDone').hidden = false;
   });
-  document.getElementById('doneGo').addEventListener('click', e => { e.preventDefault(); leave('메인페이지.html'); });
+  document.getElementById('doneGo').addEventListener('click', e => { e.preventDefault(); leave('index.html'); });
 
   // ── 충전선이 올라와 꽂히고(소켓 없이), 꽂히는 순간 번쩍이며 회로 같은 파란 선이 위로 퍼지는 연출. 마우스로 뽑으면 꺼짐 ──
   (() => {
@@ -383,7 +386,12 @@
     const tgtNeck = () => { const g = L(); return { x: cx, y: pb + g.o + g.b }; };
 
     // 플러그는 목(케이블이 시작되는 곳)을 원점으로, 끝(커넥터)이 위(-y)를 향하게 그린다
-    function drawPlug() {
+    function drawPlug() {                       // 플러그 그림은 캔버스에서 그리고, 여기서는 잡는 영역만 만듦
+      const { m, o, b } = L(), hw2 = Math.max(10.4 * sc / 2, 22);
+      kimg = (m + o + b) / CNECK;
+      plugG.innerHTML = `<rect class="hit" x="${-hw2}" y="${-(b + o)}" width="${2 * hw2}" height="${o + b}"/>`;
+    }
+    function drawPlugOld() {
       const { m, o, b, d } = L();
       const Wm = 10.4 * sc / 2, tw = 8.25 * sc / 2, r = 1.6 * sc, hd = d / 2, bw = Wm * 0.62;
       const yb = -b, yo = -(b + o), yt = -(b + o + m);
@@ -413,6 +421,57 @@
         `<rect class="hit" x="${-hw2}" y="${yo}" width="${2 * hw2}" height="${o + b}"/>`;
     }
 
+    // ───────── 케이블 그림(참고 이미지): 플러그는 그대로, 케이블은 무늬를 이음새 없이 이은 띠로 경로를 따라 그림 ─────────
+    const cableCv = document.getElementById('cableCv'), cg = cableCv.getContext('2d'), cimg = new Image(); cimg.src = 'assets/cable.webp';
+    const CIW = 116, CCX = 58, CNECK = 350, CRIG = 383, CSH = 13.325, CSN = 16;
+    let kimg = .4, cstrip = null, cstripRows = 0;
+    function buildCableStrip(rows) {
+      const U = CSH * CSN, F = 22, c = document.createElement('canvas'); c.width = CIW; c.height = Math.ceil(rows);
+      const x = c.getContext('2d'), t = document.createElement('canvas'); t.width = CIW; t.height = F; const tx = t.getContext('2d');
+      x.drawImage(cimg, 0, CNECK, CIW, CRIG - CNECK, 0, 0, CIW, CRIG - CNECK);
+      for (let y = CRIG - CNECK; y < c.height; y += U) {
+        x.drawImage(cimg, 0, CRIG + U, CIW, F, 0, y, CIW, F);
+        tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, CIW, F); tx.drawImage(cimg, 0, CRIG, CIW, F, 0, 0, CIW, F);
+        const gr = tx.createLinearGradient(0, 0, 0, F); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+        tx.globalCompositeOperation = 'destination-in'; tx.fillStyle = gr; tx.fillRect(0, 0, CIW, F);
+        x.drawImage(t, 0, y); x.drawImage(cimg, 0, CRIG + F, CIW, U - F, 0, y + F, CIW, U - F);
+      }
+      return c;
+    }
+    function drawCable(pts) {
+      if (!cimg.complete || !cimg.naturalWidth || !W) return;
+      const k = kimg, dp = cableCv.width / W;
+      cg.setTransform(dp, 0, 0, dp, 0, 0); cg.clearRect(0, 0, W, H);
+      const dn = [];                                          // 경로를 촘촘하게 나눔(Catmull-Rom)
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2, n = Math.max(1, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 5));
+        for (let q = 0; q < n; q++) {
+          const u = q / n, u2 = u * u, u3 = u2 * u, f = (a, b, c, d) => .5 * (2 * b + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
+          dn.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+        }
+      }
+      dn.push(pts[pts.length - 1]);
+      for (let pass = 0; pass < 8; pass++) for (let i = 4; i < dn.length - 1; i++) { dn[i] = [dn[i][0] * .5 + (dn[i - 1][0] + dn[i + 1][0]) * .25, dn[i][1] * .5 + (dn[i - 1][1] + dn[i + 1][1]) * .25]; }
+      let tot = 0; for (let i = 1; i < dn.length; i++) tot += Math.hypot(dn[i][0] - dn[i - 1][0], dn[i][1] - dn[i - 1][1]);
+      const need = tot / k + 120;
+      if (!cstrip || cstripRows < need) { cstripRows = need * 1.25; cstrip = buildCableStrip(cstripRows); }
+      cg.save();
+      const wm = 10.4 * sc;                                       // 꽂히는 구멍 위쪽은 보이지 않게
+      cg.beginPath(); cg.rect(0, 0, W, H); cg.rect(cx - wm * .72, -50, wm * 1.44, pb + 50); cg.clip('evenodd');
+      cg.save(); cg.translate(1, 5); cg.strokeStyle = 'rgba(40,25,10,.2)'; cg.lineWidth = 50 * k; cg.lineCap = 'round'; cg.lineJoin = 'round';
+      cg.beginPath(); cg.moveTo(dn[0][0], dn[0][1]); for (let i = 1; i < dn.length; i += 2) cg.lineTo(dn[i][0], dn[i][1]); cg.stroke(); cg.restore();
+      let row = 0;
+      const seg = [];
+      for (let i = 0; i < dn.length - 1; i++) { const dx = dn[i + 1][0] - dn[i][0], dy = dn[i + 1][1] - dn[i][1], l = Math.hypot(dx, dy); seg.push([row, l / k, Math.atan2(dy, dx)]); row += l / k; }
+      for (let i = seg.length - 1; i >= 0; i--) {
+        const [r0, rl, ang] = seg[i]; if (r0 + rl + 8 > cstrip.height) continue;
+        cg.save(); cg.translate(dn[i][0], dn[i][1]); cg.rotate(ang - Math.PI / 2); cg.scale(k, k);
+        cg.drawImage(cstrip, 0, r0, CIW, rl + 3.5, -CCX, 0, CIW, rl + 3.5); cg.restore();
+      }
+      cg.save(); cg.shadowColor = 'rgba(30,18,8,.3)'; cg.shadowBlur = 12; cg.shadowOffsetY = 6;
+      cg.translate(plug.x, plug.y); cg.scale(k, k); cg.drawImage(cimg, 0, 0, CIW, CRIG, -CCX, -CNECK, CIW, CRIG); cg.restore();
+      cg.restore();
+    }
     // 케이블: 베를레 로프 시뮬레이션(양끝 고정, 여유 길이로 구불구불) + 뱀처럼 흐르는 물결
     const NP = 46;
     let rx = [], ry = [], ox = [], oy = [], baseLen = 100, segLen = 10, tail = { x: 0, y: 0 }, ropeKey = '';
@@ -489,6 +548,7 @@
         pts.push([rx[i] - ty * off, ry[i] + tx * off]);
       }
       const path = smoothPath(pts);
+      drawCable(pts);
       tubeS.setAttribute('d', path); tubeS.setAttribute('stroke-width', d * 1.1);
       tube[0].setAttribute('d', path); tube[0].setAttribute('stroke-width', d);
       tube[1].setAttribute('d', path); tube[1].setAttribute('stroke-width', d * 0.72);
@@ -657,6 +717,7 @@
       net.width = Math.round(W * dpr); net.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       wire.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      { const dc = Math.min(devicePixelRatio || 1, 2); cableCv.width = Math.round(W * dc); cableCv.height = Math.round(H * dc); cstrip = null; cstripRows = 0; }
       if (portrait) {
         const m = fitPortrait();
         U = 4.8 * m; sc = U * 0.62;
@@ -903,7 +964,7 @@
       netSeed = Math.floor(Math.random() * 4294967296); build();
       cacheOK = false; netOn = true; cutT = 0; lvl = 1; target = 1; t0 = performance.now(); pulses = []; parts = []; rings = [];
       if (cameBack && !touched) t0 = performance.now() - 20000;
-      else { burst('plug'); wire.classList.add('zap'); setTimeout(() => wire.classList.remove('zap'), 420); }
+      else { burst('plug'); wire.classList.add('zap'); cableCv.classList.add('zap'); setTimeout(() => { wire.classList.remove('zap'); cableCv.classList.remove('zap'); }, 420); }
       if (!raf) raf = requestAnimationFrame(frame);
     }
     function unplug() {
