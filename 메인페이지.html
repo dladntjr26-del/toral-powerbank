@@ -64,13 +64,16 @@
   .btn-ghost:hover{background:#fff;border-color:#D6C7AF}
 
   /* nav */
-  .nav{position:sticky;top:0;z-index:50;background:rgba(251,245,234,.88);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+  .nav{position:sticky;top:0;z-index:50;background:rgb(251,224,196);border-bottom:1px solid transparent;transition:border-color .2s}
   .nav.scrolled{border-color:var(--line)}
   .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
   .logo{display:flex;align-items:center;gap:10px;font-family:Nunito,var(--display);font-weight:900;font-size:24px;letter-spacing:-.01em}
   .logo img{width:34px;height:34px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}
-  .nav ul{display:flex;gap:28px;list-style:none;font-size:15px;color:var(--ink-soft)}
-  .nav ul a:hover{color:var(--ink)}
+  .nav ul{display:flex;gap:28px;list-style:none;font-size:15px;color:#4A382B;font-weight:600}
+  .nav ul a{position:relative;padding:6px 2px;transition:color .2s ease}
+  .nav ul a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:var(--carrot);transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  .nav ul a:hover,.nav ul a:focus-visible{color:#C4561E}
+  .nav ul a:hover::after,.nav ul a:focus-visible::after{transform:scaleX(1)}
   .nav .btn{padding:10px 18px;font-size:14px;border-radius:12px}
 
   /* hero */
@@ -306,6 +309,12 @@
   .fx .spin-label{padding:4px 16px;font-size:13px}
   .fx .spin-hint{display:none}
   .fx .callouts{gap:20px}
+  .fx:not(.static)[data-step="3"] .callout{animation:calIn .75s cubic-bezier(.2,.8,.2,1) both}
+  .fx:not(.static)[data-step="3"] .callout:nth-child(1){animation-delay:.3s}
+  .fx:not(.static)[data-step="3"] .callout:nth-child(2){animation-delay:.5s}
+  .fx:not(.static)[data-step="3"] .callout:nth-child(3){animation-delay:.7s}
+  .fx:not(.static)[data-step="3"] .callout:nth-child(4){animation-delay:.9s}
+  @keyframes calIn{from{opacity:0;transform:translateX(44px)}to{opacity:1;transform:none}}
   @media (max-width:900px){
     .fx-pin>.feat-photo{grid-template-columns:1fr;gap:12px;width:calc(100% - 24px)}
     .fx .spin{width:min(100%,calc(var(--vh,280px) * .936 + 104px));margin:0 auto;border-radius:26px;padding:8px 8px 10px}
@@ -839,7 +848,7 @@
   html.deck.zoomed,html.deck.free{touch-action:auto}
   html.deck .intro.ready .fund-top{transition:none}
   html.deck .intro .stage,html.deck .intro .hero-more{will-change:transform,opacity}
-  html.deck .nav{background:rgb(251,245,234);-webkit-backdrop-filter:none;backdrop-filter:none}
+  html.deck .nav{background:rgb(251,224,196);-webkit-backdrop-filter:none;backdrop-filter:none}
   /* ── 휴대폰: 수량 위 얼리버드 안내와 펀딩 참여 때의 알림 신청 팝업 ── */
   .early{display:none}
   @media (max-width:900px){.early{display:block}}
