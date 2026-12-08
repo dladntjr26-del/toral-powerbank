@@ -75,6 +75,11 @@
   .nav ul a:hover,.nav ul a:focus-visible{color:#C4561E}
   .nav ul a:hover::after,.nav ul a:focus-visible::after{transform:scaleX(1)}
   .nav .btn{padding:10px 18px;font-size:14px;border-radius:12px}
+  .nav-right{display:flex;align-items:center;gap:14px}
+  @media (min-width:901px){.nav-right{position:absolute;right:32px;top:50%;transform:translateY(-50%)}.nav .wrap>ul{margin:0 auto}.nav .wrap{position:static}}
+  .nav .insta{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#4A382B;padding:6px 8px;border-radius:10px;transition:color .2s,background .2s}
+  .nav .insta:hover{color:#C4561E;background:rgba(255,255,255,.45)}
+  @media (max-width:600px){.nav .insta span{display:none}.nav .insta{padding:6px}.nav-right{gap:8px}}
 
   /* hero */
   .hero{padding:72px 0 96px;position:relative;overflow:hidden}
@@ -670,6 +675,8 @@
   body.docked .batt,body.introtop .batt{top:calc(64px + var(--dock,108px) + 8px)}
   .batt{transition:top .45s ease,opacity .3s ease}
   @media (max-width:900px){body.introtop .batt{opacity:0}}
+  /* 오른쪽에 자리가 있으면 배터리는 위치 그대로 */
+  body.battroom.docked .batt,body.battroom.introtop .batt{top:76px}
 
   .fund-status.top{margin:0;background:var(--paper);border:1px solid var(--line)}
   .rewards{flex-direction:column}
@@ -822,7 +829,7 @@
     body.atshop .batt:not(.center){opacity:0;visibility:hidden;pointer-events:none}
     body.atshop .fund-dock{transform:translateY(-100%);opacity:0;visibility:hidden}
     .fx-layer>.shop{gap:14px}
-    .fx-layer .shop .preview .photo{max-width:clamp(170px,calc(var(--vhh) - 440px),360px);margin:0 auto;border-radius:24px;overflow:hidden}
+    .fx-layer .shop .preview .photo{max-width:clamp(170px,calc(var(--vhh) - var(--shopcut,440px)),min(100%,380px));margin:0 auto;border-radius:24px;overflow:hidden}
     .fx-layer .shop .preview .photo img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:0}
     .fx-layer .shop .buy>h2,.fx-layer .shop .tier{display:none}
     .early{padding:0 2px 12px}
@@ -941,7 +948,10 @@
       <li><a href="#wall">당근 응원벽</a></li>
       <li><a href="#faq">자주 묻는 질문</a></li>
     </ul>
-    <a href="#shop" class="btn btn-primary">펀딩하기</a>
+    <div class="nav-right">
+      <a href="#shop" class="btn btn-primary">펀딩하기</a>
+      <a class="insta" href="https://www.instagram.com/toral.official/" target="_blank" rel="noopener" aria-label="토랄 인스타그램 Toral.official"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><radialGradient id="igGrad" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect x="1" y="1" width="22" height="22" rx="6.2" fill="url(#igGrad)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1.05" fill="#fff"/></svg><span>Toral.official</span></a>
+    </div>
   </div>
 </nav>
 
@@ -2356,6 +2366,31 @@
       setTimeout(function(){st.style.transition='';busy=false;if(want!==cur)go(want)},300)},240)}
   tabs.forEach(function(t){t.addEventListener('click',function(){go(+t.dataset.i)})});
   go(0);
+  // 휴대폰: 아래 빈 공간만큼 이미지를 키움
+  var fxEl=document.getElementById('fx'),perks=document.querySelector('#shop .perks'),tm;
+  function fit(){
+    if(innerWidth>900){g.style.maxWidth='';return}
+    if(!fxEl||fxEl.dataset.step!=='8'||!perks)return;
+    var r=perks.getBoundingClientRect();if(!r.height)return;
+    var L=document.getElementById('fxShop').getBoundingClientRect(),sh=document.getElementById('shop').getBoundingClientRect();
+    var cur=g.getBoundingClientRect().width,free=(Math.min(L.bottom,innerHeight)-r.bottom)+(sh.top-L.top)-28;
+    if(Math.abs(free)<3)return;
+    var w=Math.max(170,Math.min(g.parentElement.clientWidth,400,cur+free));
+    g.style.maxWidth=Math.floor(w)+'px';
+  }
+  function later(){clearTimeout(tm);tm=setTimeout(function(){fit();setTimeout(fit,120)},450)}
+  addEventListener('scroll',later,{passive:true});addEventListener('resize',function(){g.style.maxWidth='';later()});
+  later();
+})();
+</script>
+<script>
+(function(){
+  function chk(){
+    var st=document.getElementById('fundStatus'),b=document.querySelector('.batt');if(!st||!b)return;
+    var r=st.getBoundingClientRect();
+    document.body.classList.toggle('battroom',innerWidth>900&&r.width>0&&innerWidth-r.right>=b.offsetWidth+16+16);
+  }
+  addEventListener('resize',chk);addEventListener('load',chk);setInterval(chk,1000);chk();
 })();
 </script>
 </body>
