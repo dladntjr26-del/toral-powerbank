@@ -95,8 +95,9 @@
   .photo img{width:100%;height:auto}
   .photo.gal,.fx-layer .shop .preview .photo.gal{overflow:visible;box-shadow:none;border-radius:0;position:relative}
   .gal-stage{position:relative;z-index:1;aspect-ratio:1}
-  .gal-face{position:absolute;inset:0;border-radius:36px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(80,50,20,.4)}
-  .gal-face.f1{background:#eed5c8}
+  .gal-face{position:absolute;inset:0;isolation:isolate}
+  .gal-img{position:absolute;inset:0;z-index:1;border-radius:36px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(80,50,20,.4)}
+  .gal-face.f1 .gal-img{background:#eed5c8}
   @media (min-width:901px){
     .photo.gal{perspective:1400px}
     .gal-stage{transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
@@ -118,11 +119,11 @@
   .gal-tab:hover{transform:translateX(8px)}
   .gal-tab.on{transform:translateX(20px);filter:brightness(1.05)}
   .gal-tab.on:hover{transform:translateX(20px)}
-  @media (max-width:900px){.gal-face{border-radius:24px}
-    .gal-tab,.gal-tab.t0,.gal-tab.t1{writing-mode:horizontal-tb;letter-spacing:0;left:auto;top:auto;bottom:100%;width:104px;height:46px;margin:0;border-radius:14px 14px 0 0;font-size:15px;box-shadow:0 -3px 10px -4px rgba(60,35,15,.35);transform:translateY(16px);-webkit-tap-highlight-color:transparent}
-    .gal-tab.t0{right:124px}.gal-tab.t1{right:14px}
-    .gal-tab:hover{transform:translateY(16px)}
-    .gal-tab.on,.gal-tab.on:hover{transform:translateY(0)}}
+  @media (max-width:900px){.gal-img{border-radius:24px}
+    .gal-tab,.gal-tab.t0,.gal-tab.t1{writing-mode:horizontal-tb;letter-spacing:0;top:auto;bottom:8px;width:calc(50% - 12px);height:38px;margin:0;border-radius:999px;font-size:14px;z-index:3;transform:none;color:#4A382B;background:rgba(255,255,255,.88);box-shadow:0 3px 10px -2px rgba(60,35,15,.4);-webkit-tap-highlight-color:transparent;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+    .gal-tab.t0{left:8px}.gal-tab.t1{left:auto;right:8px}
+    .gal-tab:hover{transform:none}
+    .gal-tab.on,.gal-tab.on:hover{transform:none;background:#3a2a1d;color:#fff;filter:none}}
   /* 맨 위 누끼 이미지: 카드 틀 없이 배경 위에 띄움 */
   .stage .photo.cut{width:min(100%,540px);border-radius:0;overflow:visible;box-shadow:none}
   .stage .photo.cut img{display:block;filter:drop-shadow(0 22px 24px rgba(80,50,20,.28))}
@@ -1147,11 +1148,9 @@
     <div class="preview" style="min-height:0;background:none">
       <div class="photo gal at0" style="animation:none;width:100%" id="gal">
         <div class="gal-stage">
-          <div class="gal-face f0"><img src="assets/product-new.webp" alt="토랄 보조배터리와 패키지 박스"></div>
-          <div class="gal-face f1"><img src="assets/sticker-sheet.webp" alt="토랄 꾸미기 스티커 예시" loading="lazy"></div>
+          <div class="gal-face f0"><div class="gal-img"><img src="assets/product-new.webp" alt="토랄 보조배터리와 패키지 박스"></div><button type="button" class="gal-tab t0 on" data-i="0">보조배터리</button><button type="button" class="gal-tab t1" data-i="1">스티커</button></div>
+          <div class="gal-face f1"><div class="gal-img"><img src="assets/sticker-sheet.webp" alt="토랄 꾸미기 스티커 예시" loading="lazy"></div><button type="button" class="gal-tab t0" data-i="0">보조배터리</button><button type="button" class="gal-tab t1 on" data-i="1">스티커</button></div>
         </div>
-        <button type="button" class="gal-tab t0 on" data-i="0">보조배터리</button>
-        <button type="button" class="gal-tab t1" data-i="1">스티커</button>
       </div>
     </div>
     <div class="buy">
@@ -2347,14 +2346,14 @@
 (function(){
   var g=document.getElementById('gal');if(!g)return;
   var tabs=g.querySelectorAll('.gal-tab');
-  var st=g.querySelector('.gal-stage'),cur=0,busy=false;
+  var st=g.querySelector('.gal-stage'),cur=0,busy=false,want=0;
   function go(k){if(k===cur&&g.classList.contains('at'+k))return;
-    tabs.forEach(function(t){t.classList.toggle('on',+t.dataset.i===k)});
+    want=k;
     if(!matchMedia('(max-width:900px)').matches){cur=k;g.classList.toggle('at0',k===0);g.classList.toggle('at1',k===1);return}
     if(busy)return;busy=true;st.classList.add('fl');
     setTimeout(function(){cur=k;g.classList.toggle('at0',k===0);g.classList.toggle('at1',k===1);
       st.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';st.classList.remove('fl');
-      setTimeout(function(){st.style.transition='';busy=false;if(+g.querySelector('.gal-tab.on').dataset.i!==cur)go(+g.querySelector('.gal-tab.on').dataset.i)},300)},240)}
+      setTimeout(function(){st.style.transition='';busy=false;if(want!==cur)go(want)},300)},240)}
   tabs.forEach(function(t){t.addEventListener('click',function(){go(+t.dataset.i)})});
   go(0);
 })();
