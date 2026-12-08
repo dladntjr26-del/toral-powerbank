@@ -231,6 +231,15 @@
     .story-sticky .panels{display:grid;grid-template-columns:1fr;max-width:min(380px,max(220px,calc((var(--vhh) - 400px) * .8)))}
     .story-sticky .panel{grid-area:1/1}
   }
+  /* PC: 두 컷을 가로형 카드로 크게 */
+  @media (min-width:901px){
+    .story-sticky .panels{grid-template-columns:repeat(2,minmax(0,1fr));width:min(1400px,94vw);max-width:none;margin-left:50%;translate:-50% 0;gap:32px}
+    .story-sticky .panel{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+    .story-sticky .panel .img{aspect-ratio:3/4;height:clamp(260px,calc(var(--vhh) - 300px),620px);width:auto;border-bottom:0;border-right:1px solid var(--line)}
+    .story-sticky .panel .cap{padding:28px 26px}
+    .story-sticky .panel .cap small{font-size:clamp(14px,1.2vw,19px)}
+    .story-sticky .panel .cap p{font-size:clamp(15px,1.5vw,24px);line-height:1.65;margin-top:10px;white-space:nowrap}
+  }
   .story-quote{text-align:center;margin-top:72px;font-size:clamp(30px,4vw,42px);line-height:1.35;color:var(--ink)}
   .story-quote em{font-style:normal;color:var(--carrot)}
 
@@ -1043,10 +1052,6 @@
             <div class="img"><img src="assets/story-recorder.jpg" style="object-position:50% 53%" alt="책상 위에서 녹음 중인 녹음기 그림" loading="lazy"></div>
           <div class="cap"><small>#2 면접 연습</small><p>“1분 자기소개, 시작하겠습니다.”<br>녹음하고 다시 듣고, 한 번 더.</p></div>
           </article>
-          <article class="panel final">
-            <div class="img"><img class="prod" src="assets/story-ready.jpg" style="object-position:100% 50%" alt="넥타이 모양 충전선을 맨 토랄 보조배터리 인형과 패키지 박스" loading="lazy"></div>
-            <div class="cap"><small>#3 그래도 내일</small><p>항상 부족하고 복잡한 순간을,<br>토랄이 채워줄 거예요.</p></div>
-          </article>
         </div>
           <button type="button" class="story-arrow prev" aria-label="이전 컷"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button>
           <button type="button" class="story-arrow next" aria-label="다음 컷"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
@@ -1627,7 +1632,7 @@
     if (!sc) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { document.body.classList.add('nopin'); return; }
     const sticky = sc.querySelector('.story-sticky'), head = sc.querySelector('.sec-head'), h2 = head.querySelector('h2');
-    const panels = [...sc.querySelectorAll('.panel')], navH = 64, titleUntil = 0.2, at = [0.3, 0.48, 0.66];
+    const panels = [...sc.querySelectorAll('.panel')], navH = 64, titleUntil = 0.2, at = [0.3, 0.48];
     // 변형(transform)의 영향을 받지 않는 원래 위치
     const topIn = el => { let y = 0; while (el && el !== sticky) { y += el.offsetTop; el = el.offsetParent; } return y; };
     const phone = matchMedia('(max-width:900px)'), dots = document.getElementById('storyDots'), dotRow = dots.querySelector('.row');
@@ -2202,12 +2207,12 @@
     // 여기(당근 응원벽)부터 아래는 넘기기 없이 평소처럼 스크롤
     const freeY = () => Math.round(Math.min(wall.offsetTop - navH - dockH(), maxY()))     // offsetTop: 전환 효과로 밀려 있어도 정확함;
     const inFree = y => y >= freeY() - 2;
-    // 멈춰 설 위치 목록: 첫 화면 → 방전의 순간들(제목, 컷 1·2·3) → 고정 화면 8단계 → 펀딩 일정 → 응원벽
+    // 멈춰 설 위치 목록: 첫 화면 → 방전의 순간들(제목, 컷 1·2) → 고정 화면 8단계 → 펀딩 일정 → 응원벽
     function stops() {
       const list = [0];
       list.push(top(intro) - navH + Math.max(12, (intro.offsetHeight - pin.offsetHeight * 1.5) * 0.6));
       const sd = story.offsetHeight - (innerHeight - navH) * 1.5;
-      (matchMedia('(max-width:900px)').matches ? [0.1, 0.57] : [0.1, 0.39, 0.57, 0.78]).forEach(p => list.push(top(story) - navH + sd * p));
+      (matchMedia('(max-width:900px)').matches ? [0.1, 0.57] : [0.1, 0.39, 0.57]).forEach(p => list.push(top(story) - navH + sd * p));
       [12, 77, 155, 245, 340, 425, 515, 625].forEach(u => list.push(window.toralYOf(u)));
       const end = freeY(), view = innerHeight - navH - dockH();
       const more = document.querySelector('.shop-more'), first = top(more) - navH - dockH(), last = first + more.offsetHeight - view;
