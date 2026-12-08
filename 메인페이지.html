@@ -79,6 +79,14 @@
   @media (min-width:901px){.nav-right{position:absolute;right:32px;top:50%;transform:translateY(-50%)}.nav .wrap>ul{margin:0 auto}.nav .wrap{position:static}}
   .nav .insta{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#4A382B;padding:6px 8px;border-radius:10px;transition:color .2s,background .2s}
   .nav .insta:hover{color:#C4561E;background:rgba(255,255,255,.45)}
+  /* 인스타 아래 작은 말풍선 */
+  .nav .insta{position:relative}
+  .nav .insta .ig-tip{position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:700;color:#fff;background:#4A382B;padding:6px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 16px rgba(74,56,43,.22);pointer-events:none;animation:tipBob 2s ease-in-out infinite;transition:opacity .3s}
+  .nav .insta .ig-tip::before{content:"";position:absolute;bottom:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-bottom-color:#4A382B;border-top:0}
+  .nav .insta:hover .ig-tip{background:#C4561E}
+  .nav .insta:hover .ig-tip::before{border-bottom-color:#C4561E}
+  @keyframes tipBob{50%{translate:0 3px}}
+  @media (max-width:600px){.nav .insta .ig-tip{left:auto;right:-4px;transform:none;font-size:11px;padding:5px 10px}.nav .insta .ig-tip::before{left:auto;right:13px;margin-left:0}}
   @media (max-width:600px){.nav .insta span{display:none}.nav .insta{padding:6px}.nav-right{gap:8px}}
 
   /* hero */
@@ -634,6 +642,32 @@
     .intro .hero .cta{margin-top:14px;gap:8px}
     .intro .hero .cta .btn{padding:12px 16px;font-size:14px}
   }
+  /* ── 맨 앞 인트로: 오픈 예정 문구 → 인스타 배지 → 배지가 오른쪽 위 메뉴로 날아감 ── */
+  .splash{position:relative;padding:0;height:calc(var(--vhh) - 64px)}
+  .splash-pin{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:0 20px 40px;text-align:center}
+  .splash-top{margin:0;font-size:clamp(34px,min(6.4vw,10vh),100px);font-weight:900;letter-spacing:-.03em;line-height:1.15;color:var(--ink)}
+  .splash-top em{font-style:normal;color:var(--carrot)}
+  .splash-title{margin:clamp(14px,3vh,30px) 0 0;font-size:clamp(20px,min(3.6vw,6vh),52px);font-weight:800;letter-spacing:-.02em;line-height:1.3;color:var(--carrot)}
+  .splash-title .dot{opacity:.7}
+  .splash-slot{display:block;margin-top:clamp(18px,4.5vh,44px);width:var(--slw,300px);height:var(--slh,72px)}
+  .splash-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--ink-soft);white-space:nowrap;animation:hintBob 1.6s ease-in-out infinite}
+  /* 처음 들어올 때: 가운데 문구가 살짝 커지며 → 윗문구는 위에서 아래로 → 인스타는 아래에서 위로 */
+  .splash.enter .splash-title{animation:splashGrow 1s cubic-bezier(.2,.85,.2,1) .15s both}
+  .splash.enter .splash-top{animation:splashDown .95s cubic-bezier(.2,.85,.2,1) .5s both}
+  .splash-badge.enter{animation:splashUp .95s cubic-bezier(.2,.85,.2,1) .8s both}
+  .splash.enter .splash-hint{animation:hintBob 1.6s ease-in-out 1.9s infinite,enterFade .6s ease 1.7s both}
+  @keyframes splashGrow{from{opacity:0;scale:.82;filter:blur(4px)}}
+  @keyframes splashDown{from{opacity:0;translate:0 -70px}}
+  @keyframes splashUp{from{opacity:0;translate:0 70px}}
+  .splash-badge{position:fixed;left:0;top:0;z-index:60;display:inline-flex;align-items:center;gap:6px;padding:6px 8px;font-size:14px;font-weight:700;color:#4A382B;white-space:nowrap;
+    transform-origin:19px 50%;transform:translate(var(--bx,0px),var(--by,0px)) scale(var(--bs,1));transition:transform .75s cubic-bezier(.2,.85,.2,1)}
+  .splash-badge svg{flex:none}
+  .splash-badge.gone{opacity:0!important;transition:none;pointer-events:none}
+  @media (max-width:900px){.splash-top{font-size:clamp(34px,11vw,60px)}.splash-title{font-size:clamp(20px,6.6vw,32px)}}
+  @media (max-width:600px){.splash-badge.fly span{opacity:0;transition:opacity .4s}}
+  body.splashing .nav .insta{opacity:0;pointer-events:none}
+  body.splashing .batt{opacity:0!important;pointer-events:none}
+  @media (max-width:900px){.splash-title .dot{display:none}}
   .nointro .intro{height:auto}
   .nointro .intro-pin{position:static;height:auto;overflow:visible}
   .nointro .intro .fund-top{position:static;transform:none;padding-top:24px}
@@ -676,7 +710,10 @@
   .batt{transition:top .45s ease,opacity .3s ease}
   @media (max-width:900px){body.introtop .batt{opacity:0}}
   /* 오른쪽에 자리가 있으면 배터리는 위치 그대로 */
-  body.battroom.docked .batt,body.battroom.introtop .batt{top:76px}
+  body.battroom.docked .batt,body.battroom.introtop .batt{top:106px}
+  /* 인스타 말풍선 자리만큼 배터리를 아래로 */
+  .batt{top:106px}
+  @media (max-width:560px){.batt{top:100px}}
 
   .fund-status.top{margin:0;background:var(--paper);border:1px solid var(--line)}
   .rewards{flex-direction:column}
@@ -950,13 +987,24 @@
     </ul>
     <div class="nav-right">
       <a href="#shop" class="btn btn-primary">펀딩하기</a>
-      <a class="insta" href="https://www.instagram.com/toral.official/" target="_blank" rel="noopener" aria-label="토랄 인스타그램 Toral.official"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><radialGradient id="igGrad" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect x="1" y="1" width="22" height="22" rx="6.2" fill="url(#igGrad)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1.05" fill="#fff"/></svg><span>Toral.official</span></a>
+      <a class="insta" href="https://www.instagram.com/toral.official/" target="_blank" rel="noopener" aria-label="토랄 인스타그램 Toral.official"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><defs><radialGradient id="igGrad" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect x="1" y="1" width="22" height="22" rx="6.2" fill="url(#igGrad)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1.05" fill="#fff"/></svg><span>Toral.official</span><i class="ig-tip">토랄의 취준일상 구경가기</i></a>
     </div>
   </div>
 </nav>
 
+<!-- 맨 앞 인트로 -->
+<section class="splash enter" id="splash">
+  <div class="splash-pin">
+    <h2 class="splash-top">토랄의 첫 <br class="mo">굿즈 <em>펀딩 이벤트</em></h2>
+    <h2 class="splash-title" id="splashTitle">토랄 보조배터리<span class="dot"> · </span><br class="mo">크라우드펀딩 오픈 예정</h2>
+    <span class="splash-slot" id="splashSlot" aria-hidden="true"></span>
+    <div class="splash-hint" aria-hidden="true">아래로 스크롤 ↓</div>
+  </div>
+</section>
+<a class="splash-badge" id="splashBadge" href="https://www.instagram.com/toral.official/" target="_blank" rel="noopener" aria-label="토랄 인스타그램 Toral.official"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6.2" fill="url(#igGrad)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1.05" fill="#fff"/></svg><span>Toral.official</span></a>
+
 <!-- HERO -->
-<div class="intro enter" id="intro" data-step="1">
+<div class="intro" id="intro" data-step="1">
 <div class="intro-pin" id="introPin">
 <div class="wrap fund-top">
     <div class="fund-status top" id="fundStatus">
@@ -1822,11 +1870,78 @@
     addEventListener('load', () => document.querySelectorAll('#intro img, #storyScroll img').forEach(im => { if (im.decode) { im.loading = 'eager'; im.decode().catch(() => {}); } }));
     requestAnimationFrame(() => requestAnimationFrame(() => intro.classList.add('ready')));
     setTimeout(() => intro.classList.add('ready'), 300);
-    setTimeout(() => intro.classList.remove('enter'), 3200);       // 등장 연출은 들어올 때 한 번만
     addEventListener('scroll', update, { passive: true });
     addEventListener('resize', all);
     addEventListener('load', all);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+  })();
+
+  // ── 맨 앞 인트로: 한 화면(윗문구·가운데 문구·인스타) → 내리면 다음 화면, 배지는 오른쪽 위 메뉴 자리로 ──
+  (() => {
+    const sp = document.getElementById('splash'), slot = document.getElementById('splashSlot'), badge = document.getElementById('splashBadge');
+    const intro = document.getElementById('intro'), navIcon = document.querySelector('.nav .insta svg');
+    if (!sp || !badge || !navIcon) return;
+    const navH = 64;
+    let entered = false, doneT = 0;
+    const startIntro = () => {                       // 첫 화면 등장 연출은 인트로를 지나 들어올 때 한 번만
+      if (entered || !intro) return;
+      entered = true;
+      intro.classList.add('enter');
+      setTimeout(() => intro.classList.remove('enter'), 3200);
+    };
+    function update() {
+      const H = sp.offsetHeight, y = navH - sp.getBoundingClientRect().top;   // 인트로에서 내려간 거리
+      const fly = y > H * 0.12;
+      const big = innerWidth < 600 ? 1.6 : 2.2;      // 가운데 배지 크기(메뉴 아이콘 대비)
+      const bw = badge.offsetWidth, bh = badge.offsetHeight;
+      sp.style.setProperty('--slw', (bw * big).toFixed(1) + 'px');
+      sp.style.setProperty('--slh', (bh * big).toFixed(1) + 'px');
+      let cx, cy, sc;
+      if (fly) {                                    // 메뉴의 인스타 아이콘 자리
+        const r = navIcon.getBoundingClientRect();
+        cx = r.left + r.width / 2; cy = r.top + r.height / 2; sc = 1;
+      } else {                                      // 가운데 문구 바로 아래 자리
+        const r = slot.getBoundingClientRect();
+        sc = big;
+        cx = r.left + r.width / 2 - (bw / 2 - 19) * sc;
+        cy = r.top + r.height / 2;
+      }
+      badge.style.setProperty('--bx', (cx - 19).toFixed(1) + 'px');
+      badge.style.setProperty('--by', (cy - bh / 2).toFixed(1) + 'px');
+      badge.style.setProperty('--bs', sc);
+      badge.classList.toggle('fly', fly);
+      if (fly) {
+        startIntro();
+        if (!doneT && !badge.classList.contains('gone')) doneT = setTimeout(() => { doneT = 0; badge.classList.add('gone'); document.body.classList.remove('splashing'); }, 760);
+      } else {
+        clearTimeout(doneT); doneT = 0;
+        badge.classList.remove('gone');
+        document.body.classList.add('splashing');
+      }
+    }
+    // 처음 그릴 때는 날아가는 효과 없이 제자리에
+    badge.style.transition = 'none';
+    update();
+    if (scrollY < 10) badge.classList.add('enter');
+    else sp.classList.remove('enter');
+    setTimeout(() => { sp.classList.remove('enter'); badge.classList.remove('enter'); }, 2600);   // 등장 연출은 한 번만
+    requestAnimationFrame(() => requestAnimationFrame(() => badge.style.transition = ''));
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    addEventListener('load', update);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
+    // 마우스 휠: 인트로에서 한 번 내리면 다음 화면까지, 다음 화면 맨 위에서 올리면 인트로로
+    let lockT = 0;
+    addEventListener('wheel', e => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      const y = scrollY, end = Math.round(sp.getBoundingClientRect().bottom + y - navH);
+      const go = e.deltaY > 0 && y < end - 2 ? end : e.deltaY < 0 && y > 2 && y <= end + 2 ? 0 : null;
+      if (go === null) return;
+      e.preventDefault();
+      if (Date.now() < lockT) return;
+      lockT = Date.now() + 750;
+      scrollTo({ top: go, behavior: 'smooth' });
+    }, { passive: false });
   })();
 
   // ── 설문 결과 연출: 제목을 써 내려가며, 줄마다 숫자·그래프·설명이 동시에 채워짐 ──
@@ -2205,7 +2320,9 @@
     // 멈춰 설 위치 목록: 첫 화면 → 방전의 순간들(제목, 컷 1·2·3) → 고정 화면 8단계 → 펀딩 일정 → 응원벽
     function stops() {
       const list = [0];
-      list.push(top(intro) - navH + Math.max(12, (intro.offsetHeight - pin.offsetHeight * 1.5) * 0.6));
+      const sp = document.getElementById('splash');
+      if (sp) list.push(top(intro) - navH);   // 맨 앞 인트로 다음의 첫 화면
+      list.push(top(intro) - navH +Math.max(12, (intro.offsetHeight - pin.offsetHeight * 1.5) * 0.6));
       const sd = story.offsetHeight - (innerHeight - navH) * 1.5;
       (matchMedia('(max-width:900px)').matches ? [0.1, 0.57] : [0.1, 0.39, 0.57, 0.78]).forEach(p => list.push(top(story) - navH + sd * p));
       [12, 77, 155, 245, 340, 425, 515, 625].forEach(u => list.push(window.toralYOf(u)));
