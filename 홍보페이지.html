@@ -147,6 +147,27 @@
   .port-glow{position:absolute;left:var(--cx,50%);top:var(--pb,60%);width:calc(var(--u)*24);height:calc(var(--u)*24);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,191,56,.9),rgba(255,158,24,.35) 38%,rgba(255,158,24,0) 68%);opacity:0;pointer-events:none;transition:opacity .12s}
   @media (max-aspect-ratio:1/1){.pull-hint{left:auto;right:calc(100% - var(--cx,50%) + var(--m,1px)*22);top:calc(var(--pb,60%) - var(--m,1px)*29);text-align:right}}
 
+  /* 이스터에그: 토랄 발 사이에 충전선을 꽂으면 뒤로 돌아서 등의 잔량이 차오름 */
+  .egg{position:absolute;pointer-events:none;opacity:0;transition:opacity .25s ease,scale .9s cubic-bezier(.2,.85,.2,1);transform-origin:50% 87.9%}      /* 꽂힌 자리(가랑이)를 중심으로 */
+  .egg.back{scale:1.15}                                   /* 뒤로 돌면 등의 숫자가 잘 보이게 살짝 다가옴 */
+  @media (max-aspect-ratio:1/1){.egg.back{scale:1.3}}
+  .egg img{position:absolute;inset:0;width:100%;height:100%;opacity:0;filter:drop-shadow(0 20px 22px rgba(20,10,0,.5))}
+  .egg img.on{opacity:1}
+  .egg .pct{position:absolute;left:50.85%;top:49.95%;width:11.36%;height:4.36%;transform:translate(-50%,-50%);overflow:visible;opacity:0;transition:opacity .2s;fill:none;stroke:#FFF4E8;stroke-width:4.4;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(255,226,196,.9))}
+  .egg.back .pct{opacity:1}
+  .egg.full .pct{animation:pctFull 1.1s ease-in-out 3}
+  @keyframes pctFull{50%{stroke:#B9FF9C;filter:drop-shadow(0 0 7px rgba(150,255,120,.95))}}
+  .stage.egging .egg{opacity:1}
+  .stage.egging .egg.full{pointer-events:auto;cursor:pointer}      /* 100%가 되면 토랄을 눌러 메인페이지로 */
+  .photo>img{transition:opacity .25s ease}
+  .photo .box-only{position:absolute;inset:0;opacity:0}      /* 토랄이 돌아서는 동안에도 뒤의 상자는 그대로 */
+  .stage.egging .photo>img{opacity:0}
+  .stage.egging .photo>.box-only{opacity:1}
+  .stage.egging .photo{pointer-events:none}
+  .stage.egging .bubble{opacity:0;pointer-events:none}
+  .egg{z-index:1}
+  .stage.aim .photo,.stage.egging .photo{animation-play-state:paused}
+
   /* 누끼 이미지: 카드 틀 없이 띄움 */
   .photo.cut{border-radius:0;overflow:visible;box-shadow:none}
   .photo.cut img{object-fit:contain;filter:drop-shadow(0 26px 28px rgba(20,10,0,.55))}
@@ -231,7 +252,15 @@
 
   <div class="photo cut in" id="photo" title="눌러서 펀딩 자세히 보기">
     <img src="assets/hero-cutout-v2.webp" alt="정장 차림 토끼 토랄 피규어 보조배터리와 패키지 박스" draggable="false">
+    <img class="box-only" src="assets/hero-box.webp" alt="" draggable="false">
     <svg class="pop" id="pop" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>
+  </div>
+  <div class="egg" id="egg" aria-hidden="true">
+    <img class="on" src="assets/spin-1.webp" alt="" draggable="false">
+    <img src="assets/spin-2-v2.webp" alt="" draggable="false">
+    <img src="assets/spin-side-left-v3.webp" alt="" draggable="false">
+    <img src="assets/toral-back-blank.webp" alt="" draggable="false">
+    <svg class="pct" id="eggPct" viewBox="-50 0 100 41"><path/></svg>
   </div>
   <div class="charge" id="charge" aria-hidden="true">
     <div class="port-glow" id="portGlow"></div>
@@ -389,7 +418,7 @@
     let W = 0, H = 0, U = 10, sc = 4.5, cx = 0, pb = 0;
     let lines = [], nodes = [], dots = [], chips = [], Rmax = 1, pulses = [], rings = [], parts = [];
     let t0 = 0, lastPulse = 0, lastTs = 0, flashT = -1e9, cutT = 0, connected = false, netOn = false, raf = 0, lvl = 1, target = 1;
-    let portrait = false, touchMode = false, mode = 'rising', pullDy = 0, plug = { x: 0, y: 0 }, snap = null, snapK = 0, drag = null, dragging = false, armed = false, pulledOut = false, touched = false, riseT0 = 0;
+    let portrait = false, touchMode = false, mode = 'rising', pullDy = 0, plug = { x: 0, y: 0 }, snap = null, snapK = 0, drag = null, dragging = false, armed = false, eggArmed = true, pulledOut = false, touched = false, riseT0 = 0;
 
     // ───────── 충전선: 참고 이미지(삼성형 C타입)처럼 + 뱀처럼 꾸불꾸불한 케이블 ─────────
     const L = () => ({ m: 6.6 * sc, o: 11.5 * sc, b: 9 * sc, d: 3.4 * sc });
@@ -469,7 +498,7 @@
       if (!cstrip || cstripRows < need) { cstripRows = need * 1.25; cstrip = buildCableStrip(cstripRows); }
       cg.save();
       const wm = 10.4 * sc;                                       // 꽂히는 동안만, 구멍 바로 위(단자가 들어가는 만큼)를 가림. 뽑혀 있으면 가리지 않음
-      if (mode !== 'free') { const hh = L().m * 1.2; cg.beginPath(); cg.rect(0, 0, W, H); cg.rect(cx - wm * .72, pb - hh, wm * 1.44, hh); cg.clip('evenodd'); }
+      if (mode !== 'free') { const hh = L().m * 1.2; cg.beginPath(); cg.rect(0, 0, W, H); const hole = holeNow(); cg.rect(hole.x - wm * .72, hole.y - hh, wm * 1.44, hh); cg.clip('evenodd'); }
       cg.save(); cg.translate(1, 5); cg.strokeStyle = 'rgba(40,25,10,.2)'; cg.lineWidth = 50 * k; cg.lineCap = 'round'; cg.lineJoin = 'round';
       cg.beginPath(); cg.moveTo(dn[0][0], dn[0][1]); for (let i = 1; i < dn.length; i += 2) cg.lineTo(dn[i][0], dn[i][1]); cg.stroke(); cg.restore();
       let row = 0;
@@ -481,10 +510,10 @@
         cg.drawImage(cstrip, 0, r0, CIW, rl + 3.5, -CCX, 0, CIW, rl + 3.5); cg.restore();
       }
       cg.save(); cg.shadowColor = 'rgba(30,18,8,.3)'; cg.shadowBlur = 12; cg.shadowOffsetY = 6;
-      cg.translate(plug.x, plug.y); cg.scale(k, k); cg.drawImage(cimg, 0, 0, CIW, CRIG, -CCX, -CNECK, CIW, CRIG); cg.restore();
+      cg.translate(plug.x, plug.y); cg.scale(k * plugSx(), k); cg.drawImage(cimg, 0, 0, CIW, CRIG, -CCX, -CNECK, CIW, CRIG); cg.restore();
       cg.restore();
     }
-    // 케이블: 베를레 로프 시뮬레이션(양끝 고정, 여유 길이로 구불구불) + 뱀처럼 흐르는 물결
+    // 케이블 모양: 점선 안내처럼 매끈한 곡선
     const NP = 46;
     let rx = [], ry = [], ox = [], oy = [], baseLen = 100, segLen = 10, tail = { x: 0, y: 0 }, ropeKey = '';
     function initRope() {
@@ -502,6 +531,7 @@
         }
       } else {
         if (mode === 'inserted') { plug.x = t.x; plug.y = t.y + pullDy; }
+      else if (mode === 'egg') { const n = eggNeck(); plug.x = n.x; plug.y = n.y + pullDy; }
         for (let i = 0; i < NP; i++) {
           const s = i / (NP - 1);
           rx.push(plug.x + (tail.x - plug.x) * s + Math.sin(s * Math.PI * 2) * U * 0.4 * Math.sin(s * Math.PI));
@@ -510,35 +540,21 @@
       }
       ox = rx.slice(); oy = ry.slice();
     }
-    function stepRope() {
-      const G = 0, DAMP = 0.86;
-      const want = Math.max(80, Math.hypot(plug.x - tail.x, plug.y - tail.y)) * 1.008 / (NP - 1);
-      segLen += (want - segLen) * 0.25;
-      for (let s = 0; s < 2; s++) {
-        for (let i = 2; i < NP - 1; i++) {
-          const vx = (rx[i] - ox[i]) * DAMP, vy = (ry[i] - oy[i]) * DAMP;
-          ox[i] = rx[i]; oy[i] = ry[i]; rx[i] += vx; ry[i] += vy + G;
-        }
-        for (let it = 0; it < 28; it++) {
-          rx[0] = plug.x; ry[0] = plug.y; rx[1] = plug.x; ry[1] = plug.y + segLen; rx[NP - 1] = tail.x; ry[NP - 1] = tail.y;
-          for (let i = 1; i < NP - 1; i++) {
-            const dx = rx[i + 1] - rx[i], dyy = ry[i + 1] - ry[i], dist = Math.hypot(dx, dyy) || 0.0001, diff = (dist - segLen) / dist;
-            const k0 = i === 1 ? 0 : (i + 1 === NP - 1 ? 1 : 0.5), k1 = i + 1 === NP - 1 ? 0 : (i === 1 ? 1 : 0.5);
-            rx[i] += dx * diff * k0; ry[i] += dyy * diff * k0; rx[i + 1] -= dx * diff * k1; ry[i + 1] -= dyy * diff * k1;
-          }
-          // 굽힘 저항: 이웃 두 칸 사이 거리가 너무 줄어들지 않게(빳빳한 케이블)
-          for (const [o, f] of [[2, 1.985], [3, 2.97], [5, 4.9]]) {
-            for (let i = 0; i < NP - o; i++) {
-              const j = i + o, dx = rx[j] - rx[i], dyy = ry[j] - ry[i], dist = Math.hypot(dx, dyy) || 0.0001, min = segLen * f;
-              if (dist < min) {
-                const diff = (dist - min) / dist * 0.5, k0 = i <= 1 ? 0 : 0.5, k1 = j === NP - 1 ? 0 : 0.5;
-                rx[i] += dx * diff * k0; ry[i] += dyy * diff * k0; rx[j] -= dx * diff * k1; ry[j] -= dyy * diff * k1;
-              }
-            }
-          }
-        }
-        rx[0] = ox[0] = plug.x; ry[0] = oy[0] = plug.y; rx[1] = ox[1] = plug.x; ry[1] = oy[1] = plug.y + segLen;
-        rx[NP - 1] = ox[NP - 1] = tail.x; ry[NP - 1] = oy[NP - 1] = tail.y;
+    let sway = 0;
+    function stepRope(ts) {                 // 플러그에서 아래로 나가 화면 밖 끝점까지: 완만한 S자 곡선이 부드럽게 따라옴
+      sway += ((mode === 'free' ? 1 : 0) - sway) * 0.08;
+      const dist = Math.hypot(tail.x - plug.x, tail.y - plug.y), bend = Math.max(70, Math.abs(tail.y - plug.y) * 0.45);
+      const x0 = plug.x, y0 = plug.y, x1 = x0, y1 = y0 + bend, x2 = tail.x, y2 = tail.y - bend, x3 = tail.x, y3 = tail.y;
+      const amp = clamp(dist * 0.03, 0, 12), phase = reduce ? 0 : 0.35 * sway * Math.sin(ts / 1100);
+      for (let i = 0; i < NP; i++) {
+        const s = i / (NP - 1), r = 1 - s;
+        const x = r * r * r * x0 + 3 * r * r * s * x1 + 3 * r * s * s * x2 + s * s * s * x3;
+        const y = r * r * r * y0 + 3 * r * r * s * y1 + 3 * r * s * s * y2 + s * s * s * y3;
+        const tx = 3 * r * r * (x1 - x0) + 6 * r * s * (x2 - x1) + 3 * s * s * (x3 - x2);
+        const ty = 3 * r * r * (y1 - y0) + 6 * r * s * (y2 - y1) + 3 * s * s * (y3 - y2);
+        const len = Math.hypot(tx, ty) || 1, off = amp * Math.sin(s * Math.PI * 2 + phase) * Math.sin(s * Math.PI);
+        const wx = x - ty / len * off, wy = y + tx / len * off, k = i < 3 || i === NP - 1 ? 1 : 0.45;
+        rx[i] += (wx - rx[i]) * k; ry[i] += (wy - ry[i]) * k;
       }
     }
     function smoothPath(p) {
@@ -751,6 +767,7 @@
       hole.setAttribute('x', cx - wm * 0.72); hole.setAttribute('width', wm * 1.44); hole.setAttribute('y', -50); hole.setAttribute('height', pb + 56);
       gh.setAttribute('y1', pb - 1); gh.setAttribute('y2', pb + 5);
       drawPlug(); build();
+      if (eggish()) { eggP = feetPort(); placeEgg(); asleep = false; }
       const key = W + 'x' + H + ':' + cx + ':' + pb; if (key !== ropeKey) { ropeKey = key; initRope(); }
       if (connected) { t0 = performance.now() - 20000; if (reduce) frame(performance.now()); else ensureLoop(); }
     }
@@ -966,7 +983,7 @@
     }
     function updateHint() {
       hint.textContent = pulledOut ? '직접 꽂아보세요 ↑' : '잡고 움직여보세요';
-      hint.classList.toggle('show', connected && mode !== 'rising' && (!touched || pulledOut) && !dragging);
+      hint.classList.toggle('show', connected && mode !== 'rising' && !eggish() && (!touched || pulledOut) && !dragging);
     }
     let poweredTimer = 0;
     function setPowered(on) { clearTimeout(poweredTimer); if (on) document.body.classList.add('powered'); else poweredTimer = setTimeout(() => document.body.classList.remove('powered'), 1500); }
@@ -989,10 +1006,79 @@
     const snapR = () => touchMode ? 42 : 32;
     const portDist = () => { const t = tgtNeck(); return Math.hypot(plug.x - t.x, plug.y - t.y); };
     const canInsert = () => portDist() <= snapR();
-    function startSnap() {
-      mode = 'snapping'; snap = { x: plug.x, y: plug.y, s: performance.now(), dur: 190 }; snapK = 0;
+    function startSnap(toEgg) {
+      if (toEgg) { stage.classList.add('aim'); eggP = feetPort(); }
+      mode = 'snapping'; snap = { x: plug.x, y: plug.y, s: performance.now(), dur: toEgg ? 460 : 190, egg: !!toEgg }; snapK = 0;
       if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) {}
       dragging = false; drag = null; wire.classList.remove('grab');
+    }
+
+    // ───────── 이스터에그: 발 사이 가랑이에 ─────────
+    const egg = document.getElementById('egg'), eggImgs = [...egg.querySelectorAll('img')], pctPath = egg.querySelector('.pct path');
+    const heroImg = photo.querySelector('img');
+    const ES = 0.8685;                       // 돌려보기 그림 1px = 첫 화면 토랄 그림 0.8685px (키를 맞춤)
+    let eggP = { x: 0, y: 0 }, eggTimers = [], eggRaf = 0, turnT0 = 0, turnDur = 0, eggFrame = 0;
+    function heroBox() {                     // 첫 화면 그림(1024×1024)이 무대 위에 실제로 놓인 자리
+      const r = heroImg.getBoundingClientRect(), st = stage.getBoundingClientRect(), k = Math.min(r.width, r.height) / 1024;
+      return { k, x: r.left - st.left + (r.width - 1024 * k) / 2, y: r.top - st.top + (r.height - 1024 * k) / 2 };
+    }
+    const feetPort = () => { const b = heroBox(); return { x: b.x + 670 * b.k, y: b.y + 920 * b.k }; };
+    const neckAt = p => { const g = L(); return { x: p.x, y: p.y + (g.m + g.o + g.b) * (1 - METAL / 350) }; };
+    const eggNeck = () => neckAt(eggP);
+    const nearFeet = (pad = 0) => {        // 발 사이 아래쪽에서 가랑이 가까이 오면 위로 쏙 들어감
+      const n = neckAt(feetPort()), r = snapR() + pad, drop = 80 * heroBox().k;
+      return Math.abs(plug.x - n.x) <= r && plug.y >= n.y - r && plug.y <= n.y + drop + r;      // 단자 끝이 발끝 근처만 와도 붙음
+    };
+    const eggish = () => mode === 'egg' || (mode === 'snapping' && snap && snap.egg);
+    const holeNow = () => eggish() ? eggP : { x: cx, y: pb };
+    const plugSx = () => { const k = turnDur ? (performance.now() - turnT0) / turnDur : 1; return k >= 0 && k < 1 ? 1 - 0.42 * Math.sin(Math.PI * k) : 1; };   // 같이 돌아가는 듯 폭이 좁아졌다 돌아옴
+    function placeEgg() {
+      const b = heroBox(), k = ES * b.k;
+      egg.style.width = 880 * k + 'px'; egg.style.height = 940 * k + 'px';
+      egg.style.left = (b.x + 670 * b.k - 440 * k) + 'px'; egg.style.top = (b.y + 1000 * b.k - 918 * k) + 'px';
+    }
+    function showFrame(i) { eggFrame = i; eggImgs.forEach((im, n) => im.classList.toggle('on', n === i)); egg.classList.toggle('back', i === 3); }
+    function setPct(v) {                     // 7칸 숫자 표시(원래 그림의 100% 모양)
+      const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abfgcd'];
+      const LINE = { a: [3, 3, 17, 3], b: [19, 5, 19, 18], c: [19, 23, 19, 36], d: [3, 38, 17, 38], e: [1, 23, 1, 36], f: [1, 5, 1, 18], g: [3, 20.5, 17, 20.5] };
+      const t = String(v), adv = ch => ch === '1' ? 11 : 26;
+      let x = -([...t].reduce((a, c) => a + adv(c), 0) + 16) / 2, d = '';
+      for (const ch of t) {
+        for (const s of SEG[+ch]) { const [x1, y1, x2, y2] = LINE[s], o = ch === '1' ? -16 : 0; d += `M${x + x1 + o} ${y1}L${x + x2 + o} ${y2}`; }
+        x += adv(ch);
+      }
+      d += `M${x + 2} 38L${x + 14} 23M${x + 3} 25.5h.1M${x + 13} 35.5h.1`;
+      pctPath.setAttribute('d', d);
+    }
+    const clearEgg = () => { eggTimers.forEach(clearTimeout); eggTimers = []; cancelAnimationFrame(eggRaf); egg.classList.remove('full'); };
+    function turn(list, step, delay) {       // 프레임을 차례로 바꾸며 돌아섬
+      eggTimers.push(setTimeout(() => { turnT0 = performance.now(); turnDur = step * list.length; }, delay));
+      list.forEach((f, n) => eggTimers.push(setTimeout(() => {
+        showFrame(f);
+        if (!reduce && egg.animate) egg.animate([{ scale: '1 1' }, { scale: '.9 1.01' }, { scale: '1 1' }], { duration: step });
+      }, delay + step * n)));
+    }
+    function enterEgg() {
+      clearEgg(); placeEgg(); showFrame(0); setPct(0);
+      stage.classList.add('egging'); stage.classList.remove('aim');
+      turn([1, 2, 3], 190, 450);
+      eggTimers.push(setTimeout(() => {
+        const t1 = performance.now();
+        const step = ts => {
+          const k = clamp((ts - t1) / 3200, 0, 1);
+          setPct(Math.round(100 * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2)));
+          if (k < 1) eggRaf = requestAnimationFrame(step);
+          else { egg.classList.add('full'); if (navigator.vibrate) try { navigator.vibrate([30, 60, 30]); } catch (e) {} }
+        };
+        eggRaf = requestAnimationFrame(step);
+      }, 1100));
+    }
+    egg.addEventListener('click', () => { if (egg.classList.contains('full')) leave(); });
+    function leaveEgg() {
+      clearEgg(); mode = 'free'; pulledOut = true; armed = false; eggArmed = false;
+      const back = [2, 1, 0].filter(f => f < eggFrame);
+      turn(back, 110, 0);
+      eggTimers.push(setTimeout(() => stage.classList.remove('egging', 'aim'), 110 * back.length + 80));
     }
 
     // 꽂는 곳 ↔ 플러그 단자 끝을 물결 모양 점선으로 이어 줌(플러그가 어디로 가든 따라감)
@@ -1047,10 +1133,17 @@
         }
       } else if (mode === 'snapping') {
         const k = clamp((ts - snap.s) / snap.dur, 0, 1), q = k - 1, e = 1 + 3.2 * q * q * q + 2.2 * q * q;    // 살짝 더 들어갔다 자리 잡는 '덜컥'
-        snapK = e; plug.x = snap.x + (tn.x - snap.x) * e; plug.y = snap.y + (tn.y - snap.y) * e;
-        if (k >= 1) { mode = 'inserted'; pullDy = 0; pulledOut = false; snap = null; onInsert(); updateHint(); }
+        const to = snap.egg ? eggNeck() : tn;
+        snapK = e; plug.x = snap.x + (to.x - snap.x) * e; plug.y = snap.y + (to.y - snap.y) * e;
+        if (k >= 1) {
+          const toEgg = snap.egg; snap = null; pullDy = 0; pulledOut = false;
+          if (toEgg) { mode = 'egg'; enterEgg(); } else { mode = 'inserted'; onInsert(); }
+          updateHint();
+        }
       } else if (mode === 'inserted' && !dragging) {
         plug.x = tn.x; plug.y = tn.y + pullDy;
+      } else if (mode === 'egg' && !dragging) {
+        const n = eggNeck(); plug.x = n.x; plug.y = n.y + pullDy;
       }
       if (mode === 'rising') {
         for (let i = 0; i < NP; i++) {
@@ -1062,7 +1155,7 @@
       const still = mode === 'inserted' && !dragging && pullDy === 0;
       if (!still) asleep = false;
       if (asleep) return;
-      if (mode !== 'rising') stepRope();
+      if (mode !== 'rising') stepRope(ts);
       renderRope(ts);
       if (still) {
         let mv = 0;
@@ -1091,7 +1184,12 @@
     wire.addEventListener('pointermove', e => {
       if (!dragging || !drag) return;
       const dxp = e.clientX - drag.sx, dyp = e.clientY - drag.sy;
-      if (mode === 'inserted') {
+      if (mode === 'egg') {
+        const n = eggNeck();
+        pullDy = Math.max(0, dyp);
+        plug.x = n.x + clamp(dxp, -6, 6); plug.y = n.y + pullDy;
+        if (pullDy >= plOut()) { leaveEgg(); drag = { sx: e.clientX, sy: e.clientY, bx: plug.x, by: plug.y }; pullDy = 0; }
+      } else if (mode === 'inserted') {
         const tn = tgtNeck();
         pullDy = Math.max(0, dyp);
         plug.x = tn.x + clamp(dxp, -6, 6); plug.y = tn.y + pullDy;
@@ -1099,14 +1197,16 @@
       } else if (mode === 'free') {
         plug.x = clamp(drag.bx + dxp, 12, W - 12); plug.y = clamp(drag.by + dyp, 12, H + 40);
         if (portDist() > snapR() + 12) armed = true;
+        if (!nearFeet(24)) eggArmed = true;
         if (armed && canInsert()) startSnap();
+        else if (eggArmed && nearFeet()) startSnap(true);
       }
     });
     const endDrag = () => {
       if (!dragging) return;
       dragging = false; drag = null; wire.classList.remove('grab');
-      if (mode === 'inserted' && pullDy > 0) tween(pullDy, 0, 420, ease.out, v => { pullDy = v; });
-      else if (mode === 'free') { pulledOut = true; if (armed && canInsert()) startSnap(); }
+      if ((mode === 'inserted' || mode === 'egg') && pullDy > 0) tween(pullDy, 0, 420, ease.out, v => { pullDy = v; });
+      else if (mode === 'free') { pulledOut = true; if (armed && canInsert()) startSnap(); else if (eggArmed && nearFeet()) startSnap(true); }
       updateHint();
     };
     wire.addEventListener('pointerup', endDrag);
