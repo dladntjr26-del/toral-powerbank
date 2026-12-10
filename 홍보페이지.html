@@ -125,6 +125,15 @@
   .wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
   .photo,.bubble{will-change:transform}
   .wire.zap,.cable-cv.zap{filter:drop-shadow(0 0 14px rgba(255,174,38,.95))}
+  /* 뽑혀 있을 때: 꽂는 곳 표시 + 단자까지 이어지는 흐르는 점선 */
+  .guide,.port-mark{opacity:0;transition:opacity .25s ease}
+  .guide.on,.port-mark.on{opacity:1}
+  .guide path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .guide .shadow{stroke:rgba(30,16,4,.35);stroke-width:3;stroke-dasharray:4 7}
+  .guide .dash{stroke:#FFD27A;stroke-width:1.6;stroke-dasharray:4 7}
+  .guide .shadow,.guide .dash{animation:guideFlow 1.1s linear infinite}
+  @keyframes guideFlow{to{stroke-dashoffset:-11}}
+  .port-mark .slot{fill:rgba(25,13,3,.32);stroke:rgba(255,226,170,.28);stroke-width:1}
   .cable-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   #tubeS,#tube1,#tube2,#tube3{display:none}
   .wire .hit{pointer-events:none;fill:transparent;stroke:transparent}
@@ -257,6 +266,8 @@
         <path id="tube3" fill="none" stroke="#ffffff" stroke-linecap="round" opacity=".3"/>
         <g id="plugG"></g>
       </g>
+      <g class="port-mark" id="portMark"><rect class="slot" id="portSlot"/></g>
+      <g class="guide" id="guide"><path class="shadow"/><path class="dash"/></g>
       <path id="hitPath" class="hit" fill="none" stroke-linecap="round"/>
     </svg>
     <div class="pull-hint" id="pullHint">당겨서 뽑아보세요 ↓</div>
@@ -383,7 +394,8 @@
     // ───────── 충전선: 참고 이미지(삼성형 C타입)처럼 + 뱀처럼 꾸불꾸불한 케이블 ─────────
     const L = () => ({ m: 6.6 * sc, o: 11.5 * sc, b: 9 * sc, d: 3.4 * sc });
     const plOut = () => L().m * 1.2;
-    const tgtNeck = () => { const g = L(); return { x: cx, y: pb + g.o + g.b }; };
+    const METAL = 55;      // 플러그 그림에서 은색 단자의 길이(그림 높이 CNECK=350 중)
+    const tgtNeck = () => { const g = L(); return { x: cx, y: pb + (g.m + g.o + g.b) * (1 - METAL / 350) }; };   // 은색 부분만 들어감
 
     // 플러그는 목(케이블이 시작되는 곳)을 원점으로, 끝(커넥터)이 위(-y)를 향하게 그린다
     function drawPlug() {                       // 플러그 그림은 캔버스에서 그리고, 여기서는 잡는 영역만 만듦
@@ -456,8 +468,8 @@
       const need = tot / k + 120;
       if (!cstrip || cstripRows < need) { cstripRows = need * 1.25; cstrip = buildCableStrip(cstripRows); }
       cg.save();
-      const wm = 10.4 * sc;                                       // 꽂히는 구멍 위쪽은 보이지 않게
-      cg.beginPath(); cg.rect(0, 0, W, H); cg.rect(cx - wm * .72, -50, wm * 1.44, pb + 50); cg.clip('evenodd');
+      const wm = 10.4 * sc;                                       // 꽂히는 동안만, 구멍 바로 위(단자가 들어가는 만큼)를 가림. 뽑혀 있으면 가리지 않음
+      if (mode !== 'free') { const hh = L().m * 1.2; cg.beginPath(); cg.rect(0, 0, W, H); cg.rect(cx - wm * .72, pb - hh, wm * 1.44, hh); cg.clip('evenodd'); }
       cg.save(); cg.translate(1, 5); cg.strokeStyle = 'rgba(40,25,10,.2)'; cg.lineWidth = 50 * k; cg.lineCap = 'round'; cg.lineJoin = 'round';
       cg.beginPath(); cg.moveTo(dn[0][0], dn[0][1]); for (let i = 1; i < dn.length; i += 2) cg.lineTo(dn[i][0], dn[i][1]); cg.stroke(); cg.restore();
       let row = 0;
@@ -973,14 +985,47 @@
       burst('unplug');
       if (!raf) raf = requestAnimationFrame(frame);
     }
-    // 사용자가 플러그를 입구에 정확히 밀어 넣었을 때만 꽂힘(근처에서 자동으로 빨려 들어가지 않음)
-    const canInsert = () => {
-      const t = tgtNeck(), wm = 10.4 * sc / 2, f = touchMode ? 1.7 : 1;
-      return Math.abs(plug.x - t.x) < wm * 1.1 * f && plug.y <= t.y + L().m * 0.45 * f && plug.y >= t.y - L().m * 1.2;
-    };
+    // 입구 가까이(몇 십 픽셀) 가져가면 자석처럼 덜컥 들어감. 갓 뽑았을 때는 한 번 벌어진 뒤부터(바로 다시 빨려 들어가지 않게)
+    const snapR = () => touchMode ? 42 : 32;
+    const portDist = () => { const t = tgtNeck(); return Math.hypot(plug.x - t.x, plug.y - t.y); };
+    const canInsert = () => portDist() <= snapR();
     function startSnap() {
-      mode = 'snapping'; snap = { x: plug.x, y: plug.y, s: performance.now(), dur: 130 }; snapK = 0;
+      mode = 'snapping'; snap = { x: plug.x, y: plug.y, s: performance.now(), dur: 190 }; snapK = 0;
+      if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) {}
       dragging = false; drag = null; wire.classList.remove('grab');
+    }
+
+    // 꽂는 곳 ↔ 플러그 단자 끝을 물결 모양 점선으로 이어 줌(플러그가 어디로 가든 따라감)
+    const guide = document.getElementById('guide'), portMark = document.getElementById('portMark');
+    const guidePaths = [...guide.querySelectorAll('path')], portSlot = document.getElementById('portSlot');
+    function updateGuide(ts) {
+      const g = L(), show = mode === 'free' || (mode === 'inserted' && pullDy > 6);
+      guide.classList.toggle('on', show); portMark.classList.toggle('on', show);
+      if (!show) return;
+      const sw = 8.25 * sc + 2, sh = Math.max(5, 1.8 * sc);        // C타입 구멍 모양
+      portSlot.setAttribute('x', cx - sw / 2); portSlot.setAttribute('y', pb - sh); portSlot.setAttribute('width', sw); portSlot.setAttribute('height', sh); portSlot.setAttribute('rx', sh / 2);
+      const x0 = plug.x, y0 = plug.y - (g.m + g.o + g.b), x3 = cx, y3 = pb + 2;     // 단자 끝 → 구멍 입구
+      const dist = Math.hypot(x3 - x0, y3 - y0);
+      const dx = x3 - x0, amp = clamp(dist * 0.055, 0, 12);
+      const low = clamp((y0 - y3 + 30) / 70, 0, 1);               // 1: 단자가 구멍보다 아래, 0: 위
+      // 아래에 있을 때: 위로 나가 아래에서 들어가는 완만한 곡선(끝이 고리처럼 말리지 않게 세로 간격만큼만 휨)
+      const bend = low * clamp(Math.max(0, y0 - y3) * 0.55 + Math.abs(dx) * 0.2, 8, 140) + (1 - low) * 34;
+      // 위에 있고 가로로 가까울 때: 플러그를 뚫고 지나가지 않게 옆으로 돌아감
+      const aside = (1 - low) * Math.max(0, 120 - Math.abs(dx)) * (dx < 0 ? -1 : 1);
+      const x1 = x0 + aside, y1 = y0 - bend, x2 = x3 + aside, y2 = y3 + bend;
+      const phase = reduce ? 0 : 0.3 * Math.sin(ts / 1100);      // 모양은 거의 고정, 아주 천천히 살짝만 일렁임
+      let d = '';
+      for (let i = 0; i <= 48; i++) {
+        const s = i / 48, r = 1 - s;
+        const x = r * r * r * x0 + 3 * r * r * s * x1 + 3 * r * s * s * x2 + s * s * s * x3;
+        const y = r * r * r * y0 + 3 * r * r * s * y1 + 3 * r * s * s * y2 + s * s * s * y3;
+        const tx = 3 * r * r * (x1 - x0) + 6 * r * s * (x2 - x1) + 3 * s * s * (x3 - x2);
+        const ty = 3 * r * r * (y1 - y0) + 6 * r * s * (y2 - y1) + 3 * s * s * (y3 - y2);
+        const len = Math.hypot(tx, ty) || 1;
+        const off = amp * Math.sin(s * Math.PI * 2 + phase) * Math.sin(s * Math.PI);   // 양끝은 정확히 붙음
+        d += (i ? 'L' : 'M') + (x - ty / len * off).toFixed(1) + ' ' + (y + tx / len * off).toFixed(1);
+      }
+      guidePaths.forEach(p => p.setAttribute('d', d));
     }
 
     let asleep = false, calm = 0, lx = [], ly = [];
@@ -1001,7 +1046,7 @@
           if (k >= 1) { plug.x = tn.x; plug.y = tn.y; connect(); }
         }
       } else if (mode === 'snapping') {
-        const k = clamp((ts - snap.s) / snap.dur, 0, 1), e = ease.out(k);
+        const k = clamp((ts - snap.s) / snap.dur, 0, 1), q = k - 1, e = 1 + 3.2 * q * q * q + 2.2 * q * q;    // 살짝 더 들어갔다 자리 잡는 '덜컥'
         snapK = e; plug.x = snap.x + (tn.x - snap.x) * e; plug.y = snap.y + (tn.y - snap.y) * e;
         if (k >= 1) { mode = 'inserted'; pullDy = 0; pulledOut = false; snap = null; onInsert(); updateHint(); }
       } else if (mode === 'inserted' && !dragging) {
@@ -1013,6 +1058,7 @@
           rx[i] = ox[i] = plug.x + (tail.x - plug.x) * q; ry[i] = oy[i] = plug.y + (tail.y - plug.y) * q;
         }
       }
+      updateGuide(ts);
       const still = mode === 'inserted' && !dragging && pullDy === 0;
       if (!still) asleep = false;
       if (asleep) return;
@@ -1027,7 +1073,7 @@
       } else calm = 0;
       if (portGlow) {
         const t2 = tgtNeck(), d2 = Math.hypot(plug.x - t2.x, plug.y - t2.y);
-        portGlow.style.opacity = (mode === 'free' && dragging) ? clamp(1 - d2 / (L().m * 7), 0, 1) * 0.85 : 0;
+        portGlow.style.opacity = (mode === 'free' && dragging) ? clamp(1 - d2 / (L().m * 7), 0, 1) * 0.3 : 0;
       }
     }
 
@@ -1038,6 +1084,7 @@
       dragging = true; touched = true;
       drag = { sx: e.clientX, sy: e.clientY, bx: plug.x, by: plug.y };
       touchMode = e.pointerType !== 'mouse';
+      if (mode === 'free') armed = true;
       wire.classList.add('grab');
       updateHint();
     });
@@ -1051,14 +1098,15 @@
         if (pullDy >= plOut()) { unplug(); drag = { sx: e.clientX, sy: e.clientY, bx: plug.x, by: plug.y }; pullDy = 0; }
       } else if (mode === 'free') {
         plug.x = clamp(drag.bx + dxp, 12, W - 12); plug.y = clamp(drag.by + dyp, 12, H + 40);
-        if (canInsert()) startSnap();
+        if (portDist() > snapR() + 12) armed = true;
+        if (armed && canInsert()) startSnap();
       }
     });
     const endDrag = () => {
       if (!dragging) return;
       dragging = false; drag = null; wire.classList.remove('grab');
       if (mode === 'inserted' && pullDy > 0) tween(pullDy, 0, 420, ease.out, v => { pullDy = v; });
-      else if (mode === 'free') pulledOut = true;
+      else if (mode === 'free') { pulledOut = true; if (armed && canInsert()) startSnap(); }
       updateHint();
     };
     wire.addEventListener('pointerup', endDrag);
