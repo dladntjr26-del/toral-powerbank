@@ -158,6 +158,8 @@
   .egg.full .pct{animation:pctFull 1.1s ease-in-out 3}
   @keyframes pctFull{50%{stroke:#B9FF9C;filter:drop-shadow(0 0 7px rgba(150,255,120,.95))}}
   .stage.egging .egg{opacity:1}
+  .egg.jolt{animation:eggJolt .34s ease-out}      /* 덜컥: 꽂히는 순간 살짝 들썩 */
+  @keyframes eggJolt{0%{translate:0 0}30%{translate:0 -8px}60%{translate:0 3px}80%{translate:0 -1px}100%{translate:0 0}}
   .stage.egging .egg.full{pointer-events:auto;cursor:pointer}      /* 100%가 되면 토랄을 눌러 메인페이지로 */
   .photo>img{transition:opacity .25s ease}
   .photo .box-only{position:absolute;inset:0;opacity:0}      /* 토랄이 돌아서는 동안에도 뒤의 상자는 그대로 */
@@ -1008,7 +1010,7 @@
     const canInsert = () => portDist() <= snapR();
     function startSnap(toEgg) {
       if (toEgg) { stage.classList.add('aim'); eggP = feetPort(); }
-      mode = 'snapping'; snap = { x: plug.x, y: plug.y, s: performance.now(), dur: toEgg ? 460 : 190, egg: !!toEgg }; snapK = 0;
+      mode = 'snapping'; snap = { x: plug.x, y: plug.y, s: performance.now(), dur: 190, egg: !!toEgg }; snapK = 0;
       if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) {}
       dragging = false; drag = null; wire.classList.remove('grab');
     }
@@ -1025,9 +1027,8 @@
     const feetPort = () => { const b = heroBox(); return { x: b.x + 670 * b.k, y: b.y + 920 * b.k }; };
     const neckAt = p => { const g = L(); return { x: p.x, y: p.y + (g.m + g.o + g.b) * (1 - METAL / 350) }; };
     const eggNeck = () => neckAt(eggP);
-    const nearFeet = (pad = 0) => {        // 발 사이 아래쪽에서 가랑이 가까이 오면 위로 쏙 들어감
-      const n = neckAt(feetPort()), r = snapR() + pad, drop = 80 * heroBox().k;
-      return Math.abs(plug.x - n.x) <= r && plug.y >= n.y - r && plug.y <= n.y + drop + r;      // 단자 끝이 발끝 근처만 와도 붙음
+    const nearFeet = (pad = 0) => {        // 아래 구멍과 똑같이: 꽂히는 자리에서 몇 십 픽셀 안이면 덜컥
+      const n = neckAt(feetPort()); return Math.hypot(plug.x - n.x, plug.y - n.y) <= snapR() + pad;
     };
     const eggish = () => mode === 'egg' || (mode === 'snapping' && snap && snap.egg);
     const holeNow = () => eggish() ? eggP : { x: cx, y: pb };
@@ -1137,7 +1138,7 @@
         snapK = e; plug.x = snap.x + (to.x - snap.x) * e; plug.y = snap.y + (to.y - snap.y) * e;
         if (k >= 1) {
           const toEgg = snap.egg; snap = null; pullDy = 0; pulledOut = false;
-          if (toEgg) { mode = 'egg'; enterEgg(); } else { mode = 'inserted'; onInsert(); }
+          if (toEgg) { mode = 'egg'; enterEgg(); egg.classList.add('jolt'); setTimeout(() => egg.classList.remove('jolt'), 340); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {} } else { mode = 'inserted'; onInsert(); }
           updateHint();
         }
       } else if (mode === 'inserted' && !dragging) {
